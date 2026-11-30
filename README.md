@@ -8,7 +8,7 @@ An original Windows 10/11 tweaker for maximum performance and the lowest latency
 
 **Comments and suggestions are welcome.** Open an [issue](https://github.com/arttnomadd/ArchTweaker/issues/new) for a bug, an idea, a tweak you want added, or any feedback.
 
-![Home: health score, latency chain and live vitals](docs/screenshots/home.png)
+![Home on Windows: health score, latency chain, this PC right now and quick actions](docs/screenshots/home.png)
 
 ## Download
 Get `ArchTweaker.exe` from the [latest release](https://github.com/arttnomadd/ArchTweaker/releases/latest). Each release also has a zip with the full source and a `SHA256SUMS.txt`, so you can check the file you downloaded:
@@ -85,7 +85,7 @@ Tweaks marked **moderate** or **advanced** trade something away (heat, security,
 ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.atp | /clean | /undo   [/silent]
 ```
 
-![Tuning assistant: tests each tweak on and off and keeps only the measured wins](docs/screenshots/tuning-assistant.png)
+![Hosts blocker: maintained block lists, their size and dates, allowlist and a domain check](docs/screenshots/hosts-blocker.png)
 
 ## Updates
 **Tools & backup → Check for updates** reads [`latest.json`](latest.json) from this repository. The file is signed with RSA-3072 (SHA-256). The app holds only the public key, and it refuses a manifest with a bad signature, an older serial, or a download address outside GitHub. It then checks the SHA-256 of the downloaded exe before it replaces itself. Details: [ADR-0005](docs/adr/0005-self-update-trust-model.md) and [ADR-0008](docs/adr/0008-signed-update-manifest.md).
