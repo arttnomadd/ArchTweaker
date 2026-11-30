@@ -163,7 +163,7 @@ namespace ArchTweaker
         }
 
 
-        // 3.47: Fix my PC: the safe picks for this PC, with a 30 s latency scan before and after, then one result.
+        // 3.46: Fix my PC: the safe picks for this PC, with a 30 s latency scan before and after, then one result.
         // The apply still goes through the normal review and restore point.
         public void RunFixMyPc()
         {
@@ -325,12 +325,17 @@ namespace ArchTweaker
                     var changed = doneList.Select(x => x.Key).ToList();
                     if (rebootN > 0 || relog)
                     {
-                        if (AfterApplyScan.Before != null) { AfterApplyScan.ArmAfterRestart(AfterApplyScan.Before, changed); AfterApplyScan.Before = null; }
+                        bool armed = AfterApplyScan.Before != null;
+                        if (armed) { AfterApplyScan.ArmAfterRestart(AfterApplyScan.Before, changed, rebootN > 0); AfterApplyScan.Before = null; }
                         else Log.Say("Latency scan after apply skipped: some changes are not live until a restart or sign-out.");
+                        // 3.46: Fix my PC shows a result window, so it also says what comes next
+                        if (AfterApplyScan.Once)
+                            Dlg.Info(L.T("Fix my PC"), L.F("{0} safe tweak(s) applied.", doneN) + "\n\n" + L.T(rebootN > 0 ? "Restart Windows to finish the changes." : "Sign out and back in to finish the changes.") + " "
+                                + L.T(armed ? "When ArchTweaker opens again, it offers the second latency scan and shows the difference." : "The scan before the apply did not run, so there is nothing to compare."));
                     }
                     else AfterApplyScan.Run(this, changed);
                 }
-                AfterApplyScan.Once = false;   // 3.47: Fix my PC measures one apply only (Run and ArmAfterRestart read it above)
+                AfterApplyScan.Once = false;   // 3.46: Fix my PC measures one apply only (Run and ArmAfterRestart read it above)
             });
         }
 
@@ -456,7 +461,7 @@ namespace ArchTweaker
 
         void UndoLast() { UndoLast(true); }
 
-        // 3.47: undo the apply that changed exactly these tweaks, if it is still the last one (the before/after check offers it)
+        // 3.46: undo the apply that changed exactly these tweaks, if it is still the last one (the before/after check offers it)
         public bool UndoApply(List<Tweak> changed, string why)
         {
             var last = History.Last();

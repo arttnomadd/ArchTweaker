@@ -178,7 +178,7 @@ namespace ArchTweaker
             else
             {   // 3.46: the before/after latency check, also on the Latency page; remembered for next time
                 var measure = new TickBox { Text = "Measure latency before and after (30 s each)", Checked = AfterApplyScan.Active, ForeColor = Theme.Text, AutoSize = true, Margin = new Padding(0, 6, 18, 0), AccessibleName = "Measure latency before and after this apply" };
-                // 3.47: during Fix my PC the tick is for this apply only; otherwise it is remembered
+                // 3.46: during Fix my PC the tick is for this apply only; otherwise it is remembered
                 bool once = AfterApplyScan.Once;
                 measure.CheckedChanged += delegate { if (once) AfterApplyScan.Once = measure.Checked; else AfterApplyScan.Enabled = measure.Checked; };
                 btns.Controls.Add(measure);

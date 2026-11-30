@@ -56,7 +56,7 @@ namespace ArchTweaker
                 if (IsDisposed) return;   // window closed under the guide: ask again next start
                 SetupGuide.MarkDone();
                 rpCheck.Checked = g.RestorePoint || Mode.Lite;
-                if (r == DialogResult.OK && g.Preset == SetupGuide.Fix) fixAfter = true;   // 3.47: after the mode question and the tour
+                if (r == DialogResult.OK && g.Preset == SetupGuide.Fix) fixAfter = true;   // 3.46: after the mode question and the tour
                 else if (r == DialogResult.OK && g.Preset != null) SelectPreset(g.Preset);
                 else Log.Say("Setup skipped. Pick tweaks on any page, or use 'Select the picks for this PC' on Home.");
             }
@@ -72,7 +72,7 @@ namespace ArchTweaker
             if (fixAfter && !IsDisposed) BeginInvoke((Action)(() => { if (!IsDisposed) RunFixMyPc(); }));
         }
 
-        // 3.47: SystemEvents call on their own thread; a short wait lets the desktop come back first
+        // 3.46: SystemEvents call on their own thread; a short wait lets the desktop come back first
         void Morning()
         {
             if (IsDisposed || !IsHandleCreated) return;

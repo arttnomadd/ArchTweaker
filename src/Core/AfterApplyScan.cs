@@ -19,7 +19,13 @@ namespace ArchTweaker
         public static bool Enabled
         {
             get { object o = Reg.Get(Hive.HKCU, Key, "LatencyAfterApply"); return o is int && (int)o == 1; }
-            set { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue("LatencyAfterApply", value ? 1 : 0, Microsoft.Win32.RegistryValueKind.DWord); } catch { } }
+            set { Put("LatencyAfterApply", value ? 1 : 0); }
+        }
+        // 3.46: the settings below live next to it in HKCU (not journaled: they are ArchTweaker's own settings)
+        static void Put(string name, object v)
+        {
+            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) { if (v == null) k.DeleteValue(name, false); else if (v is int) k.SetValue(name, v, Microsoft.Win32.RegistryValueKind.DWord); else k.SetValue(name, v); } }
+            catch { }
         }
         // the sentence for the toast and the log; prev = the run before this one, or null
         public static string Summary(LatencyRun now, LatencyRun prev)
@@ -37,14 +43,14 @@ namespace ArchTweaker
         // compares three numbers; when one tweak alone was applied it is also kept as that tweak's measurement
         // (one run each side, so never marked significant).
         public static LatencyRun Before;
-        // 3.47: Fix my PC measures this one apply even when the option is off
+        // 3.46: Fix my PC measures this one apply even when the option is off
         public static bool Once;
         public static bool Active { get { return Enabled || Once; } }
-        // 3.47: undo by itself (instead of offering Undo) when the scan after the apply is clearly worse. Off by default.
+        // 3.46: undo by itself (instead of offering Undo) when the scan after the apply is clearly worse. Off by default.
         public static bool AutoUndo
         {
             get { object o = Reg.Get(Hive.HKCU, Key, "UndoWhenWorse"); return o is int && (int)o == 1; }
-            set { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue("UndoWhenWorse", value ? 1 : 0, Microsoft.Win32.RegistryValueKind.DWord); } catch { } }
+            set { Put("UndoWhenWorse", value ? 1 : 0); }
         }
         public static void MeasureBefore()
         {
@@ -64,7 +70,7 @@ namespace ArchTweaker
                 was.BusyMsPerSec.ToString("0.0"), now.BusyMsPerSec.ToString("0.0"));
         }
 
-        // 3.47: clearly worse = a rise that is large in percent and in absolute size, so one noisy 30 s run alone does not
+        // 3.46: clearly worse = a rise that is large in percent and in absolute size, so one noisy 30 s run alone does not
         // count: worst DPC/ISR +30 % and +100 µs, or spikes +50 % and +3 per min, or driver time +30 % and +1 ms/s.
         public static bool Worse(LatencyRun was, LatencyRun now)
         {
@@ -72,7 +78,7 @@ namespace ArchTweaker
             Func<double, double, double, double, bool> up = (a, b, pct, abs) => b - a >= abs && (a <= 0 || (b - a) / a * 100 >= pct);
             return up(was.WorstUs, now.WorstUs, 30, 100) || up(was.SpikesPerMin, now.SpikesPerMin, 50, 3) || up(was.BusyMsPerSec, now.BusyMsPerSec, 30, 1);
         }
-        // 3.47: clearly better (same rule the other way): Fix my PC says so in its result
+        // 3.46: clearly better (same rule the other way): Fix my PC says so in its result
         public static bool Better(LatencyRun was, LatencyRun now) { return Worse(now, was); }
 
         public static void Run(MainForm m) { Run(m, null); }
@@ -88,12 +94,12 @@ namespace ArchTweaker
                 var run = LatencyRuns.From(res, Secs);
                 LatencyRuns.Save(run);
                 History.NoteLast(run.WorstUs.ToString("0", CultureInfo.InvariantCulture));
-                if (fix) FixMyPc.ShowResult(m, before, run, changed);   // 3.47: one result dialog, with Undo when worse
+                if (fix) FixMyPc.ShowResult(m, before, run, changed);   // 3.46: one result dialog, with Undo when worse
                 else if (before != null)
                 {
                     string cmp = Compare(before, run);
                     if (Worse(before, run) && changed != null && changed.Count > 0)
-                    {   // 3.47: the apply made latency clearly worse: undo it (if the person chose so) or offer Undo
+                    {   // 3.46: the apply made latency clearly worse: undo it (if the person chose so) or offer Undo
                         if (AutoUndo) Log.Say("{0}", cmp);
                         // busy with other work: offer the button instead
                         if (!AutoUndo || !m.UndoApply(changed, L.T("Latency got clearly worse, so ArchTweaker undid the apply.")))
@@ -108,33 +114,46 @@ namespace ArchTweaker
             });
         }
 
-        // ---- the second scan after a restart: remembered as "<time of the before scan>|<tweak id>,<tweak id>..."
+        // ---- the second scan after a restart or sign-out: remembered as
+        // "<time of the before scan>|<tweak id>,<tweak id>...|<flags>" (flags: "fix" = Fix my PC, "relog" = a sign-out is enough)
         const string PendingValue = "AfterCheckPending";
-        public static void ArmAfterRestart(LatencyRun before, IEnumerable<Tweak> changed)
+        public static void ArmAfterRestart(LatencyRun before, IEnumerable<Tweak> changed, bool reboot)
         {
             if (before == null) return;
-            string v = before.When.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "|" + string.Join(",", changed.Select(t => t.Id).ToArray()) + (Once ? "|fix" : "");
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue(PendingValue, v); } catch { }
-            Log.Say("The second latency scan runs after the restart: ArchTweaker offers it when it opens.");
+            string flags = (Once ? "fix " : "") + (reboot ? "" : "relog");
+            Put(PendingValue, before.When.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "|" + string.Join(",", changed.Select(t => t.Id).ToArray()) + "|" + flags.Trim());
+            Log.Say(reboot ? "The second latency scan runs after the restart: ArchTweaker offers it when it opens." : "The second latency scan runs after you sign out and back in: ArchTweaker offers it when it opens.");
         }
-        // when ArchTweaker opens after the restart: offer the second scan once (a toast with a Measure button)
-        public static void OfferPending(MainForm m)
+        // Explorer starts again at every sign-in (and at Tools → Restart Explorer), so its start time says whether a
+        // sign-out change is live
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern ulong GetTickCount64();
+        static DateTime ShellStart()
+        {
+            DateTime t = DateTime.MinValue;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("explorer"))
+                using (p) try { if (t == DateTime.MinValue || p.StartTime < t) t = p.StartTime; } catch { }
+            return t;
+        }
+        // when ArchTweaker opens after the restart: offer the second scan (a toast with a Measure button). The offer
+        // comes back at the next start until it is used, for up to 3 days. True when the toast shows.
+        public static bool OfferPending(MainForm m)
         {
             var v = Reg.Get(Hive.HKCU, Key, PendingValue) as string;
-            if (string.IsNullOrEmpty(v)) return;
+            if (string.IsNullOrEmpty(v)) return false;
             var p = v.Split(new[] { '|' }, 3);
             DateTime when;
-            if (!DateTime.TryParseExact(p[0], "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out when)) { Clear(); return; }
-            DateTime boot = DateTime.Now - TimeSpan.FromMilliseconds((uint)Environment.TickCount);
-            if (boot < when) return;   // no restart yet: keep waiting
-            Clear();
+            if (!DateTime.TryParseExact(p[0], "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out when) || DateTime.Now - when > TimeSpan.FromDays(3)) { Put(PendingValue, null); return false; }
+            string flags = p.Length > 2 ? p[2] : "";
+            DateTime boot = DateTime.Now - TimeSpan.FromMilliseconds(GetTickCount64());   // TickCount wraps after 24.9 days
+            bool live = boot > when || (flags.Contains("relog") && ShellStart() > when);
+            if (!live) return false;   // not live yet: keep waiting
             var before = LatencyRuns.All().LastOrDefault(r => Math.Abs((r.When - when).TotalSeconds) < 1);
-            if (before == null) return;
+            if (before == null) { Put(PendingValue, null); return false; }
             var ids = new HashSet<string>(p.Length > 1 ? p[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries) : new string[0]);
             var changed = Catalog.All.Where(t => ids.Contains(t.Id)).ToList();
-            bool fix = p.Length > 2 && p[2] == "fix";
-            m.Offer(L.T("Your last apply is live now. Measure its effect on latency (30 s)?"), L.T("Measure"), () => { Before = before; Once = fix; Run(m, changed); return true; });
+            bool fix = flags.Contains("fix");
+            m.Offer(L.T("Your last apply is live now. Measure its effect on latency (30 s)?"), L.T("Measure"), () => { Put(PendingValue, null); Before = before; Once = fix; Run(m, changed); return true; });
+            return true;
         }
-        static void Clear() { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.DeleteValue(PendingValue, false); } catch { } }
     }
 }

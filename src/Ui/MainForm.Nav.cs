@@ -354,7 +354,7 @@ namespace ArchTweaker
             act("Why is my PC slow right now?", () => SlowNowDialog.Check());   // 3.43
             act("Apply pending changes", () => { if (applyBtn.Enabled) ApplyPending(); });
             act("Undo last apply", () => UndoLast());
-            act("Fix my PC", () => RunFixMyPc());   // 3.47
+            act("Fix my PC", () => RunFixMyPc());   // 3.46
             if (!Mode.Lite) act("Tune overnight", () => ShowPage("Tune everything"));
             act("Select the picks for this PC", () => SelectAutoPreset());
             act("Run the setup guide again", () => RunSetupGuide());

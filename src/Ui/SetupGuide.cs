@@ -23,7 +23,7 @@ namespace ArchTweaker
         readonly Button next, back;
         readonly CheckBox rp;
         readonly List<RadioButton> picks = new List<RadioButton>();
-        public const string Fix = "*fix";   // 3.47: Fix my PC after the guide
+        public const string Fix = "*fix";   // 3.46: Fix my PC after the guide
         static readonly string[] PresetKeys = { Fix, Catalog.PRESET_AUTO, Catalog.PRESET_SAFE, Catalog.PRESET_GAMING, Catalog.PRESET_PRIVACY, null };
         static readonly string[] PresetText =
         {
@@ -53,7 +53,7 @@ namespace ArchTweaker
             RestorePoint = restorePoint;
             Text = "Set up ArchTweaker"; BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.F;
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(Theme.S(640), Theme.S(540));   // 3.47: room for the sixth starting point FormBorderStyle = FormBorderStyle.FixedDialog;
+            ClientSize = new Size(Theme.S(640), Theme.S(540)); FormBorderStyle = FormBorderStyle.FixedDialog;   // 3.46: 540, room for the sixth starting point
             StartPosition = FormStartPosition.CenterParent; ShowInTaskbar = false; MinimizeBox = false; MaximizeBox = false; KeyPreview = true;
             Chrome.Hook(this);
 
@@ -137,7 +137,7 @@ namespace ArchTweaker
                 h1.Text = L.T("What happens next");
                 int i = picks.FindIndex(r => r.Checked);
                 if (i >= 0 && PresetKeys[i] == Fix)
-                {   // 3.47
+                {   // 3.46
                     f.Controls.Add(Para("When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you to start. Then it measures latency for 30 seconds, applies the picks and measures again.", Theme.Text, Theme.F, 0));
                     f.Controls.Add(Para("1.  The review shows every change, the restore point and what needs a restart.", Theme.Text, Theme.F, 14));
                     f.Controls.Add(Para("2.  After the apply, a second 30-second scan shows the difference. If a restart is needed, ArchTweaker offers the second scan when it opens again.", Theme.Text, Theme.F, 8));

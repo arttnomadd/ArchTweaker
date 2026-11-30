@@ -4146,6 +4146,10 @@ When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you
 3.  Worse than before? You can undo the apply in one click.	3.  ¿Peor que antes? Puedes deshacer la aplicación con un clic.
 Undo by itself when clearly worse	Deshacer solo si empeora claramente
 When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo.	Si el análisis tras aplicar muestra una latencia claramente mayor, ArchTweaker deshace esa aplicación sin preguntar. Si está desactivado, ofrece Deshacer.
+The second latency scan runs after you sign out and back in: ArchTweaker offers it when it opens.	El segundo análisis de latencia se hace tras cerrar sesión y volver a entrar: ArchTweaker lo ofrece al abrirse.
+Restart Windows to finish the changes.	Reinicia Windows para terminar los cambios.
+Sign out and back in to finish the changes.	Cierra sesión y vuelve a entrar para terminar los cambios.
+When ArchTweaker opens again, it offers the second latency scan and shows the difference.	Cuando ArchTweaker se abra de nuevo, ofrecerá el segundo análisis de latencia y mostrará la diferencia.
 ";
     }
 }

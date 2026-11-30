@@ -36,7 +36,7 @@ namespace ArchTweaker
         public static TuneAllResult Run(string game, int secs, int rounds, bool irq, bool power, bool tweaks, Action<string> say)
         { return Run(game, secs, rounds, irq, power, tweaks, 5, say); }
 
-        // 3.47: Tune overnight: every tweak the assistant can test (not only 5), more rounds, the PC kept awake
+        // 3.46: Tune overnight: every tweak the assistant can test (not only 5), more rounds, the PC kept awake
         public const int NightSecs = 30, NightRounds = 4, NightTweaks = 100;
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
         const uint EsContinuous = 0x80000000, EsSystemRequired = 0x00000001;
@@ -143,7 +143,7 @@ namespace ArchTweaker
         readonly CheckBox irq = new CheckBox { Text = "Interrupt tuner", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
         readonly CheckBox power = new CheckBox { Text = "Power tuner", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
         readonly CheckBox tweaks = new CheckBox { Text = "Tuning assistant", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
-        // 3.47: Tune overnight
+        // 3.46: Tune overnight
         readonly CheckBox night = new CheckBox { Text = "Overnight: test every tweak it can", AutoSize = true, Margin = new Padding(0, 7, 14, 0), AccessibleDescription = "No game, 4 rounds of 30 seconds per side, and every tweak the Tuning assistant can test. The PC stays awake while it runs. Takes hours." };
         readonly CheckBox sleepAfter = new CheckBox { Text = "Sleep when done", AutoSize = true, Margin = new Padding(0, 7, 14, 0), Enabled = false };
         readonly Button runBtn, stopBtn, reportBtn;
@@ -191,7 +191,7 @@ namespace ArchTweaker
             Start("Tuning everything…", say => TuneAll.Run(g, s, 2, a, b, c, say), false);
         }
 
-        // 3.47: Tune overnight: no game, every testable tweak, the PC kept awake; the result waits for the morning
+        // 3.46: Tune overnight: no game, every testable tweak, the PC kept awake; the result waits for the morning
         void RunNight()
         {
             bool a = irq.Checked, b = power.Checked, c = tweaks.Checked, zz = sleepAfter.Checked;

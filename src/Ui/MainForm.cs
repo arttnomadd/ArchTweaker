@@ -442,9 +442,8 @@ namespace ArchTweaker
                 t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed) RunLayoutAudit(LayoutAudit.ReportFile); };
                 t.Start();
             };
-            Shown += delegate { BeginInvoke((Action)(() => AfterApplyScan.OfferPending(this))); };   // 3.46: second latency scan after a restart
-            // 3.47: the overnight tune result, when ArchTweaker opens, the PC is unlocked or wakes from sleep
-            Shown += delegate { BeginInvoke((Action)(() => TuneAll.OfferMorning(this))); };
+            // 3.46: the second latency scan after a restart, else the overnight tune result (one toast at a time; the result also shows when the PC is unlocked or wakes)
+            Shown += delegate { BeginInvoke((Action)(() => { if (!AfterApplyScan.OfferPending(this)) TuneAll.OfferMorning(this); })); };
             Microsoft.Win32.SessionSwitchEventHandler unlock = (s1, e1) => { if (e1.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) Morning(); };
             Microsoft.Win32.PowerModeChangedEventHandler wake = (s2, e2) => { if (e2.Mode == Microsoft.Win32.PowerModes.Resume) Morning(); };
             Microsoft.Win32.SystemEvents.SessionSwitch += unlock; Microsoft.Win32.SystemEvents.PowerModeChanged += wake;   // static events: removed on close

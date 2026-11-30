@@ -4140,3 +4140,7 @@ When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you
 3.  Worse than before? You can undo the apply in one click.	3.  Стало хуже? Применение можно отменить одним щелчком.
 Undo by itself when clearly worse	Отменять самому, если явно хуже
 When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo.	Если сканирование после применения показывает явно бо́льшие задержки, ArchTweaker отменяет это применение без вопросов. Когда выключено, он предлагает «Отменить».
+The second latency scan runs after you sign out and back in: ArchTweaker offers it when it opens.	Второе сканирование задержек — после выхода из системы и повторного входа: ArchTweaker предложит его при запуске.
+Restart Windows to finish the changes.	Перезагрузите Windows, чтобы завершить изменения.
+Sign out and back in to finish the changes.	Выйдите из системы и войдите снова, чтобы завершить изменения.
+When ArchTweaker opens again, it offers the second latency scan and shows the difference.	При следующем запуске ArchTweaker предложит второе сканирование задержек и покажет разницу.

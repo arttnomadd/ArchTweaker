@@ -4146,6 +4146,10 @@ When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you
 3.  Worse than before? You can undo the apply in one click.	3.  Schlechter als vorher? Sie können das Anwenden mit einem Klick rückgängig machen.
 Undo by itself when clearly worse	Selbst rückgängig machen, wenn deutlich schlechter
 When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo.	Zeigt die Messung nach dem Anwenden deutlich höhere Latenz, macht ArchTweaker dieses Anwenden ohne Nachfrage rückgängig. Wenn aus, bietet es Rückgängig an.
+The second latency scan runs after you sign out and back in: ArchTweaker offers it when it opens.	Die zweite Latenzmessung folgt, nachdem Sie sich ab- und wieder angemeldet haben: ArchTweaker bietet sie beim Öffnen an.
+Restart Windows to finish the changes.	Starten Sie Windows neu, um die Änderungen abzuschließen.
+Sign out and back in to finish the changes.	Melden Sie sich ab und wieder an, um die Änderungen abzuschließen.
+When ArchTweaker opens again, it offers the second latency scan and shows the difference.	Beim nächsten Öffnen bietet ArchTweaker die zweite Latenzmessung an und zeigt den Unterschied.
 ";
     }
 }

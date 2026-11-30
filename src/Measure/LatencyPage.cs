@@ -42,7 +42,7 @@ namespace ArchTweaker
             var auto = new SwitchBox { Text = "Measure before and after each apply", Checked = AfterApplyScan.Enabled, ForeColor = Theme.Text, Margin = new Padding(12, 2, 0, 0), AccessibleDescription = "Records driver activity for 30 seconds before and after each apply. After a restart, ArchTweaker offers the second scan." };
             auto.CheckedChanged += delegate { AfterApplyScan.Enabled = auto.Checked; };
             bar.Controls.Add(auto);
-            // 3.47: off by default; one 30 s run each side is noisy, so only a clearly worse result counts
+            // 3.46: off by default; one 30 s run each side is noisy, so only a clearly worse result counts
             var undo = new SwitchBox { Text = "Undo by itself when clearly worse", Checked = AfterApplyScan.AutoUndo, ForeColor = Theme.Text, Margin = new Padding(12, 2, 0, 0), AccessibleDescription = "When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo." };
             undo.CheckedChanged += delegate { AfterApplyScan.AutoUndo = undo.Checked; };
             bar.Controls.Add(undo);

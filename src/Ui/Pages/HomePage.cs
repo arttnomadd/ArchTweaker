@@ -231,7 +231,7 @@ namespace ArchTweaker
             // 3.44: cards with a one-line description instead of a stack of plain buttons
             Func<string, string, char, EventHandler, ActionCard> card = (t, d, gl, click) => new ActionCard(t, d, gl, click);
             // 3.33: the main action is on the score card at the top; here only the other one of the pair
-            actions.Controls.Add(card("Fix my PC", "Measure, apply the safe picks, measure again", '', delegate { MainForm.Instance.RunFixMyPc(); }));   // 3.47
+            actions.Controls.Add(card("Fix my PC", "Measure, apply the safe picks, measure again", '\uE90F', delegate { MainForm.Instance.RunFixMyPc(); }));   // 3.46
             actions.Controls.Add(Mode.Lite ? card("Select the picks for this PC", "Ticks the tweaks that suit this PC", '\uE73E', delegate { MainForm.Instance.SelectAutoPreset(); })
                                            : card("Optimize safely", "Undoes applied tweaks that didn't help here", '\uE73E', delegate { MainForm.Instance.OptimizeSafely(); }));
             actions.Controls.Add(card("Why is my PC slow right now?", "A 2-second check with a fix for each finding", '\uEC4A', delegate { SlowNowDialog.Check(); }));   // 3.43

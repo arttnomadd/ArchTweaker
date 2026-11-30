@@ -1,4 +1,4 @@
-// ArchTweaker: Fix my PC (3.47): measure, apply the safe picks, measure again, show the difference.
+// ArchTweaker: Fix my PC (3.46): measure, apply the safe picks, measure again, show the difference.
 using System;
 using System.Collections.Generic;
 using System.Linq;

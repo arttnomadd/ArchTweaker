@@ -6,12 +6,25 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.46.1: Fixes for the before/after check and the setup guide
+
+### Fixes
+- **The setup guide window no longer resizes.** 3.46.0 lost its fixed border.
+- **Changes that need only a sign-out get their second scan.** The offer used to wait for a full restart. Now it comes after you sign out and back in (or restart Explorer).
+- **A missed offer comes back.** If the "measure now" message after a restart closed before you clicked it, the second scan was lost. Now ArchTweaker offers it again at the next start, for up to 3 days.
+- **Fix my PC says what comes next** when its changes need a restart or a sign-out.
+- **Only one message at a time when ArchTweaker opens.** The second-scan offer and the overnight tune result no longer replace each other.
+- **Restart check after a long uptime:** after 25 days without a restart, ArchTweaker could get the time of the last restart wrong.
+
+### Under the hood
+- **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
+
 ## 3.46.0: Fix my PC, a real before/after check and tuning overnight
 
 ### New features
 - **Fix my PC.** One click on Home, in the command palette (Ctrl+K) or as the first choice in the setup guide. ArchTweaker picks the safe tweaks for this PC, measures latency for 30 seconds, applies the tweaks after the normal review and restore point, then measures again. One window shows the worst delay, spikes and driver time before and after. If a restart is needed, the second scan comes when ArchTweaker opens after the restart.
 - **A real before/after check.** With "Measure before and after each apply" on (Latency page, or the tick in the apply review), a 30-second scan runs right before the apply and another right after it. When one tweak alone was applied, the result is also kept as that tweak's measurement.
-- **Undo when worse.** When the scan after an apply shows clearly higher latency, ArchTweaker offers Undo. "Clearly" means a big rise in per cent and in size: worst delay +30 % and +100 µs, spikes +50 % and +3 per minute, or driver time +30 % and +1 ms/s. The new switch "Undo by itself when clearly worse" on the Latency page undoes it without asking. It is off by default.
+- **Undo when worse.** When the scan after an apply shows clearly higher latency, ArchTweaker offers Undo. "Clearly" means a big rise in percent and in size: worst delay +30 % and +100 µs, spikes +50 % and +3 per minute, or driver time +30 % and +1 ms/s. The new switch "Undo by itself when clearly worse" on the Latency page undoes it without asking. It is off by default.
 - **Tune overnight** (Pro, Tune everything page). Tests every tweak the Tuning assistant can test, with 4 rounds of 30 seconds per side, and keeps only what measurably helps. The PC stays awake while it runs and can go to sleep at the end. The result waits for you: it shows when you unlock the PC, it wakes or ArchTweaker opens. Tweaks that need a restart are not in this run.
 
 ### Design

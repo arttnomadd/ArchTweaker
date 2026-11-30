@@ -129,7 +129,7 @@ static class CoreTests
         T.True(AfterApplyScan.Summary(now, null).EndsWith("µs"), "no earlier scan: the number only");
     }
 
-    // 3.47: only a rise that is large in per cent and in size counts as clearly worse
+    // 3.46: only a rise that is large in percent and in size counts as clearly worse
     [Test] public static void AfterApplyScan_WorseNeedsABigRise()
     {
         var was = new LatencyRun { DpcUs = 300, Secs = 30, Over500 = 2, BusyMs = 30 };
