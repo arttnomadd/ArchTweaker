@@ -1,0 +1,71 @@
+# Takes the README screenshots on real Windows and pushes them to the branch "readme-shots".
+# Copy them into docs/screenshots/ after a look. Runs by hand (Actions → screenshots → Run workflow)
+# and when this file or e2e/test_readme_shots.py changes.
+name: screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/screenshots.yml
+      - e2e/test_readme_shots.py
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Screen size 1920 x 1080
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Build ArchTweaker.exe
+        shell: cmd
+        run: |
+          set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+          if not exist out mkdir out
+          "%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /out:out\ArchTweaker.exe /win32manifest:app.manifest /win32icon:app.ico ^
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll /r:System.ServiceProcess.dll /r:System.Core.dll /r:System.Xml.dll /r:Accessibility.dll /r:System.IO.Compression.dll ^
+            /recurse:src\*.cs || exit /b 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Take the screenshots
+        env:
+          APP_PATH: ${{ github.workspace }}\out\ArchTweaker.exe
+          LAUNCH_TIMEOUT: "40"
+        run: |
+          python -m pip install -r e2e/requirements.txt
+          python -m pytest e2e -m readme_shots
+
+      - name: Push them to the readme-shots branch
+        shell: pwsh
+        run: |
+          $shots = "$env:RUNNER_TEMP\shots"
+          New-Item -ItemType Directory -Force $shots | Out-Null
+          Copy-Item e2e\artifacts\readme\*.png $shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan readme-shots
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne ".git" } | Remove-Item -Recurse -Force
+          Copy-Item "$shots\*.png" .
+          git add *.png
+          git commit -m "README screenshots from $env:GITHUB_SHA (Windows Server 2025)"
+          git push -f origin readme-shots
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: readme-shots
+          path: e2e/artifacts/
+          if-no-files-found: ignore

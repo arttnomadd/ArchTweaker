@@ -1,0 +1,31 @@
+# Screenshots for README.md, taken on real Windows (Mono on Linux has no Segoe icon fonts).
+# Run by .github/workflows/screenshots.yml; the PNGs go to e2e/artifacts/readme/.
+import os, time, pytest
+from test_smoke import _nav
+
+OUT = os.path.join(os.path.dirname(__file__), "artifacts", "readme")
+
+# README file name -> sidebar page
+SHOTS = [
+    ("home.png", "Home"),
+    ("tweaks.png", "Gaming"),
+    ("tuning-assistant.png", "Tuning assistant"),
+    ("hosts-blocker.png", "Hosts blocker"),
+]
+
+
+@pytest.mark.readme_shots
+def test_readme_screenshots(app):
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        app.maximize()
+    except Exception:
+        pass
+    for fname, page in SHOTS:
+        if page != "Home":
+            assert _nav(app, page) == page
+        else:
+            _nav(app, page)
+        time.sleep(4)   # let live tiles and lists finish loading
+        app.capture_as_image().save(os.path.join(OUT, fname))
+        assert os.path.getsize(os.path.join(OUT, fname)) > 10000
