@@ -7,10 +7,10 @@ OUT = os.path.join(os.path.dirname(__file__), "artifacts", "readme")
 
 # README file name -> sidebar page
 SHOTS = [
-    ("home.png", "Home"),
     ("tweaks.png", "Gaming"),
     ("tuning-assistant.png", "Tuning assistant"),
     ("hosts-blocker.png", "Hosts blocker"),
+    ("home.png", "Home"),   # last: by now every tweak's state is read, so the score and chain are filled in
 ]
 
 
@@ -26,6 +26,6 @@ def test_readme_screenshots(app):
             assert _nav(app, page) == page
         else:
             _nav(app, page)
-        time.sleep(4)   # let live tiles and lists finish loading
+        time.sleep(20 if page == "Home" else 4)   # let live tiles and lists finish loading
         app.capture_as_image().save(os.path.join(OUT, fname))
         assert os.path.getsize(os.path.join(OUT, fname)) > 10000
