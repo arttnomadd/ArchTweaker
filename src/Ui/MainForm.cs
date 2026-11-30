@@ -97,9 +97,14 @@ namespace ArchTweaker
         public MainForm(string startPage)
         {
             Instance = this;
+            StartupTrace.Mark("window: constructor");
             Chrome.AppMode();   // before any window exists, so scrollbars and menus come up in the right mode
+            StartupTrace.Mark("window: dark mode set");
             Text = "ArchTweaker " + Program.Version;
-            BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.F;
+            var bg0 = Theme.Bg; StartupTrace.Mark("window: theme colours");
+            var f0 = Theme.F; StartupTrace.Mark("window: theme fonts");
+            BackColor = bg0; ForeColor = Theme.Text; Font = f0;
+            StartupTrace.Mark("window: theme ready");
             // 2.6: sizes are 96-dpi pixels scaled by Theme.S; WinForms auto-scaling is off so nothing scales twice
             AutoScaleMode = AutoScaleMode.None;
             var wa = Screen.PrimaryScreen.WorkingArea;
@@ -136,10 +141,12 @@ namespace ArchTweaker
                 };
                 nav.Controls.Add(pageFind);
             }
+            StartupTrace.Mark("window: sidebar top built");
             AddNav(nav, null, "Home", () => new HomePage());
             AddSection(nav, "Pinned");   // 3.42: filled by BuildPins once every page is known
             navPanel = nav;
             AddSection(nav, "Tweaks");
+            StartupTrace.Mark("window: catalog categories");
             foreach (var c in Catalog.Categories) { string cc = c; AddNav(nav, "Tweaks", cc, () => new TweakPage(cc)); }
             // 3.12: four short groups instead of two long ones (Windows guidance: two levels, under ten items a group)
             AddSection(nav, "Diagnostics");   // 3.25: Analyse split in four
@@ -198,6 +205,7 @@ namespace ArchTweaker
             foreach (var hk in headers.Keys.ToList()) SetSectionOpen(hk, NavState(hk));
             side.Controls.Add(nav); nav.BringToFront();   // Fill docks last, after the pinned panel
 
+            StartupTrace.Mark("window: sidebar built");
             // ---- top bar
             // 3.16: less empty height; a page glyph before the title
             var top = new Panel { Dock = DockStyle.Top, Height = 66, BackColor = Theme.Bg, Padding = new Padding(20, 8, 16, 4) };
@@ -269,6 +277,7 @@ namespace ArchTweaker
             pageTitle.SizeChanged += follow; pageTitle.LocationChanged += follow;
             top.Resize += delegate { FitHeader(); }; pageTitle.SizeChanged += delegate { FitHeader(); };   // 3.42
 
+            StartupTrace.Mark("window: top bar built");
             // ---- bottom bar + log
             logOpen = sessionLog;   // 3.10.1: closed at every start; a rebuild (theme, language) keeps the current state
             bottom = new Panel { Dock = DockStyle.Bottom, Height = logOpen ? 204 : 56, BackColor = Theme.Side, Padding = new Padding(16, 8, 16, 8) };
@@ -336,6 +345,7 @@ namespace ArchTweaker
             Log.Line += logHandler;
             FormClosed += delegate { Log.Line -= logHandler; };
 
+            StartupTrace.Mark("window: bottom bar built");
             // ---- details panel (right)
             details = new Panel { Dock = DockStyle.Right, Width = 370, BackColor = Theme.Panel };
             var detInner = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Panel, Padding = new Padding(16, 14, 12, 10) };
@@ -432,6 +442,13 @@ namespace ArchTweaker
                 t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed) RunLayoutAudit(LayoutAudit.ReportFile); };
                 t.Start();
             };
+            Shown += delegate { BeginInvoke((Action)(() => AfterApplyScan.OfferPending(this))); };   // 3.46: second latency scan after a restart
+            // 3.47: the overnight tune result, when ArchTweaker opens, the PC is unlocked or wakes from sleep
+            Shown += delegate { BeginInvoke((Action)(() => TuneAll.OfferMorning(this))); };
+            Microsoft.Win32.SessionSwitchEventHandler unlock = (s1, e1) => { if (e1.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) Morning(); };
+            Microsoft.Win32.PowerModeChangedEventHandler wake = (s2, e2) => { if (e2.Mode == Microsoft.Win32.PowerModes.Resume) Morning(); };
+            Microsoft.Win32.SystemEvents.SessionSwitch += unlock; Microsoft.Win32.SystemEvents.PowerModeChanged += wake;   // static events: removed on close
+            FormClosed += delegate { Microsoft.Win32.SystemEvents.SessionSwitch -= unlock; Microsoft.Win32.SystemEvents.PowerModeChanged -= wake; };
             Shown += delegate { StartupTrace.Mark("window shown"); BeginInvoke((Action)(() => StartupTrace.FinishLater())); };   // 3.8: /trace
             Shown += delegate { if (AppearanceFlyout.Reopen) { AppearanceFlyout.Reopen = false; BeginInvoke((Action)OpenAppearance); } };   // 3.10.4: back to the flyout after a change rebuilt the window
             Shown += delegate
@@ -480,7 +497,9 @@ namespace ArchTweaker
             };
             L.Apply(this);   // 3.0: interface language (no-op in English)
             if (Tray.Enabled) { try { tray = Tray.Create(this); } catch (Exception ex) { Log.W("Tray icon: {0}", ex.Message); } }
+            StartupTrace.Mark("window: panels built");
             ShowPage(startPage ?? "Home");
+            StartupTrace.Mark("window: first page built");
             UpdatePending();
         }
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]

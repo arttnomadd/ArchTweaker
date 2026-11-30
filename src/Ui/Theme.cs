@@ -120,6 +120,8 @@ namespace ArchTweaker
         {
             HighContrast = false;
             try { HighContrast = SystemInformation.HighContrast; } catch { }
+            // 3.46: ARCHTWEAKER_FORCE_HC=1 draws with the system colours without a contrast theme (for screenshots and checks)
+            if (Environment.GetEnvironmentVariable("ARCHTWEAKER_FORCE_HC") == "1") HighContrast = true;
             if (!HighContrast) return;
             Color win = SystemColors.Window, txt = SystemColors.WindowText, hi = SystemColors.Highlight, hiT = SystemColors.HighlightText, gray = SystemColors.GrayText;
             Dark = win.GetBrightness() < 0.5f;
@@ -301,12 +303,18 @@ namespace ArchTweaker
         // 3.11: Windows 11's Segoe UI Variable (Text optical size) first; Segoe UI on Windows 10 or a stripped image
         static string[] BodyFaces() { return new[] { "Segoe UI Variable Text", "Segoe UI", "Inter" }; }
         static string[] HeadFaces() { return new[] { "Segoe UI Variable Text Semibold", "Segoe UI Semibold", "Inter SemiBold", "Inter" }; }
-        static string Pick(string[] faces)
+        // 3.46: asks for each face by name instead of listing every installed font: FontFamily.Families took 210 ms
+        // at a cold start (127 fonts), the direct lookups take a few ms each. A missing face throws ArgumentException.
+        public static string Pick(string[] faces)
         {
-            var have = new System.Collections.Generic.HashSet<string>(System.Drawing.FontFamily.Families.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
-            foreach (var f in faces) if (have.Contains(f)) return f;
+            foreach (var f in faces)
+            {
+                try { using (var ff = new System.Drawing.FontFamily(f)) return ff.Name; }   // GDI+ may shorten long names ("…Display Semib")
+                catch (ArgumentException) { }
+            }
             return "Segoe UI";
         }
+        public static bool HasFont(string face) { try { using (new System.Drawing.FontFamily(face)) return true; } catch (ArgumentException) { return false; } }
         static string body = "Segoe UI", head = "Segoe UI Semibold", display = "Segoe UI Semibold";
         // 3.3: Windows 11's Segoe UI Variable Display (optical size for big type) for headings of 14 pt and up
         static bool headBold;   // a fallback face without a semibold cut is drawn bold instead

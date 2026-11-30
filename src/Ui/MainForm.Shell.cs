@@ -44,6 +44,7 @@ namespace ArchTweaker
         // ---- 3.2: first-run setup guide
         void RunSetupGuide()
         {
+            bool fixAfter = false;
             // the first window starts a short service backup; the guide only ticks tweaks, so it can open meanwhile
             if (guideOpen) return;
             guideOpen = true;
@@ -55,7 +56,8 @@ namespace ArchTweaker
                 if (IsDisposed) return;   // window closed under the guide: ask again next start
                 SetupGuide.MarkDone();
                 rpCheck.Checked = g.RestorePoint || Mode.Lite;
-                if (r == DialogResult.OK && g.Preset != null) SelectPreset(g.Preset);
+                if (r == DialogResult.OK && g.Preset == SetupGuide.Fix) fixAfter = true;   // 3.47: after the mode question and the tour
+                else if (r == DialogResult.OK && g.Preset != null) SelectPreset(g.Preset);
                 else Log.Say("Setup skipped. Pick tweaks on any page, or use 'Select the picks for this PC' on Home.");
             }
             if (!IsDisposed && Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "Mode") == null)   // 3.23: first start: Lite or Pro?
@@ -67,9 +69,19 @@ namespace ArchTweaker
             WhatsNew.MarkSeen();
             if (!Tour.Done && !IsDisposed) Tour.Show(this);   // 3.17: where things are, once after the setup guide
             if (rebuildAfterGuide) { rebuildAfterGuide = false; Rebuild(); }
+            if (fixAfter && !IsDisposed) BeginInvoke((Action)(() => { if (!IsDisposed) RunFixMyPc(); }));
+        }
+
+        // 3.47: SystemEvents call on their own thread; a short wait lets the desktop come back first
+        void Morning()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            try { BeginInvoke((Action)(() => { var t = new System.Windows.Forms.Timer { Interval = 3000 }; t.Tick += delegate { t.Dispose(); if (!IsDisposed) TuneAll.OfferMorning(this); }; t.Start(); })); } catch (InvalidOperationException) { }
         }
 
         // a short result the user should notice: status line (Log.Say) plus the pop-up
         public void Notify(string msg, Toast.Kind kind) { Log.Say("{0}", msg); toast.Show(L.T(msg), kind); }
+        // 3.46: a toast with one button (12 s); act returns false to keep the toast while the app is busy
+        public void Offer(string msg, string actText, Func<bool> act) { Log.Say("{0}", msg); toast.Show(msg, Toast.Kind.Ok, actText, act); }
     }
 }

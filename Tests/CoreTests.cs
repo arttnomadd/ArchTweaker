@@ -129,6 +129,19 @@ static class CoreTests
         T.True(AfterApplyScan.Summary(now, null).EndsWith("µs"), "no earlier scan: the number only");
     }
 
+    // 3.47: only a rise that is large in per cent and in size counts as clearly worse
+    [Test] public static void AfterApplyScan_WorseNeedsABigRise()
+    {
+        var was = new LatencyRun { DpcUs = 300, Secs = 30, Over500 = 2, BusyMs = 30 };
+        T.True(!AfterApplyScan.Worse(was, new LatencyRun { DpcUs = 380, Secs = 30, Over500 = 2, BusyMs = 30 }), "+27 % worst delay is noise");
+        T.True(AfterApplyScan.Worse(was, new LatencyRun { DpcUs = 450, Secs = 30, Over500 = 2, BusyMs = 30 }), "+50 % and +150 µs is worse");
+        T.True(!AfterApplyScan.Worse(new LatencyRun { DpcUs = 50, Secs = 30 }, new LatencyRun { DpcUs = 120, Secs = 30 }), "+70 µs is too small, even at +140 %");
+        T.True(AfterApplyScan.Worse(was, new LatencyRun { DpcUs = 300, Secs = 30, Over500 = 6, BusyMs = 30 }), "spikes 4 → 12 per min is worse");
+        T.True(AfterApplyScan.Worse(was, new LatencyRun { DpcUs = 300, Secs = 30, Over500 = 2, BusyMs = 75 }), "driver time 1 → 2.5 ms/s is worse");
+        T.True(AfterApplyScan.Better(was, new LatencyRun { DpcUs = 150, Secs = 30, Over500 = 2, BusyMs = 30 }), "half the worst delay is better");
+        T.True(!AfterApplyScan.Worse(null, was) && !AfterApplyScan.Worse(was, null), "a missing run is never worse");
+    }
+
     // 3.30
     [Test] public static void ForegroundBoost_DecodesEveryValue()
     {

@@ -23,9 +23,9 @@ namespace ArchTweaker
         {
             BackColor = Theme.Bg;
             var bar = Theme.Bar();
-            schemes = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 5, 8, 0) };
+            schemes = new ComboBox { AccessibleName = "Power plan", DropDownStyle = ComboBoxStyle.DropDownList, Width = 240, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 5, 8, 0) };
             schemes.SelectedIndexChanged += delegate { if (loaded) LoadSettings(); };
-            search = new TextBox { Width = 200, BackColor = Theme.Panel, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 6, 8, 0) };
+            search = new TextBox { AccessibleName = "Search power settings", Width = 200, BackColor = Theme.Panel, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 6, 8, 0) };
             search.TextChanged += delegate { Render(); };
             hiddenOnly = new SwitchBox { Text = "Hidden only", ForeColor = Theme.Text, AutoSize = true, Margin = new Padding(0, 8, 8, 0) };
             hiddenOnly.CheckedChanged += delegate { Render(); };
@@ -51,6 +51,8 @@ namespace ArchTweaker
             acLbl = new Label { Text = "AC:", ForeColor = Theme.Text, AutoSize = true, Margin = new Padding(0, 8, 4, 0) };
             dcLbl = new Label { Text = "DC:", ForeColor = Theme.Text, AutoSize = true, Margin = new Padding(12, 8, 4, 0) };
             acCombo = MakeCombo(); dcCombo = MakeCombo(); acNum = MakeNum(); dcNum = MakeNum();
+            // 3.46: names for Narrator (the "AC:" and "DC:" labels are separate controls)
+            acCombo.AccessibleName = acNum.AccessibleName = "Plugged in (AC)"; dcCombo.AccessibleName = dcNum.AccessibleName = "On battery (DC)";
             apply = Theme.Lead("Apply value", delegate { ApplyValue(); });
             hideBtn = Theme.Btn("Unhide", delegate { ToggleHidden(); });
             regBtn = Theme.Btn("Open in Regedit", delegate { if (cur != null) PowerExplorer.OpenInRegedit(cur); });

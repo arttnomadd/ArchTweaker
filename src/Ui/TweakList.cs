@@ -96,6 +96,7 @@ namespace ArchTweaker
         public TweakRow(Tweak t)
         {
             T = t; titleText = L.T(t.Title);
+            live.Add(this);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardClick, true);
             TabStop = true; Cursor = Cursors.Hand; Margin = new Padding(0, 0, 0, Theme.S(6)); Height = Theme.S(80);
             if (t.Dangerous) { chips.Add(new KeyValuePair<string, Color>(L.T("Danger"), Theme.Risk)); DangerZone.Changed += OnDangerChanged; }
@@ -130,7 +131,7 @@ namespace ArchTweaker
         // 3.4: Danger zone rows can be read but not switched until the zone is unlocked for this session
         bool Locked { get { return T.Dangerous && !DangerZone.Unlocked; } }
         void OnDangerChanged() { if (IsDisposed) return; if (InvokeRequired) BeginInvoke((Action)Invalidate); else Invalidate(); }
-        protected override void Dispose(bool disposing) { if (disposing) { Waiting(false); if (T.Dangerous) DangerZone.Changed -= OnDangerChanged; } base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Waiting(false); live.Remove(this); if (T.Dangerous) DangerZone.Changed -= OnDangerChanged; } base.Dispose(disposing); }
 
         // 3.44: rows whose state is still being read repaint a few times a second, so their switch dots pulse
         static readonly HashSet<TweakRow> waiting = new HashSet<TweakRow>();
@@ -146,6 +147,41 @@ namespace ArchTweaker
             }
             else if (waiting.Count == 0 && pulse != null) { pulse.Stop(); pulse.Dispose(); pulse = null; }
         }
+        // 3.46: after Apply the rows that changed glow in the accent colour for 200 ms, then fade out over 600 ms
+        // (ease-out), so you can see what the apply did. None with Windows animations off.
+        static readonly HashSet<TweakRow> live = new HashSet<TweakRow>();
+        static readonly Dictionary<string, int> flashAt = new Dictionary<string, int>();
+        static System.Windows.Forms.Timer flashTimer;
+        const int FlashHold = 200, FlashFade = 600;
+        public static void Flash(IEnumerable<Tweak> changed)
+        {
+            if (!Motion.On) return;
+            int now = Environment.TickCount;
+            foreach (var t in changed) flashAt[t.Id] = now;
+            if (flashAt.Count == 0) return;
+            if (flashTimer == null)
+            {
+                flashTimer = new System.Windows.Forms.Timer { Interval = 15 };
+                flashTimer.Tick += delegate
+                {
+                    int n = Environment.TickCount;
+                    foreach (var r in live) if (flashAt.ContainsKey(r.T.Id) && r.Visible && !r.IsDisposed) r.Invalidate();
+                    foreach (var id in flashAt.Where(kv => unchecked(n - kv.Value) > FlashHold + FlashFade).Select(kv => kv.Key).ToList()) flashAt.Remove(id);
+                    if (flashAt.Count == 0) flashTimer.Stop();
+                };
+            }
+            flashTimer.Start();
+        }
+        // 1 while the row glows, falling to 0 as it fades; 0 when it has no glow
+        float Glow()
+        {
+            int at; if (!flashAt.TryGetValue(T.Id, out at)) return 0f;
+            int el = unchecked(Environment.TickCount - at);
+            if (el <= FlashHold) return 1f;
+            double t = Math.Min(1, (el - FlashHold) / (double)FlashFade);
+            return (float)Math.Pow(1 - t, 3);   // ease-out: most of the fade happens early
+        }
+
         // 3.2: "Recommended" badge for the PC advisor's picks that are not applied yet
         bool recommended;
         public void SetRecommended(bool on)
@@ -283,6 +319,7 @@ namespace ArchTweaker
             var g = e.Graphics;
             bool pend = MainForm.Instance != null && AppShell.Current.Pending.ContainsKey(T);
             Color bg = pend ? Theme.PendingBg : hover ? Theme.PanelHover : Theme.Raised;
+            float glow = Glow(); if (glow > 0) bg = Gfx.Mix(bg, Theme.Accent, 0.22 * glow);
             // 3.36: a raised surface per row. The state lives in the switch, the title weight and the chips; a pending
             // change also gets an amber hairline round the row (no coloured edge stripe).
             g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);

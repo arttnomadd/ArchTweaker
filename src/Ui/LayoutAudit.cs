@@ -5,6 +5,7 @@
 // measures each fixed-size label, button and check box, writes the report and goes back to Home.
 // The e2e test "test_layout_fits" reads the report in each language. Owner-drawn controls (tweak rows,
 // sidebar, toasts) are not checked: they draw their own text with ellipsis.
+// 3.46: it also lists controls you can Tab to that have no name for Narrator ("no name: …" lines).
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -87,6 +88,21 @@ namespace ArchTweaker
             return true;
         }
 
+        // 3.46: what Narrator reads. A control you can Tab to needs a name: its AccessibleName, or for a button its text.
+        // A text box or list shows the user's content as its text, so it needs an AccessibleName.
+        public static int Named;
+        static bool Focusable(Control c)
+        {
+            return c.TabStop && c.Enabled && !(c is Label) && !(c is Panel) && !(c is ContainerControl) && !(c is SplitContainer);
+        }
+        public static bool Unnamed(Control c)
+        {
+            if (!Focusable(c) || !string.IsNullOrWhiteSpace(c.AccessibleName)) return false;
+            if (c.Parent is UpDownBase) return string.IsNullOrWhiteSpace(c.Parent.AccessibleName);   // the edit box inside a number box: Narrator reads the number box's name
+            bool contentText = c is TextBoxBase || c is ComboBox || c is ListBox || c is ListView || c is DataGridView || c is NumericUpDown || c is TreeView;
+            return contentText || string.IsNullOrWhiteSpace(c.Text);
+        }
+
         static void Walk(Control c, string page, List<Clip> found, Control skip)
         {
             if (!c.Visible || c == skip) return;
@@ -94,6 +110,8 @@ namespace ArchTweaker
             if (!string.IsNullOrEmpty(c.Text) && (c is Label || c is ButtonBase)) Checked++;
             if (Clipped(c, out has, out needs) || Overflows(c, out has, out needs))
                 found.Add(new Clip { Page = page, Kind = c.GetType().Name, Name = c.AccessibleName ?? c.Name ?? "", Text = c.Text, Has = has, Needs = needs });
+            if (Unnamed(c)) { Named++; found.Add(new Clip { Page = page, Kind = "no name: " + c.GetType().Name, Name = c.Name ?? "", Text = "", Has = c.Size, Needs = c.Size }); }
+            else if (Focusable(c)) Named++;
             foreach (Control k in c.Controls) Walk(k, page, found, skip);
         }
 
@@ -102,6 +120,7 @@ namespace ArchTweaker
             var list = clips.ToList();
             var sb = new StringBuilder();
             sb.AppendLine(string.Format("# ArchTweaker {0} layout audit, language {1}: {2} cut-off text(s) in {3} checked", Program.Version, lang, list.Count, Checked));
+            sb.AppendLine(string.Format("# focusable controls checked for a screen-reader name: {0}", Named));
             foreach (var c in list) sb.AppendLine(c.ToString());
             return sb.ToString();
         }

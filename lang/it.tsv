@@ -4087,3 +4087,56 @@ Undocumented: on some systems interrupts land on fewer cores, which raises DPC l
 Seen in tweak packs (Stix Tweaks video, 2026). No Microsoft documentation and no published measurement.	Visto nei pacchetti di tweak (video di Stix Tweaks, 2026). Nessuna documentazione Microsoft e nessuna misura pubblicata.
 Seen in tweak packs. No Microsoft documentation and no published frame-time test.	Visto nei pacchetti di tweak. Nessuna documentazione Microsoft e nessun test dei tempi dei frame pubblicato.
 Seen in tweak packs. No Microsoft documentation. The Interrupt tuner sets device affinity in a documented way.	Visto nei pacchetti di tweak. Nessuna documentazione Microsoft. L'Ottimizzatore interrupt imposta l'affinità dei dispositivi in modo documentato.
+Measuring latency before the change ({0} seconds)…	Misurazione della latenza prima della modifica ({0} secondi)…
+Latency scan before apply did not run: {0}	La scansione della latenza prima dell'applicazione non è stata eseguita: {0}
+Latency before → after: worst DPC/ISR {0} → {1} µs · spikes over 500 µs {2} → {3} per min · driver time {4} → {5} ms/s	Latenza prima → dopo: DPC/ISR peggiore {0} → {1} µs · picchi oltre 500 µs {2} → {3} al min · tempo dei driver {4} → {5} ms/s
+The second latency scan runs after the restart: ArchTweaker offers it when it opens.	La seconda scansione della latenza avviene dopo il riavvio: ArchTweaker la propone all'apertura.
+Your last apply is live now. Measure its effect on latency (30 s)?	L'ultima applicazione è ora attiva. Misurarne l'effetto sulla latenza (30 s)?
+Driver time	Tempo dei driver
+Before/after check	Verifica prima/dopo
+Measure before and after each apply	Misura prima e dopo ogni applicazione
+Records driver activity for 30 seconds before and after each apply. After a restart, ArchTweaker offers the second scan.	Registra l'attività dei driver per 30 secondi prima e dopo ogni applicazione. Dopo un riavvio, ArchTweaker propone la seconda scansione.
+Measure latency before and after (30 s each)	Misura la latenza prima e dopo (30 s ciascuna)
+Measure latency before and after this apply	Misura la latenza prima e dopo questa applicazione
+Filter the results	Filtra i risultati
+Search power settings	Cerca nelle impostazioni di alimentazione
+On battery (DC)	A batteria
+Latency got clearly worse, so ArchTweaker undid the apply.	La latenza è peggiorata chiaramente, quindi ArchTweaker ha annullato l'applicazione.
+Latency got clearly worse. Undo this apply?	La latenza è peggiorata chiaramente. Annullare questa applicazione?
+Tweaks that need a restart are not in an overnight run. Test them one by one with the restart A/B test on the A/B test page.	I tweak che richiedono un riavvio non fanno parte dell'esecuzione notturna. Provali uno alla volta con il test A/B con riavvio nella pagina Test A/B.
+Overnight tune finished.	Ottimizzazione notturna completata.
+ArchTweaker tests every tweak the Tuning assistant can test, 4 rounds of 30 seconds per side, and keeps only what measurably helps. This takes hours. Leave the PC idle and plugged in. It stays awake while the run lasts, and ArchTweaker shows the result when you come back.	ArchTweaker prova ogni tweak che l'assistente di ottimizzazione può provare, 4 round da 30 secondi per lato, e tiene solo ciò che aiuta in modo misurabile. Richiede ore. Lascia il PC inattivo e collegato alla corrente. Resta attivo per tutta l'esecuzione e ArchTweaker mostra il risultato quando torni.
+When the run ends, the PC goes to sleep.	Al termine dell'esecuzione il PC va in sospensione.
+Tune overnight?	Ottimizzare durante la notte?
+Tuning overnight…	Ottimizzazione notturna…
+Overnight: test every tweak it can	Di notte: prova ogni tweak possibile
+No game, 4 rounds of 30 seconds per side, and every tweak the Tuning assistant can test. The PC stays awake while it runs. Takes hours.	Senza gioco, 4 round da 30 secondi per lato e ogni tweak che l'assistente di ottimizzazione può provare. Il PC resta attivo durante l'esecuzione. Richiede ore.
+Sleep when done	Sospendi al termine
+Tune overnight: the run ended, so the PC goes to sleep.	Ottimizzazione notturna: l'esecuzione è terminata, quindi il PC va in sospensione.
+Tune overnight	Ottimizza durante la notte
+{0} safe tweak(s) applied.	{0} tweak sicuri applicati.
+Fix my PC: done	Sistema il PC: fatto
+The scan before the apply did not run, so there is nothing to compare.	La scansione prima dell'applicazione non è stata eseguita, quindi non c'è nulla da confrontare.
+Fix my PC: latency got worse	Sistema il PC: la latenza è peggiorata
+Latency got clearly worse after these tweaks. One 30-second scan can be noisy, but the undo is exact.	Dopo questi tweak la latenza è peggiorata chiaramente. Una sola scansione di 30 secondi può essere imprecisa, ma l'annullamento è esatto.
+Undo the apply	Annulla l'applicazione
+Keep the tweaks	Tieni i tweak
+Latency is clearly better.	La latenza è chiaramente migliore.
+No clear change in driver latency. The tweaks also cut background work that this scan does not measure. To see frame times, run a Benchmark with a game.	Nessun cambiamento chiaro nella latenza dei driver. I tweak riducono anche il lavoro in background che questa scansione non misura. Per vedere i tempi dei fotogrammi, esegui un benchmark con un gioco.
+Fix my PC: {0}	Sistema il PC: {0}
+A newer apply came after this one. Undo it from History.	Dopo c'è stata un'applicazione più recente. Annullala dalla cronologia.
+Wait until the current task finishes.	Attendi la fine dell'attività in corso.
+Fix my PC	Sistema il PC
+Everything safe that ArchTweaker recommends for this PC is already applied.	Tutto ciò che di sicuro ArchTweaker consiglia per questo PC è già applicato.
+Fix my PC?	Sistemare il PC?
+ArchTweaker measures latency for 30 seconds, applies {0} safe tweak(s) picked for this PC, then measures again and shows the difference. A restore point comes first. Leave the PC idle while it measures.	ArchTweaker misura la latenza per 30 secondi, applica {0} tweak sicuri scelti per questo PC, poi misura di nuovo e mostra la differenza. Prima crea un punto di ripristino. Non usare il PC durante la misura.
+Measure, apply the safe picks, measure again	Misura, applica i tweak sicuri, misura di nuovo
+Fix my PC now (about 3 minutes, recommended)	Sistema il PC ora (circa 3 minuti, consigliato)
+Measures latency, applies the safe picks for this PC, then measures again and shows the difference. You review the list first.	Misura la latenza, applica i tweak sicuri per questo PC, poi misura di nuovo e mostra la differenza. Prima controlli l'elenco.
+The picks for this PC	La selezione per questo PC
+When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you to start. Then it measures latency for 30 seconds, applies the picks and measures again.	Quando fai clic su Fine, ArchTweaker spunta i tweak sicuri per questo PC e ti chiede se iniziare. Poi misura la latenza per 30 secondi, applica la selezione e misura di nuovo.
+1.  The review shows every change, the restore point and what needs a restart.	1.  Il riepilogo mostra ogni modifica, il punto di ripristino e cosa richiede un riavvio.
+2.  After the apply, a second 30-second scan shows the difference. If a restart is needed, ArchTweaker offers the second scan when it opens again.	2.  Dopo l'applicazione, una seconda scansione di 30 secondi mostra la differenza. Se serve un riavvio, ArchTweaker propone la seconda scansione alla riapertura.
+3.  Worse than before? You can undo the apply in one click.	3.  Peggio di prima? Puoi annullare l'applicazione con un clic.
+Undo by itself when clearly worse	Annulla da solo se chiaramente peggio
+When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo.	Se la scansione dopo l'applicazione mostra una latenza chiaramente più alta, ArchTweaker annulla quell'applicazione senza chiedere. Se disattivato, propone Annulla.

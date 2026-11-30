@@ -34,6 +34,51 @@ namespace ArchTweaker
         }
 
         public static TuneAllResult Run(string game, int secs, int rounds, bool irq, bool power, bool tweaks, Action<string> say)
+        { return Run(game, secs, rounds, irq, power, tweaks, 5, say); }
+
+        // 3.47: Tune overnight: every tweak the assistant can test (not only 5), more rounds, the PC kept awake
+        public const int NightSecs = 30, NightRounds = 4, NightTweaks = 100;
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
+        const uint EsContinuous = 0x80000000, EsSystemRequired = 0x00000001;
+        public static TuneAllResult Night(bool irq, bool power, bool tweaks, Action<string> say)
+        {
+            SetThreadExecutionState(EsContinuous | EsSystemRequired);   // no sleep while it runs (the screen may still turn off)
+            try
+            {
+                var r = Run(null, NightSecs, NightRounds, irq, power, tweaks, NightTweaks, say);
+                r.Notes.Add(L.T("Tweaks that need a restart are not in an overnight run. Test them one by one with the restart A/B test on the A/B test page."));
+                try { r.Report = WriteReport(r); } catch (Exception ex) { Log.Say("Could not save the report: {0}", ex.Message); }
+                SaveMorning(r);
+                return r;
+            }
+            finally { SetThreadExecutionState(EsContinuous); }
+        }
+
+        // the result waits for the person: "<summary>\n<report file>" in HKCU, offered once when they come back
+        const string MorningValue = "TuneNightResult";
+        public static string Summary(TuneAllResult r)
+        {
+            return L.F("Kept: {0} interrupt setting(s), {1} power value(s), {2} tweak(s).", r.IrqKept, r.PowerKept, r.TweaksKept)
+                + (r.Cancelled ? "  " + L.T("You stopped the run before the end.") : "") + (r.Error != null ? "  " + r.Error : "");
+        }
+        static void SaveMorning(TuneAllResult r)
+        {
+            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue(MorningValue, Summary(r) + "\n" + (r.Report ?? "")); }
+            catch (Exception ex) { Log.W("Tune overnight: {0}", ex.Message); }
+        }
+        public static void OfferMorning(MainForm m)
+        {
+            var v = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", MorningValue) as string;
+            if (string.IsNullOrEmpty(v)) return;
+            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.DeleteValue(MorningValue, false); } catch { }
+            var p = v.Split(new[] { '\n' }, 2);
+            string file = p.Length > 1 ? p[1] : "";
+            string msg = L.T("Overnight tune finished.") + " " + p[0];
+            if (file.Length > 0 && File.Exists(file)) m.Offer(msg, L.T("Open report"), () => { Shell.OpenVisible("explorer.exe", "\"" + file + "\""); return true; });
+            else m.Notify(msg, Toast.Kind.Ok);
+        }
+
+        public static TuneAllResult Run(string game, int secs, int rounds, bool irq, bool power, bool tweaks, int maxTweaks, Action<string> say)
         {
             Cancel = false;
             var r = new TuneAllResult { Game = game, Secs = secs, Rounds = rounds };
@@ -58,7 +103,7 @@ namespace ArchTweaker
             if (tweaks && !Cancel && r.Error == null)
             {
                 say(L.T("Step 3 of 3: Tuning assistant"));
-                var picks = Tuner.Candidates(5);
+                var picks = Tuner.Candidates(maxTweaks);
                 if (picks.Count > 0) r.Tweaks = Tuner.Run(game, picks, secs, rounds, say);
                 else r.Notes.Add(L.T("Tuning assistant skipped: every tweak it can test is already tested or applied."));
             }
@@ -98,6 +143,9 @@ namespace ArchTweaker
         readonly CheckBox irq = new CheckBox { Text = "Interrupt tuner", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
         readonly CheckBox power = new CheckBox { Text = "Power tuner", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
         readonly CheckBox tweaks = new CheckBox { Text = "Tuning assistant", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 14, 0) };
+        // 3.47: Tune overnight
+        readonly CheckBox night = new CheckBox { Text = "Overnight: test every tweak it can", AutoSize = true, Margin = new Padding(0, 7, 14, 0), AccessibleDescription = "No game, 4 rounds of 30 seconds per side, and every tweak the Tuning assistant can test. The PC stays awake while it runs. Takes hours." };
+        readonly CheckBox sleepAfter = new CheckBox { Text = "Sleep when done", AutoSize = true, Margin = new Padding(0, 7, 14, 0), Enabled = false };
         readonly Button runBtn, stopBtn, reportBtn;
         readonly Label status, summary;
         string lastReport; bool running;
@@ -110,7 +158,8 @@ namespace ArchTweaker
             bar.Controls.Add(Theme.BarLabel("Seconds per sample:"));
             secs.Items.AddRange(new object[] { "10 s", "20 s", "30 s" }); secs.SelectedIndex = 1; bar.Controls.Add(secs);
             var bar1 = Theme.Bar();
-            foreach (var c in new[] { irq, power, tweaks }) { c.ForeColor = Theme.Text; c.Font = Theme.FS; bar1.Controls.Add(c); }
+            foreach (var c in new[] { irq, power, tweaks, night, sleepAfter }) { c.ForeColor = Theme.Text; c.Font = Theme.FS; bar1.Controls.Add(c); }
+            night.CheckedChanged += delegate { sleepAfter.Enabled = night.Checked; game.Enabled = secs.Enabled = !night.Checked; if (!night.Checked) sleepAfter.Checked = false; };
             var bar2 = Theme.Bar();
             runBtn = Theme.Lead("Start", delegate { Run(); }); bar2.Controls.Add(runBtn);
             stopBtn = Theme.Btn("Stop", delegate { TuneAll.Stop(); status.Text = L.T("Stopping after this sample…"); }); stopBtn.Enabled = false; bar2.Controls.Add(stopBtn);
@@ -133,24 +182,46 @@ namespace ArchTweaker
         void Run()
         {
             if (running || !(irq.Checked || power.Checked || tweaks.Checked)) return;
+            if (night.Checked) { RunNight(); return; }
             string g = game.SelectedIndex > 0 ? game.SelectedItem as string : null;
             if (g != null && !PresentMon.Available) { Dlg.Error("PresentMon.exe not found", "Choose PresentMon.exe on the Benchmark page, or choose \"No game\"."); return; }
             int s = secs.SelectedIndex == 0 ? 10 : secs.SelectedIndex == 2 ? 30 : 20;
             if (!Dlg.Confirm("Tune everything?", L.F("This takes about {0} min. Devices restart and tweaks switch on and off while ArchTweaker measures. Stop puts the current setting back.", Math.Max(5, s * 2 * 2 * 14 / 60)), "Start", "Cancel")) return;
             bool a = irq.Checked, b = power.Checked, c = tweaks.Checked;
+            Start("Tuning everything…", say => TuneAll.Run(g, s, 2, a, b, c, say), false);
+        }
+
+        // 3.47: Tune overnight: no game, every testable tweak, the PC kept awake; the result waits for the morning
+        void RunNight()
+        {
+            bool a = irq.Checked, b = power.Checked, c = tweaks.Checked, zz = sleepAfter.Checked;
+            string body = L.T("ArchTweaker tests every tweak the Tuning assistant can test, 4 rounds of 30 seconds per side, and keeps only what measurably helps. This takes hours. Leave the PC idle and plugged in. It stays awake while the run lasts, and ArchTweaker shows the result when you come back.");
+            if (zz) body += "\n\n" + L.T("When the run ends, the PC goes to sleep.");
+            if (!Dlg.Confirm("Tune overnight?", body, "Start", "Cancel")) return;
+            Start("Tuning overnight…", say => TuneAll.Night(a, b, c, say), zz);
+        }
+
+        void Start(string msg, Func<Action<string>, TuneAllResult> work, bool sleepWhenDone)
+        {
             running = true; runBtn.Enabled = false; stopBtn.Enabled = true; reportBtn.Enabled = false; summary.Text = "";
             TuneAllResult res = null;
             Action<string> say = Theme.SayTo(this, status);
-            AppShell.Current.Busy("Tuning everything…", delegate { res = TuneAll.Run(g, s, 2, a, b, c, say); }, delegate
+            AppShell.Current.Busy(msg, delegate { res = work(say); }, delegate
             {
                 running = false; runBtn.Enabled = true; stopBtn.Enabled = false; status.Text = "";
                 if (res == null) return;
                 lastReport = res.Report; reportBtn.Enabled = lastReport != null;
-                summary.Text = L.F("Kept: {0} interrupt setting(s), {1} power value(s), {2} tweak(s).", res.IrqKept, res.PowerKept, res.TweaksKept)
-                    + (res.Cancelled ? "  " + L.T("You stopped the run before the end.") : "") + (res.Error != null ? "  " + res.Error : "")
+                summary.Text = TuneAll.Summary(res)
                     + (res.Notes.Count > 0 ? "\r\n" + string.Join("\r\n", res.Notes.ToArray()) : "");
                 Log.Say("Tune everything: {0}", summary.Text);
                 AppShell.Current.RefreshAll();
+                // someone is at the PC: show the result now instead of keeping it for the morning
+                if (!sleepWhenDone && Form.ActiveForm != null && MainForm.Instance != null) TuneAll.OfferMorning(MainForm.Instance);
+                if (sleepWhenDone && !res.Cancelled)
+                {
+                    Log.Say("Tune overnight: the run ended, so the PC goes to sleep.");
+                    try { Application.SetSuspendState(PowerState.Suspend, false, false); } catch (Exception ex) { Log.W("Sleep: {0}", ex.Message); }
+                }
             });
         }
     }

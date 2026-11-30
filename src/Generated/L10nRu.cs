@@ -4093,6 +4093,59 @@ Undocumented: on some systems interrupts land on fewer cores, which raises DPC l
 Seen in tweak packs (Stix Tweaks video, 2026). No Microsoft documentation and no published measurement.	Встречается в наборах твиков (видео Stix Tweaks, 2026). Нет документации Microsoft и опубликованных измерений.
 Seen in tweak packs. No Microsoft documentation and no published frame-time test.	Встречается в наборах твиков. Нет документации Microsoft и опубликованного теста времени кадров.
 Seen in tweak packs. No Microsoft documentation. The Interrupt tuner sets device affinity in a documented way.	Встречается в наборах твиков. Нет документации Microsoft. «Настройка прерываний» задаёт привязку устройств задокументированным способом.
+Measuring latency before the change ({0} seconds)…	Замер задержек до изменения ({0} с)…
+Latency scan before apply did not run: {0}	Сканирование задержек перед применением не запустилось: {0}
+Latency before → after: worst DPC/ISR {0} → {1} µs · spikes over 500 µs {2} → {3} per min · driver time {4} → {5} ms/s	Задержки до → после: худший DPC/ISR {0} → {1} мкс · пиков выше 500 мкс {2} → {3} в мин · время драйверов {4} → {5} мс/с
+The second latency scan runs after the restart: ArchTweaker offers it when it opens.	Второе сканирование задержек — после перезагрузки: ArchTweaker предложит его при запуске.
+Your last apply is live now. Measure its effect on latency (30 s)?	Последнее применение уже действует. Измерить его влияние на задержки (30 с)?
+Driver time	Время драйверов
+Before/after check	Проверка до/после
+Measure before and after each apply	Замер до и после каждого применения
+Records driver activity for 30 seconds before and after each apply. After a restart, ArchTweaker offers the second scan.	Записывает активность драйверов 30 секунд до и после каждого применения. После перезагрузки ArchTweaker предложит второй замер.
+Measure latency before and after (30 s each)	Замерить задержки до и после (по 30 с)
+Measure latency before and after this apply	Замерить задержки до и после этого применения
+Filter the results	Фильтр результатов
+Search power settings	Поиск параметров электропитания
+On battery (DC)	От батареи
+Latency got clearly worse, so ArchTweaker undid the apply.	Задержки явно выросли, поэтому ArchTweaker отменил применение.
+Latency got clearly worse. Undo this apply?	Задержки явно выросли. Отменить это применение?
+Tweaks that need a restart are not in an overnight run. Test them one by one with the restart A/B test on the A/B test page.	Твики, которым нужна перезагрузка, не входят в ночной прогон. Проверьте их по одному A/B-тестом с перезагрузкой на странице A/B-теста.
+Overnight tune finished.	Ночная настройка завершена.
+ArchTweaker tests every tweak the Tuning assistant can test, 4 rounds of 30 seconds per side, and keeps only what measurably helps. This takes hours. Leave the PC idle and plugged in. It stays awake while the run lasts, and ArchTweaker shows the result when you come back.	ArchTweaker проверяет каждый твик, который может проверить помощник настройки: 4 раунда по 30 секунд на каждую сторону, и оставляет только то, что измеримо помогает. Это занимает несколько часов. Не пользуйтесь ПК и держите его подключённым к сети. Пока идёт прогон, ПК не засыпает, а ArchTweaker покажет результат, когда вы вернётесь.
+When the run ends, the PC goes to sleep.	После прогона ПК перейдёт в спящий режим.
+Tune overnight?	Настроить за ночь?
+Tuning overnight…	Ночная настройка…
+Overnight: test every tweak it can	За ночь: проверить все возможные твики
+No game, 4 rounds of 30 seconds per side, and every tweak the Tuning assistant can test. The PC stays awake while it runs. Takes hours.	Без игры, 4 раунда по 30 секунд на каждую сторону и все твики, которые может проверить помощник настройки. Пока идёт прогон, ПК не засыпает. Занимает несколько часов.
+Sleep when done	Спящий режим по окончании
+Tune overnight: the run ended, so the PC goes to sleep.	Ночная настройка: прогон завершён, ПК переходит в спящий режим.
+Tune overnight	Настроить за ночь
+{0} safe tweak(s) applied.	Применено безопасных твиков: {0}.
+Fix my PC: done	Исправить ПК: готово
+The scan before the apply did not run, so there is nothing to compare.	Сканирование перед применением не запустилось, поэтому сравнивать не с чем.
+Fix my PC: latency got worse	Исправить ПК: задержки выросли
+Latency got clearly worse after these tweaks. One 30-second scan can be noisy, but the undo is exact.	После этих твиков задержки явно выросли. Одно 30-секундное сканирование бывает неточным, но отмена возвращает всё в точности.
+Undo the apply	Отменить применение
+Keep the tweaks	Оставить твики
+Latency is clearly better.	Задержки явно меньше.
+No clear change in driver latency. The tweaks also cut background work that this scan does not measure. To see frame times, run a Benchmark with a game.	Явных изменений задержек драйверов нет. Твики также сокращают фоновую работу, которую это сканирование не измеряет. Чтобы увидеть время кадров, запустите бенчмарк с игрой.
+Fix my PC: {0}	Исправить ПК: {0}
+A newer apply came after this one. Undo it from History.	После него было более новое применение. Отмените его через историю.
+Wait until the current task finishes.	Дождитесь окончания текущей задачи.
+Fix my PC	Исправить ПК
+Everything safe that ArchTweaker recommends for this PC is already applied.	Всё безопасное, что ArchTweaker советует для этого ПК, уже применено.
+Fix my PC?	Исправить ПК?
+ArchTweaker measures latency for 30 seconds, applies {0} safe tweak(s) picked for this PC, then measures again and shows the difference. A restore point comes first. Leave the PC idle while it measures.	ArchTweaker 30 секунд измеряет задержки, применяет безопасные твики, подобранные для этого ПК ({0}), затем измеряет снова и показывает разницу. Сначала создаётся точка восстановления. Не пользуйтесь ПК во время замеров.
+Measure, apply the safe picks, measure again	Замер, безопасные твики, снова замер
+Fix my PC now (about 3 minutes, recommended)	Исправить ПК сейчас (около 3 минут, рекомендуется)
+Measures latency, applies the safe picks for this PC, then measures again and shows the difference. You review the list first.	Измеряет задержки, применяет безопасные твики для этого ПК, затем измеряет снова и показывает разницу. Сначала вы проверяете список.
+The picks for this PC	Подборка для этого ПК
+When you click Finish, ArchTweaker ticks the safe picks for this PC and asks you to start. Then it measures latency for 30 seconds, applies the picks and measures again.	Когда вы нажмёте «Готово», ArchTweaker отметит безопасные твики для этого ПК и спросит, начинать ли. Затем он 30 секунд измеряет задержки, применяет твики и измеряет снова.
+1.  The review shows every change, the restore point and what needs a restart.	1.  В обзоре видно каждое изменение, точку восстановления и то, что требует перезагрузки.
+2.  After the apply, a second 30-second scan shows the difference. If a restart is needed, ArchTweaker offers the second scan when it opens again.	2.  После применения второе 30-секундное сканирование показывает разницу. Если нужна перезагрузка, ArchTweaker предложит второе сканирование при следующем запуске.
+3.  Worse than before? You can undo the apply in one click.	3.  Стало хуже? Применение можно отменить одним щелчком.
+Undo by itself when clearly worse	Отменять самому, если явно хуже
+When the scan after an apply shows clearly higher latency, ArchTweaker undoes that apply without asking. When off, it offers Undo.	Если сканирование после применения показывает явно бо́льшие задержки, ArchTweaker отменяет это применение без вопросов. Когда выключено, он предлагает «Отменить».
 ";
     }
 }

@@ -263,7 +263,8 @@ def test_layout_fits(app, request):
         f.write("\n".join(lines))
     # Assert
     assert " in 0 checked" not in lines[0], "the audit checked no controls: " + lines[0]
-    clips = [l for l in lines[1:] if l.strip()]
+    # 3.46: "#" lines are counts; "no name:" lines are controls Narrator would read without a name
+    clips = [l for l in lines[1:] if l.strip() and not l.startswith("#")]
     assert not clips, "%d text(s) cut off:\n%s" % (len(clips), "\n".join(clips))
 
 

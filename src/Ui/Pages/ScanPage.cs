@@ -47,7 +47,7 @@ namespace ArchTweaker
 
             var bar = Theme.Bar();
             bar.Controls.Add(Theme.Lead("Scan whole PC", delegate { Scan(); }));
-            filter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 5, 8, 0) };
+            filter = new ComboBox { AccessibleName = "Filter the results", DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 5, 8, 0) };
             filter.Items.AddRange(new object[] { "Show all", "Only ON (active)", "Only OFF (not active)", "Only not available", "OFF with medium/high gain" });
             filter.SelectedIndex = 0; filter.SelectedIndexChanged += delegate { Fill(""); };
             bar.Controls.Add(filter);

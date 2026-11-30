@@ -163,6 +163,29 @@ namespace ArchTweaker
         }
 
 
+        // 3.47: Fix my PC: the safe picks for this PC, with a 30 s latency scan before and after, then one result.
+        // The apply still goes through the normal review and restore point.
+        public void RunFixMyPc()
+        {
+            if (busyCount > 0) { Notify("Wait until the current task finishes.", Toast.Kind.Warn); return; }
+            List<string> ids = null;
+            Busy("Checking this PC…", () => { ids = LiteActions.SafePicks(); }, () =>
+            {
+                SelectIds(ids, (added, already) =>
+                {
+                    int n = added.Count + already.Count;
+                    if (n == 0) { Dlg.Info(L.T("Fix my PC"), L.T("Everything safe that ArchTweaker recommends for this PC is already applied.")); return; }
+                    foreach (var t in added.Concat(already)) Log.W("  + {0}   ({1})", L.T(t.Title), L.T(t.Category));
+                    if (!Dlg.Confirm("Fix my PC?", L.F("ArchTweaker measures latency for 30 seconds, applies {0} safe tweak(s) picked for this PC, then measures again and shows the difference. A restore point comes first. Leave the PC idle while it measures.", n), "Start", "Cancel"))
+                    { foreach (var t in added) Pending.Remove(t); RefreshAll(); return; }
+                    rpCheck.Checked = true;
+                    AfterApplyScan.Once = true;
+                    ApplyPending();
+                    if (busyCount == 0) AfterApplyScan.Once = false;   // cancelled in the review
+                });
+            });
+        }
+
         void SelectPreset(string name)
         {
             if (name == Catalog.PRESET_AUTO)
@@ -256,6 +279,7 @@ namespace ArchTweaker
             {
                 if (fixRp) { Log.Say("Turning on System Protection…"); string why; if (!RestoreCheck.Fix(out why)) Log.Say("System Protection is still off: {0}", why ?? L.T("check the log")); }
                 if (doRp) { Log.Say("Creating restore point (can take a minute)…"); Tools.RestorePoint(); restorePointDone = true; }
+                AfterApplyScan.MeasureBefore();   // 3.46: the "before" half of the before/after check (when it is on)
                 try { RegSnapshot.Capture(work, "apply"); } catch (Exception ex) { Log.W("Snapshot: {0}", ex.Message); }
                 var done = new List<KeyValuePair<Tweak, bool>>(); doneList = done;
                 PowerCache.Batch(() =>   // power-plan changes are activated once, after the whole batch
@@ -291,15 +315,22 @@ namespace ArchTweaker
                 Log.Say("{0}", msg);
                 if (doneN > 0) toast.Show(L.T(msg), kind, L.T("Undo"), () => UndoLast(false)); else toast.Show(L.T(msg), kind);
                 Pending.Clear(); RefreshAll(); if (detTweak != null) ShowDetails(detTweak);
+                TweakRow.Flash(doneList.Select(x => x.Key));   // 3.46: the rows that changed glow briefly
                 // only tweaks that were actually changed need the restart (a failed one changed nothing)
                 foreach (var t in doneList.Where(x => x.Key.Reboot).Select(x => L.T(x.Key.Title))) if (!rebootTitles.Contains(t)) rebootTitles.Add(t);
                 if (rebootN > 0) { restartDismissed = false; ShowRestartSummary(); }
                 // 3.14: optional 30 s latency scan. After a restart-only apply the change is not live yet, so a scan would mislead.
-                if (doneN > 0 && AfterApplyScan.Enabled)
+                if (doneN > 0 && AfterApplyScan.Active)
                 {
-                    if (rebootN > 0 || relog) Log.Say("Latency scan after apply skipped: some changes are not live until a restart or sign-out.");
-                    else AfterApplyScan.Run(this);
+                    var changed = doneList.Select(x => x.Key).ToList();
+                    if (rebootN > 0 || relog)
+                    {
+                        if (AfterApplyScan.Before != null) { AfterApplyScan.ArmAfterRestart(AfterApplyScan.Before, changed); AfterApplyScan.Before = null; }
+                        else Log.Say("Latency scan after apply skipped: some changes are not live until a restart or sign-out.");
+                    }
+                    else AfterApplyScan.Run(this, changed);
                 }
+                AfterApplyScan.Once = false;   // 3.47: Fix my PC measures one apply only (Run and ArmAfterRestart read it above)
             });
         }
 
@@ -424,6 +455,18 @@ namespace ArchTweaker
 
 
         void UndoLast() { UndoLast(true); }
+
+        // 3.47: undo the apply that changed exactly these tweaks, if it is still the last one (the before/after check offers it)
+        public bool UndoApply(List<Tweak> changed, string why)
+        {
+            var last = History.Last();
+            var a = new HashSet<string>(changed.Select(t => t.Id));
+            if (last == null || last.Count != a.Count || !last.All(kv => a.Contains(kv.Key.Id)))
+            { Notify("A newer apply came after this one. Undo it from History.", Toast.Kind.Warn); return true; }
+            if (busyCount > 0) return false;
+            if (why != null) Log.Say("{0}", why);
+            return UndoLast(false);
+        }
 
         // returns false when it can't run now (busy), so the toast keeps its Undo button
         bool UndoLast(bool confirm)

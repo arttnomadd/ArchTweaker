@@ -40,7 +40,7 @@ namespace ArchTweaker
                 {
                     iconChecked = true;
                     foreach (var f in new[] { "Segoe Fluent Icons", "Segoe MDL2 Assets" })
-                        if (FontFamily.Families.Any(x => x.Name == f)) { iconFont = new Font(f, 11f * Theme.Dpi / 96f, GraphicsUnit.Pixel); break; }
+                        if (Theme.HasFont(f)) { iconFont = new Font(f, 11f * Theme.Dpi / 96f, GraphicsUnit.Pixel); break; }   // 3.46: a direct lookup, not a list of every font
                 }
                 return iconFont;
             }

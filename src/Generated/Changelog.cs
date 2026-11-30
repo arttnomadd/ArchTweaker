@@ -3,7 +3,26 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.45.0: Motion that answers you and stays out of the way
+        public const string Text = @"## 3.46.0: Fix my PC, a real before/after check and tuning overnight
+
+### New features
+- **Fix my PC.** One click on Home, in the command palette (Ctrl+K) or as the first choice in the setup guide. ArchTweaker picks the safe tweaks for this PC, measures latency for 30 seconds, applies the tweaks after the normal review and restore point, then measures again. One window shows the worst delay, spikes and driver time before and after. If a restart is needed, the second scan comes when ArchTweaker opens after the restart.
+- **A real before/after check.** With ""Measure before and after each apply"" on (Latency page, or the tick in the apply review), a 30-second scan runs right before the apply and another right after it. When one tweak alone was applied, the result is also kept as that tweak's measurement.
+- **Undo when worse.** When the scan after an apply shows clearly higher latency, ArchTweaker offers Undo. ""Clearly"" means a big rise in per cent and in size: worst delay +30 % and +100 µs, spikes +50 % and +3 per minute, or driver time +30 % and +1 ms/s. The new switch ""Undo by itself when clearly worse"" on the Latency page undoes it without asking. It is off by default.
+- **Tune overnight** (Pro, Tune everything page). Tests every tweak the Tuning assistant can test, with 4 rounds of 30 seconds per side, and keeps only what measurably helps. The PC stays awake while it runs and can go to sleep at the end. The result waits for you: it shows when you unlock the PC, it wakes or ArchTweaker opens. Tweaks that need a restart are not in this run.
+
+### Design
+- **Changed rows glow.** After an apply, the rows that changed glow in the accent colour for a moment, then fade.
+
+### Fixes
+- **Screen readers:** the filter box on System scan, the power plan, search and value boxes on Power settings and the domain box on Hosts now have names.
+
+### Under the hood
+- **Faster start:** fonts are looked up by name instead of listing every installed font (that took about 200 ms on a cold start).
+- **The layout audit also checks screen-reader names:** every text box, list and number box must have one.
+- **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
+
+## 3.45.0: Motion that answers you and stays out of the way
 
 ### Design
 - **The Apply bar no longer moves the page.** In 3.44 the bar grew from 44 to 56 px at the first change, so the whole list jumped under the mouse. It is now always 48 px. The Apply button fades in over 150 ms.
@@ -84,17 +103,27 @@ Install this version by hand. 3.38.2 to 3.42.0 trust an update-signing key that 
 - **Measured and left out:** reading the slow tweak states on a second thread. It was slower (cold 681 → 743 ms, warm 48 → 69 ms), so one reader thread stays.
 - **Pages talk to the main window through a small interface (IShell).** Unit tests can put a fake in its place.
 - **Unit tests run in English** whatever language ArchTweaker is set to on the test PC.
-
-## 3.41.0: German, Spanish and Italian
+";
+        public const string All = @"## 3.46.0: Fix my PC, a real before/after check and tuning overnight
 
 ### New features
-- **German, Spanish and Italian.** Every page, dialog and tweak description is now also in Deutsch, Español and Italiano. Windows starts ArchTweaker in your display language when it is one of these. Settings → Language switches it at any time. The log file stays in English.
+- **Fix my PC.** One click on Home, in the command palette (Ctrl+K) or as the first choice in the setup guide. ArchTweaker picks the safe tweaks for this PC, measures latency for 30 seconds, applies the tweaks after the normal review and restore point, then measures again. One window shows the worst delay, spikes and driver time before and after. If a restart is needed, the second scan comes when ArchTweaker opens after the restart.
+- **A real before/after check.** With ""Measure before and after each apply"" on (Latency page, or the tick in the apply review), a 30-second scan runs right before the apply and another right after it. When one tweak alone was applied, the result is also kept as that tweak's measurement.
+- **Undo when worse.** When the scan after an apply shows clearly higher latency, ArchTweaker offers Undo. ""Clearly"" means a big rise in per cent and in size: worst delay +30 % and +100 µs, spikes +50 % and +3 per minute, or driver time +30 % and +1 ms/s. The new switch ""Undo by itself when clearly worse"" on the Latency page undoes it without asking. It is off by default.
+- **Tune overnight** (Pro, Tune everything page). Tests every tweak the Tuning assistant can test, with 4 rounds of 30 seconds per side, and keeps only what measurably helps. The PC stays awake while it runs and can go to sleep at the end. The result waits for you: it shows when you unlock the PC, it wakes or ArchTweaker opens. Tweaks that need a restart are not in this run.
+
+### Design
+- **Changed rows glow.** After an apply, the rows that changed glow in the accent colour for a moment, then fade.
+
+### Fixes
+- **Screen readers:** the filter box on System scan, the power plan, search and value boxes on Power settings and the domain box on Hosts now have names.
 
 ### Under the hood
-- **Plurals per language.** Counts like ""21 tweaks"" pick the right word form: Russian keeps its one / few / many rules, and every other language uses the singular only for 1.
-- **Table checks.** A test loads every generated language table and checks the placeholders and plural forms on each line.
-";
-        public const string All = @"## 3.45.0: Motion that answers you and stays out of the way
+- **Faster start:** fonts are looked up by name instead of listing every installed font (that took about 200 ms on a cold start).
+- **The layout audit also checks screen-reader names:** every text box, list and number box must have one.
+- **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
+
+## 3.45.0: Motion that answers you and stays out of the way
 
 ### Design
 - **The Apply bar no longer moves the page.** In 3.44 the bar grew from 44 to 56 px at the first change, so the whole list jumped under the mouse. It is now always 48 px. The Apply button fades in over 150 ms.
