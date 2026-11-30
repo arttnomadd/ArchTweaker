@@ -23,7 +23,7 @@ namespace ArchTweaker
         {
             { "Home", '\uE80F' }, { Cat.Privacy, '\uE72E' }, { Cat.Interface, '\uE771' }, { Cat.Explorer, '\uE8B7' }, { Cat.System, '\uE713' },
             { Cat.Responsiveness, '\uE945' }, { Cat.Gaming, '\uE7FC' }, { Cat.PowerPlan, '\uE7E8' }, { Cat.Input, '\uE962' }, { Cat.Gpu, '\uE7F4' },
-            { Cat.Network, '\uE774' }, { Cat.TasksServices, '\uE912' }, { Cat.Commands, '\uE756' }, { Catalog.HARDENING, '\uEA18' },
+            { Cat.Network, '\uE774' }, { Cat.TasksServices, '\uE912' }, { Cat.Commands, '\uE756' }, { Catalog.HARDENING, '\uEA18' }, { Cat.WindowsAi, '\uE99A' },
             { DangerZone.CAT, '\uE7BA' },
             { "PC advisor", '\uE82F' }, { "System scan", '\uE9D9' }, { "Services", '\uE912' }, { "Apps (UWP)", '\uE71D' }, { "Startup", '\uE768' }, { "Scheduled tasks", '\uE823' }, { "Customize", '\uE771' },
             { "Cleanup", '\uE74D' }, { "Deep clean", '\uE74D' }, { "Uninstaller", '\uE738' }, { "Power settings", '\uE9E9' }, { "Context menu", '\uE8FD' },

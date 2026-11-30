@@ -24,6 +24,10 @@ namespace ArchTweaker
             { "location", new[] { "Location for every app and Windows.", "Find My Device, automatic time zone, weather and maps by location." } },
             { "wer", new[] { "Windows Error Reporting.", "Microsoft and app makers no longer receive your crash reports, so fixes for them may come later." } },
             { "ceip", new[] { "The Customer Experience Improvement Program.", null } },
+            { "ai_clicktodo", new[] { "Click to Do (AI actions on the screen).", "Copying text from a picture with Windows key + click." } },   // 3.47
+            { "ai_notepad", new[] { "AI writing tools in Notepad (Rewrite, Summarize).", null } },
+            { "ai_explorer", new[] { "The AI actions section of the File Explorer right-click menu.", "Quick AI edits (blur background, erase) from the right-click menu." } },
+            { "ai_edgebar", new[] { "The Edge sidebar and its Copilot button.", "Sidebar apps in Edge." } },
             { "copilot", new[] { "Windows Copilot.", "Copilot in Windows (the separate Copilot app still works if installed)." } },
             { "recall", new[] { "Recall screen snapshots.", "Searching your past screen activity with Recall." } },
             { "chromebg", new[] { "Chrome running after you close it, and Chrome usage statistics.", "Chrome notifications and apps when you close Chrome." } },

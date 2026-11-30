@@ -205,7 +205,7 @@ namespace ArchTweaker
         // IDs for the "This PC" preset
         public static IEnumerable<string> RecommendedIds()
         {
-            return Run().SelectMany(x => x.Ids).Distinct().Where(id => !DangerZone.Is(id) && !Catalog.All.Any(t => t.Id == id && t.Experimental));   // 3.4: never an automatic pick
+            return Run().SelectMany(x => x.Ids).Distinct().Where(id => !DangerZone.Is(id) && !Catalog.All.Any(t => t.Id == id && (t.Experimental || t.KnownIssue != null)));   // 3.4: never an automatic pick (3.47: nor one with a known Windows issue)
         }
     }
 }

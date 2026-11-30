@@ -64,6 +64,35 @@ static class AppTests
         finally { File.Delete(f); }
     }
 
+    // 3.47: known Windows issues ride in the signed overlay: they apply from build.ubr on, only to existing tweaks, plain text only
+    [Test] public static void Overlay_KnownIssues_ApplyByBuild()
+    {
+        T.True(Overlay.IssueApplies(26100, 7171, 26100, 7171, 0), "the same build and revision");
+        T.True(Overlay.IssueApplies(26200, 10, 26100, 7171, 0), "a later build");
+        T.False(Overlay.IssueApplies(26100, 7170, 26100, 7171, 0), "one revision earlier");
+        T.False(Overlay.IssueApplies(26200, 9000, 26100, 7171, 26200), "\"before\" ends it");
+        string f = Path.Combine(Path.GetTempPath(), "at_overlay_issue_test.xml");
+        File.WriteAllText(f, "<overlay version=\"1\">" +
+            "<issue id=\"a\" build=\"26100\" ubr=\"7171\" kb=\"KB5132061\" note=\"Windows ignores this value now.\" alt=\"Use the Context menu page.\"/>" +
+            "<issue id=\"b\" build=\"26100\" ubr=\"9999\" note=\"Not yet.\"/>" +
+            "<issue id=\"c\" build=\"26100\" kb=\"bad kb\" note=\"x\"/>" +
+            "<issue id=\"d\" build=\"26100\" note=\"two&#10;lines\"/>" +
+            "<issue id=\"missing\" build=\"26100\" note=\"no such tweak\"/></overlay>");
+        int ob = OSInfo.BuildOverride, ou = OSInfo.UbrOverride;
+        try
+        {
+            OSInfo.BuildOverride = 26100; OSInfo.UbrOverride = 7200;
+            var all = new[] { "a", "b", "c", "d" }.Select(id => new Tweak { Id = id, Category = "Privacy", Title = id, Desc = "" }).ToList();
+            Overlay.ApplyTo(all, f);
+            T.Eq(all[0].KnownIssue, "Known issue since KB5132061: Windows ignores this value now. Use the Context menu page.", "issue text");
+            T.True(all[1].KnownIssue == null, "a later revision only");
+            T.True(all[2].KnownIssue == null && all[3].KnownIssue == null, "bad KB and line breaks are refused");
+            T.Eq(Overlay.Issues, 1, "one issue counted");
+            T.True(Tuner.Ineligible(new Tweak { Id = "x", Category = Cat.Gaming, Impact = 2, KnownIssue = "k" }) != null, "never tuned automatically");
+        }
+        finally { OSInfo.BuildOverride = ob; OSInfo.UbrOverride = ou; File.Delete(f); }
+    }
+
     [Test] public static void LogSay_ReachesNoticeListeners_LogWDoesNot()
     {
         string got = null; Action<string> h = s => got = s;

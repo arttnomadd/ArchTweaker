@@ -316,6 +316,8 @@ namespace ArchTweaker
         }
         public static bool HasFont(string face) { try { using (new System.Drawing.FontFamily(face)) return true; } catch (ArgumentException) { return false; } }
         static string body = "Segoe UI", head = "Segoe UI Semibold", display = "Segoe UI Semibold";
+        public static string BodyFace { get { return body; } }   // 3.47: the share card draws with the app's faces
+        public static string HeadFace { get { return head; } }
         // 3.3: Windows 11's Segoe UI Variable Display (optical size for big type) for headings of 14 pt and up
         static bool headBold;   // a fallback face without a semibold cut is drawn bold instead
         static void Fonts()

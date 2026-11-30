@@ -9,7 +9,7 @@ import pytest
 # categories (Catalog.Categories), then the pages registered with AddNav in src/Ui/MainForm.cs.
 # 3.35.1: a unit test (UiTests.E2ePageList_MatchesTheSidebar) fails when this list and the sidebar differ.
 PAGES = [
-    "Home", "Privacy", "Interface", "Explorer & Context Menu", "System", "Responsiveness", "Gaming", "Power Plan",
+    "Home", "Privacy", "Windows AI", "Interface", "Explorer & Context Menu", "System", "Responsiveness", "Gaming", "Power Plan",
     "Input & Latency", "GPU & Devices", "Internet & Network", "Hardening", "Tasks & Services", "Command tweaks",
     "Danger zone", "PC advisor", "System scan", "Hardware audit", "System info", "Boot times", "Latency",
     "Benchmark", "Stutter finder", "Measure", "A/B test", "Live overlay", "Mouse polling", "Tuning assistant", "Interrupt tuner",

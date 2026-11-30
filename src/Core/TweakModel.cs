@@ -162,6 +162,7 @@ namespace ArchTweaker
         public string UndoNote;   // 3.6.2: "defaults" = it puts Windows defaults back, so there is nothing to undo; "permanent" = can't be undone
         public string[] Excludes = new string[0];   // 3.6.1: ids that can't be on at the same time as this one
         public bool Experimental; // 3.6: unproven; never in a preset or an automatic pick, meant for the A/B test page
+        public string KnownIssue; // 3.47: a Windows update blocks or resets this tweak (from the signed overlay); never an automatic pick
         public bool Dangerous { get { return Category == DangerZone.CAT; } }
         public Func<bool> Requirement; public string RequirementText;
         bool? reqCache;
@@ -174,6 +175,7 @@ namespace ArchTweaker
             foreach (var c in ApplyCmds) sb.Append("• Runs: " + (c[0] == "ps" ? "powershell  " : c[0] + " ") + c[1] + "\r\n\r\n");
             foreach (var c in RevertCmds) sb.Append("• Undo runs: " + (c[0] == "ps" ? "powershell  " : c[0] + " ") + c[1] + "\r\n\r\n");
             foreach (var e in Explain) sb.Append("• " + e + "\r\n\r\n");
+            if (KnownIssue != null) sb.Append("• " + KnownIssue + "\r\n\r\n");   // 3.47
             if (sb.Length == 0 && (ApplyExtra != null)) sb.Append("• Built-in action — see description above.\r\n");
             return sb.ToString();
         }

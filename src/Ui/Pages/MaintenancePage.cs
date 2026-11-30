@@ -115,7 +115,7 @@ namespace ArchTweaker
         void CheckUpdate()
         {
             UpdateInfo u = null; string err = null;
-            AppShell.Current.LoadData("Checking for updates…", delegate { u = Updater.Check(out err); }, delegate
+            AppShell.Current.LoadData("Checking for updates…", delegate { u = Updater.Check(out err); if (u != null) { bool ch; string oe = Overlay.Fetch(out ch); if (ch) Log.Say("New tweak notes downloaded. They load at the next start."); else if (oe != null) Log.W("Overlay: {0}", oe); } }, delegate
             {
                 if (u == null) { Dlg.Error("Couldn't check for updates", "Check your internet connection and try again.", err); return; }
                 if (!u.Newer) { Dlg.Info("ArchTweaker is up to date", "You have the latest version, " + Program.Version + "."); return; }

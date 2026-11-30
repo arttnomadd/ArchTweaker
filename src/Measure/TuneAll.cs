@@ -49,6 +49,7 @@ namespace ArchTweaker
                 r.Notes.Add(L.T("Tweaks that need a restart are not in an overnight run. Test them one by one with the restart A/B test on the A/B test page."));
                 try { r.Report = WriteReport(r); } catch (Exception ex) { Log.Say("Could not save the report: {0}", ex.Message); }
                 SaveMorning(r);
+                if (!r.Cancelled) HomeFlow.Mark(HomeFlow.NightValue);   // 3.47: step 2 of the Home path
                 return r;
             }
             finally { SetThreadExecutionState(EsContinuous); }
@@ -172,9 +173,11 @@ namespace ArchTweaker
             Controls.Add(Theme.Note("Runs the Interrupt tuner (network, USB and audio devices), the Power tuner and the Tuning assistant (5 untested tweaks), one after another. Each step keeps only what measurably helps."));
             Controls.Add(bar2); Controls.Add(bar1); Controls.Add(bar);
         }
+        public static bool WantNight;   // 3.47: Home's "Tune overnight" step opens the page with Overnight ticked
         public void OnShow()
         {
             if (running) return;
+            if (WantNight) { WantNight = false; night.Checked = true; }
             Bench.FillGameBox(game, "No game: timer wake-up delay");
         }
         public void Filter(string q) { }

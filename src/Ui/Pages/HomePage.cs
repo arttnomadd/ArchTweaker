@@ -232,8 +232,10 @@ namespace ArchTweaker
             Func<string, string, char, EventHandler, ActionCard> card = (t, d, gl, click) => new ActionCard(t, d, gl, click);
             // 3.33: the main action is on the score card at the top; here only the other one of the pair
             actions.Controls.Add(card("Fix my PC", "Measure, apply the safe picks, measure again", '\uE90F', delegate { MainForm.Instance.RunFixMyPc(); }));   // 3.46
-            actions.Controls.Add(Mode.Lite ? card("Select the picks for this PC", "Ticks the tweaks that suit this PC", '\uE73E', delegate { MainForm.Instance.SelectAutoPreset(); })
-                                           : card("Optimize safely", "Undoes applied tweaks that didn't help here", '\uE73E', delegate { MainForm.Instance.OptimizeSafely(); }));
+            // 3.47: the score card's button follows the steps, so both picks are always here
+            actions.Controls.Add(card("Optimize safely", "Undoes applied tweaks that didn't help here", '\uE73E', delegate { MainForm.Instance.OptimizeSafely(); }));
+            actions.Controls.Add(card("Select the picks for this PC", "Ticks the tweaks that suit this PC", '\uE73E', delegate { MainForm.Instance.SelectAutoPreset(); }));
+            actions.Controls.Add(card("Share your result", "A picture of your score and latency to post", '\uE72D', delegate { ShareCard.Create(); }));
             actions.Controls.Add(card("Why is my PC slow right now?", "A 2-second check with a fix for each finding", '\uEC4A', delegate { SlowNowDialog.Check(); }));   // 3.43
             actions.Controls.Add(card("Measure Sleep(1) precision", "How exactly Windows wakes a waiting program", '\uE916', delegate { Measure(); }));
             actions.Controls.Add(card("See why: open PC advisor", "What holds this PC back, and the fix", '\uE82F', delegate { AppShell.Current.ShowPage("PC advisor"); }));
@@ -518,6 +520,38 @@ namespace ArchTweaker
             if (h == null) tiles.Add(new Tile { Title = "Last apply", Value = "—", Sub = L.T("Nothing applied yet"), Tone = Theme.Border });
             else tiles.Add(new Tile { Title = "Last apply", Value = h.When.ToString("dd MMM HH:mm"), Sub = h.Items.Count == 1 ? L.T("1 change · Apply history") : L.F("{0} changes · Apply history", h.Items.Count), Tone = Theme.On, Run = openHistory });
             return tiles;
+        }
+    }
+
+    // 3.47: Home as one path: Fix my PC → Tune overnight (Pro) → Share your result. The score card's button is always the
+    // next step; when every step is done it goes back to the picks for this PC. A step counts as done once it ran here.
+    public static class HomeFlow
+    {
+        const string Key = @"Software\ArchTweaker";
+        public const string FixValue = "FlowFixDone", NightValue = "FlowNightDone", ShareValue = "FlowShareDone";
+        public static bool Done(string value) { return Reg.Get(Hive.HKCU, Key, value) != null; }
+        public static void Mark(string value)
+        {
+            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue(value, DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)); }
+            catch (Exception ex) { Log.W("Home steps: {0}", ex.Message); }
+        }
+        // 1-based step and the number of steps; step = 0 when all are done (pure, unit-tested)
+        public static void Step(bool lite, bool fix, bool night, bool share, out int step, out int of)
+        {
+            of = lite ? 2 : 3;
+            if (!fix) step = 1;
+            else if (!lite && !night) step = 2;
+            else if (!share) step = of;
+            else step = 0;
+        }
+        public static void Next(out string caption, out string action, out Action go)
+        {
+            int step, of; Step(Mode.Lite, Done(FixValue), Done(NightValue), Done(ShareValue), out step, out of);
+            caption = step == 0 ? null : L.F("Step {0} of {1}", step, of);
+            if (step == 1) { action = "Fix my PC"; go = () => MainForm.Instance.RunFixMyPc(); }
+            else if (step == 2 && of == 3) { action = "Tune overnight"; go = () => { TuneAllPage.WantNight = true; AppShell.Current.ShowPage("Tune everything"); }; }
+            else if (step != 0) { action = "Share your result"; go = ShareCard.Create; }
+            else { action = Mode.Lite ? "Optimize safely" : "Select the picks for this PC"; go = () => { if (Mode.Lite) MainForm.Instance.OptimizeSafely(); else MainForm.Instance.SelectAutoPreset(); }; }
         }
     }
 }

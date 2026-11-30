@@ -70,6 +70,17 @@ namespace ArchTweaker
             }
         }
         public static bool IsWin11 { get { return Build >= 22000; } }
+        // 3.47: the update build revision (the number after the dot: 26100.7171), raised by every monthly update
+        public static int UbrOverride = -1;
+        public static int Ubr
+        {
+            get
+            {
+                if (UbrOverride >= 0) return UbrOverride;
+                object o = Reg.Get(Hive.HKLM, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "UBR");
+                int u; return o != null && int.TryParse(o.ToString(), out u) ? u : 0;
+            }
+        }
         public static string Name
         {
             get

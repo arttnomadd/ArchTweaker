@@ -90,6 +90,7 @@ namespace ArchTweaker
     // ===================== HOME: HEALTH STRIP =====================
     public class HealthStrip : Control
     {
+        string stepCaption;   // 3.47: "Step 1 of 3" over the score card's button
         HealthInfo h; readonly List<Tuple<Rectangle, Action>> hits = new List<Tuple<Rectangle, Action>>();
         int hot = -1;
         public HealthStrip()
@@ -194,6 +195,8 @@ namespace ArchTweaker
                     using (var p = Gfx.Round(br, Theme.S((float)Theme.Radius))) using (var b = new SolidBrush(bc)) g.FillPath(b, p);
                     using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255))) g.DrawLine(pen, br.X + Theme.S(4), br.Y + 0.5f, br.Right - Theme.S(4), br.Y + 0.5f);
                     TextRenderer.DrawText(g, bt, bf, br, Theme.OnAccent, TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+                    if (stepCaption != null)
+                        TextRenderer.DrawText(g, stepCaption, Theme.FT, new Rectangle(br.X - Theme.S(40), Theme.S(18), br.Width + Theme.S(40), Theme.S(16)), Theme.Muted, fill, TextFormatFlags.NoPrefix | TextFormatFlags.Right | TextFormatFlags.EndEllipsis);
                     hits.Add(Tuple.Create(br, go));
                 }
                 // the 20-cell scale and what the score counts
@@ -252,7 +255,7 @@ namespace ArchTweaker
                 case 0:
                     value = h.Score + " / 100";
                     tone = h.Score >= 80 ? Theme.Ok : Theme.Strong;   // 3.1: an untuned PC isn't an error
-                    action = Mode.Lite ? "Optimize safely" : "Select the picks for this PC"; go = () => { if (Mode.Lite) MainForm.Instance.OptimizeSafely(); else MainForm.Instance.SelectAutoPreset(); }; break;
+                    { string cap; HomeFlow.Next(out cap, out action, out go); stepCaption = cap; } break;   // 3.47: the next step
                 case 1:
                     value = h.SpeedApplied + " / " + h.SpeedTotal;
                     action = "Open PC advisor"; go = () => AppShell.Current.ShowPage("PC advisor"); break;

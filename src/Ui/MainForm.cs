@@ -33,6 +33,7 @@ namespace ArchTweaker
             { Cat.Network, "Adapter, TCP and DNS settings" },
             { Cat.TasksServices, "Scheduled tasks and background services" },
             { Cat.Commands, "bcdedit, netsh, fsutil and powercfg settings" },
+            { Cat.WindowsAi, "Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch" },   // 3.47
             { Catalog.HARDENING, "Closes old protocols and remote entry points. Makes the PC safer, not faster" },
             { DangerZone.CAT, "Tweaks that can break features or lower security. Locked until you unlock it" },
             { "PC advisor", "What fits this PC's hardware, and why" },

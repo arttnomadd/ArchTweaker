@@ -1,12 +1,12 @@
 # ArchTweaker tweak list
 
-Generated from the catalog of ArchTweaker 3.43.0 by `tools/DumpTweaks.cs`. Do not edit by hand.
+Generated from the catalog of ArchTweaker 3.46.1 by `tools/DumpTweaks.cs`. Do not edit by hand.
 
-287 tweaks. **Lite** = shown in Lite mode (safe, not experimental). **Pro** = shown only in Pro mode.
+291 tweaks. **Lite** = shown in Lite mode (safe, not experimental). **Pro** = shown only in Pro mode.
 Impact: **HIGH** = 5 %+ / GBs / seconds · **MEDIUM** = 1–5 % or clearly measurable latency · **LOW** = under 1 %, consistency or ms-level feel · **NONE** = privacy, appearance or convenience.
 The ranges are typical public-test results, not guarantees. The details pane in the app shows the same text, plus what each tweak turns off and can break.
 
-## Privacy (38)
+## Privacy (35)
 
 | Tweak | Mode | Risk | Impact | Expected gain |
 |---|---|---|---|---|
@@ -23,8 +23,6 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Disable location access | Lite | Safe | NONE | Privacy; one service fewer. |
 | Disable Windows Error Reporting | Lite | Safe | NONE | No crash-upload bursts. Negligible speed effect. |
 | Disable Customer Experience Improvement Program | Lite | Safe | NONE | Privacy; fewer background scans. |
-| Disable Copilot | Lite | Safe | NONE | ≈100–300 MB RAM if Copilot was running. Privacy. |
-| Disable Recall / AI snapshots | Lite | Safe | MEDIUM | Copilot+ PCs: no constant screenshotting and AI indexing (saves CPU/NPU, disk and GBs of storage). 0 on other PCs. |
 | Stop Edge pre-launch & background running | Lite | Safe | LOW | Saves ≈100–300 MB RAM at boot. Slightly faster sign-in. |
 | Stop Chrome running in the background | Lite | Safe | LOW | Chrome stops using RAM and CPU in the background after you close it. |
 | Stop Brave running in the background | Lite | Safe | LOW | Brave stops using RAM and CPU in the background after you close it. |
@@ -32,7 +30,6 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Don't keep a recent-documents history | Lite | Safe | NONE | No speed effect. Small privacy gain: no recent-files history kept. |
 | Remove web/Store lookup from "Open with" | Lite | Safe | NONE | No speed effect. Keeps unknown file types from sending you to the Store or web. |
 | Search: no cloud content from your accounts | Lite | Safe | NONE | Privacy; local search results appear a little sooner. |
-| Paint: no AI features (Cocreator, Image Creator, generative fill) | Lite | Safe | NONE | Privacy only. |
 | Lock screen: no Spotlight, tips or fun facts | Lite | Safe | NONE | Privacy; no background image downloads. |
 | No notifications on the lock screen | Lite | Safe | NONE | Privacy only. |
 | Don't download device info and icons | Lite | Safe | NONE | Privacy; less background traffic when devices connect. |
@@ -49,7 +46,20 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Turn off biometrics (policy) | Pro | Moderate | NONE | Privacy only: Windows stops using fingerprint and face data. |
 | Disable Windows Error Reporting (policy) | Lite | Safe | NONE | No crash-upload bursts. Negligible speed effect. |
 
-## Interface (22)
+## Windows AI (8)
+
+| Tweak | Mode | Risk | Impact | Expected gain |
+|---|---|---|---|---|
+| Disable Copilot | Lite | Safe | NONE | ≈100–300 MB RAM if Copilot was running. Privacy. |
+| Disable Recall / AI snapshots | Lite | Safe | MEDIUM | Copilot+ PCs: no constant screenshotting and AI indexing (saves CPU/NPU, disk and GBs of storage). 0 on other PCs. |
+| Taskbar: hide the Copilot button | Lite | Safe | NONE | Tidiness only. |
+| Paint: no AI features (Cocreator, Image Creator, generative fill) | Lite | Safe | NONE | Privacy only. |
+| Disable Click to Do | Lite | Safe | NONE | Privacy: no AI reading of the screen on Copilot+ PCs. |
+| Notepad: no AI features (Copilot, writing tools) | Lite | Safe | NONE | Privacy: Notepad sends no text to cloud AI. |
+| Hide AI actions in File Explorer | Lite | Safe | NONE | A shorter right-click menu in File Explorer. |
+| Edge: hide the sidebar and its Copilot button | Lite | Safe | NONE | A quieter Edge window; no sidebar process. |
+
+## Interface (21)
 
 | Tweak | Mode | Risk | Impact | Expected gain |
 |---|---|---|---|---|
@@ -72,7 +82,6 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Full-quality wallpaper (no JPEG recompression) | Lite | Safe | NONE | No speed effect. Removes JPEG banding on the desktop background. |
 | Snap: no layout pop-ups | Lite | Safe | NONE | Fewer pop-ups while moving windows. No speed effect. |
 | Start: hide the Recommended section | Lite | Safe | NONE | A cleaner Start menu. No speed effect. |
-| Taskbar: hide the Copilot button | Lite | Safe | NONE | Tidiness only. |
 | Dynamic Lighting off | Lite | Safe | NONE | Stops RGB apps fighting with Windows. No speed effect. |
 | No Alt+Shift / Ctrl+Shift layout switching | Lite | Safe | NONE | No accidental layout switches in games. No speed effect. |
 

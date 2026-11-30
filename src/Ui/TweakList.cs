@@ -105,6 +105,7 @@ namespace ArchTweaker
             // 3.33: a row shows only what changes the decision: risk, experimental, a wrong edition, covered, no undo,
             // restart. PRO, documented / undocumented, evidence and "restores defaults" are in the details pane.
             if (t.Experimental) chips.Add(new KeyValuePair<string, Color>(L.T("Experimental"), Theme.Exp));   // 3.6; 3.29: purple
+            if (t.KnownIssue != null) chips.Add(new KeyValuePair<string, Color>(L.T("Known issue"), Theme.Warn));   // 3.47: from the signed overlay
             if ((t.EditionCode == "pro" || t.EditionCode == "ent") && !t.EditionOk)
                 chips.Add(new KeyValuePair<string, Color>(L.T(t.EditionCode == "ent" ? "Enterprise / Education" : "Pro / Enterprise"), Theme.Warn));
             if (Catalog.CoveringNow(t, x => StateCache.Get(x) == true) != null) chips.Add(new KeyValuePair<string, Color>(L.T("Covered"), Theme.Muted));

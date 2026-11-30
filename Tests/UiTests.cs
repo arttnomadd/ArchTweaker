@@ -490,4 +490,32 @@ static class UiTests
         T.Eq(Theme.AccentFromSaved(42, "4"), Theme.CarbonRed, "out of range: red");
         T.Eq(Theme.AccentFromSaved(-1, "3"), Theme.CarbonRed, "negative: red");
     }
+
+    // 3.47: the Home path: Fix → Tune overnight (Pro only) → Share, then back to the picks
+    [Test] public static void HomeFlow_StepsInOrder()
+    {
+        int st, of;
+        HomeFlow.Step(false, false, false, false, out st, out of); T.True(st == 1 && of == 3, "Pro starts at Fix, 3 steps");
+        HomeFlow.Step(false, true, false, false, out st, out of); T.Eq(st, 2, "then Tune overnight");
+        HomeFlow.Step(false, true, true, false, out st, out of); T.Eq(st, 3, "then Share");
+        HomeFlow.Step(true, true, false, false, out st, out of); T.True(st == 2 && of == 2, "Lite skips the overnight tune");
+        HomeFlow.Step(false, true, true, true, out st, out of); T.Eq(st, 0, "all done");
+    }
+
+    // 3.47: the share card shows numbers and hardware only, and draws at the size posts show uncropped
+    [Test] public static void ShareCard_HasNoPersonalData()
+    {
+        var d = new ShareData { Score = 84, Applied = 40, SpeedTotal = 60, Proven = 3, Cpu = "Test CPU", Gpu = "Test GPU", Windows = "Windows 11",
+            First = new LatencyRun { When = new DateTime(2026, 1, 1), DpcUs = 600, Secs = 30, Over500 = 5, BusyMs = 60 },
+            Last = new LatencyRun { When = new DateTime(2026, 2, 1), DpcUs = 300, Secs = 30, Over500 = 1, BusyMs = 30 } };
+        var lines = ShareCard.Lines(d);
+        string all = string.Join(" | ", lines.ToArray());
+        T.True(all.Contains("600 → 300 µs"), "before → after worst delay");
+        T.False(all.IndexOf(Environment.UserName, StringComparison.OrdinalIgnoreCase) >= 0 && Environment.UserName.Length > 2, "no user name");
+        string body = string.Join(" | ", lines.Take(lines.Count - 1).ToArray());   // the last line is the app's own name and link
+        T.False(Regex.IsMatch(body, "\b" + Regex.Escape(Environment.MachineName) + "\b", RegexOptions.IgnoreCase), "no PC name");
+        T.False(all.Contains(":\\"), "no paths");
+        using (var b = ShareCard.Render(d)) T.True(b.Width == 1200 && b.Height == 630, "1200 × 630");
+        using (var b = ShareCard.Render(new ShareData())) T.True(b.Width == 1200, "draws with no data too");
+    }
 }

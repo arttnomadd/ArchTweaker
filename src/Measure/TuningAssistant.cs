@@ -42,6 +42,7 @@ namespace ArchTweaker
             if (!Cats.Contains(t.Category)) return "not a performance category";
             if (t.Dangerous) return Cat.Danger;
             if (t.Experimental) return "experimental";
+            if (t.KnownIssue != null) return "known Windows issue";   // 3.47
             if (t.Risk == Risk.Advanced) return "advanced risk";
             if (t.Reboot) return "needs a restart";
             if (t.Relogon) return "needs a sign-out";

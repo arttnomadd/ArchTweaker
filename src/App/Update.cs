@@ -308,7 +308,7 @@ namespace ArchTweaker
         public static void ApplyTo(System.Collections.Generic.List<Tweak> all) { ApplyTo(all, FilePath); }
         public static void ApplyTo(System.Collections.Generic.List<Tweak> all, string file)
         {
-            Loaded = 0;
+            Loaded = 0; Issues = 0;
             if (!File.Exists(file)) return;
             // 3.2.1: load only the file ArchTweaker downloaded: owned by an administrator and matching the hash recorded then
             if (file == FilePath)
@@ -329,6 +329,7 @@ namespace ArchTweaker
                     try
                     {
                         if (e.Name == "patch") Patch(e, all);
+                        else if (e.Name == "issue") Issue(e, all);
                         else if (e.Name == "tweak")
                         {
                             var t = Build(e);
@@ -340,6 +341,7 @@ namespace ArchTweaker
                     catch (Exception ex) { Log.W("Overlay: entry skipped: {0}", ex.Message); }
                 }
                 if (Loaded > 0) Log.W("Overlay: {0} extra tweak(s) loaded", Loaded);
+                if (Issues > 0) Log.W("Overlay: {0} known Windows issue(s) apply to this build", Issues);
             }
             catch (Exception ex) { Log.W("Overlay: ignored ({0})", ex.Message); }
         }
@@ -354,6 +356,33 @@ namespace ArchTweaker
             if (A(e, "desc") != null) t.Desc = A(e, "desc");
             if (A(e, "gain") != null) t.Gain = A(e, "gain");
             if (A(e, "hide") == "1") { all.Remove(t); Log.W("Overlay: {0} hidden", t.Id); }
+        }
+
+        // 3.47: a known Windows issue for one tweak. It counts from build.ubr on (a later build counts too) and, with
+        // "before", only on builds lower than that. The text shows on the row and in the details; the tweak is no
+        // longer an automatic pick. Plain text only: no markup, at most 400 characters.
+        public static int Issues { get; private set; }
+        public static bool IssueApplies(int build, int ubr, int minBuild, int minUbr, int beforeBuild)
+        {
+            if (minBuild <= 0) return false;
+            if (beforeBuild > 0 && build >= beforeBuild) return false;
+            return build > minBuild || (build == minBuild && ubr >= minUbr);
+        }
+        static void Issue(System.Xml.XmlElement e, System.Collections.Generic.List<Tweak> all)
+        {
+            var t = all.FirstOrDefault(x => string.Equals(x.Id, A(e, "id"), StringComparison.OrdinalIgnoreCase));
+            if (t == null) return;
+            int b, u = 0, before = 0;
+            if (!int.TryParse(A(e, "build"), out b)) throw new FormatException("issue " + t.Id + ": build must be a number");
+            if (A(e, "ubr") != null && !int.TryParse(A(e, "ubr"), out u)) throw new FormatException("issue " + t.Id + ": bad ubr");
+            if (A(e, "before") != null && !int.TryParse(A(e, "before"), out before)) throw new FormatException("issue " + t.Id + ": bad before");
+            if (!IssueApplies(OSInfo.Build, OSInfo.Ubr, b, u, before)) return;
+            string kb = A(e, "kb"), note = A(e, "note"), alt = A(e, "alt");
+            if (string.IsNullOrEmpty(note)) throw new FormatException("issue " + t.Id + ": note missing");
+            if (kb != null && !Regex.IsMatch(kb, "^KB[0-9]{6,8}\\z")) throw new FormatException("issue " + t.Id + ": kb must look like KB5132061");
+            string text = (kb != null ? "Known issue since " + kb + ": " : "Known issue: ") + note + (string.IsNullOrEmpty(alt) ? "" : " " + alt);
+            if (text.Length > 400 || text.IndexOfAny(new[] { '<', '>', '\r', '\n' }) >= 0) throw new FormatException("issue " + t.Id + ": text too long or not plain");
+            t.KnownIssue = text; Issues++;
         }
 
         static Tweak Build(System.Xml.XmlElement e)
@@ -388,12 +417,18 @@ namespace ArchTweaker
         }
 
         // Downloads the overlay named in the update manifest. Returns null on success, else a reason.
-        public static string Fetch()
+        public static string Fetch() { bool changed; return Fetch(out changed); }
+        // 3.47: also run by the update check, so known-issue notes arrive without a separate click. changed = a new file
+        // was saved (the same file again is not downloaded).
+        public static string Fetch(out bool changed)
         {
+            changed = false;
             try
             {
                 string url, sha;
                 if (!Updater.OverlayInfo(out url, out sha)) return "The update manifest lists no overlay.";
+                object have = Reg.Get(Hive.HKLM, @"Software\ArchTweaker\Update", "OverlaySha256");
+                if (have != null && File.Exists(FilePath) && string.Equals(have.ToString(), sha, StringComparison.OrdinalIgnoreCase)) return null;
                 string tmp = FilePath + ".new";
                 try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch { }
                 using (var wc = new Updater.PinnedClient()) wc.DownloadFile(url, tmp);
@@ -404,6 +439,7 @@ namespace ArchTweaker
                 File.Move(tmp, FilePath);
                 using (var b = Reg.Base(Hive.HKLM)) using (var k = b.CreateSubKey(@"Software\ArchTweaker\Update")) k.SetValue("OverlaySha256", got.ToLowerInvariant());   // checked at every load
                 Log.W("Overlay downloaded and verified ({0}). Restart ArchTweaker to load it.", sha.Substring(0, 12));
+                changed = true;
                 return null;
             }
             catch (Exception ex) { return ex.Message; }

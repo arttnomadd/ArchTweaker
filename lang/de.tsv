@@ -4144,3 +4144,43 @@ The second latency scan runs after you sign out and back in: ArchTweaker offers 
 Restart Windows to finish the changes.	Starten Sie Windows neu, um die Änderungen abzuschließen.
 Sign out and back in to finish the changes.	Melden Sie sich ab und wieder an, um die Änderungen abzuschließen.
 When ArchTweaker opens again, it offers the second latency scan and shows the difference.	Beim nächsten Öffnen bietet ArchTweaker die zweite Latenzmessung an und zeigt den Unterschied.
+Windows AI	Windows-KI
+Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch	Copilot, Recall, Click to Do und die KI in Paint, Editor, Explorer und Edge. Fotos und manche Office-KI haben keinen Schalter
+Disable Click to Do	Click to Do deaktivieren
+Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.	Schaltet Click to Do ab, die KI-Aktionen für alles auf dem Bildschirm (Windows-Taste + Klick, Copilot+-PCs). Richtlinie DisableClickToDo.
+Notepad: no AI features (Copilot, writing tools)	Editor: keine KI-Funktionen (Copilot, Schreibtools)
+Turns off Rewrite, Summarize and the other AI writing tools in Notepad by policy (Notepad 11.2503 and newer).	Schaltet per Richtlinie Umschreiben, Zusammenfassen und die anderen KI-Schreibtools im Editor ab (Editor 11.2503 und neuer).
+Hide AI actions in File Explorer	KI-Aktionen im Explorer ausblenden
+Removes the AI actions section from the File Explorer right-click menu. Older Windows 11 builds ignore the value.	Entfernt den Bereich KI-Aktionen aus dem Rechtsklickmenü des Explorers. Ältere Builds von Windows 11 ignorieren den Wert.
+Edge: hide the sidebar and its Copilot button	Edge: Seitenleiste und Copilot-Schaltfläche ausblenden
+Turns off the Edge sidebar, which holds the Copilot button, by policy (HubsSidebarEnabled). Edge then says that your organization manages the browser.	Schaltet per Richtlinie (HubsSidebarEnabled) die Seitenleiste von Edge ab, in der die Copilot-Schaltfläche sitzt. Edge meldet dann, dass Ihre Organisation den Browser verwaltet.
+Privacy: no AI reading of the screen on Copilot+ PCs.	Datenschutz: keine KI liest den Bildschirm auf Copilot+-PCs.
+Privacy: Notepad sends no text to cloud AI.	Datenschutz: Der Editor sendet keinen Text an Cloud-KI.
+A shorter right-click menu in File Explorer.	Ein kürzeres Rechtsklickmenü im Explorer.
+A quieter Edge window; no sidebar process.	Ein ruhigeres Edge-Fenster; kein Seitenleisten-Prozess.
+Click to Do (AI actions on the screen).	Click to Do (KI-Aktionen auf dem Bildschirm).
+Copying text from a picture with Windows key + click.	Text aus einem Bild mit Windows-Taste + Klick kopieren.
+AI writing tools in Notepad (Rewrite, Summarize).	KI-Schreibtools im Editor (Umschreiben, Zusammenfassen).
+The AI actions section of the File Explorer right-click menu.	Der Bereich KI-Aktionen im Rechtsklickmenü des Explorers.
+Quick AI edits (blur background, erase) from the right-click menu.	Schnelle KI-Bearbeitung (Hintergrund weichzeichnen, Radieren) aus dem Rechtsklickmenü.
+The Edge sidebar and its Copilot button.	Die Edge-Seitenleiste und ihre Copilot-Schaltfläche.
+Sidebar apps in Edge.	Seitenleisten-Apps in Edge.
+Known issue	Bekanntes Problem
+For {0} of them, a Windows update is known to block the tweak: see its details before you re-apply.	Bei {0} davon blockiert bekanntlich ein Windows-Update den Tweak: Lesen Sie die Details, bevor Sie ihn erneut anwenden.
+New tweak notes downloaded. They load at the next start.	Neue Tweak-Hinweise heruntergeladen. Sie werden beim nächsten Start geladen.
+Worst driver delay (DPC/ISR)	Schlechteste Treiberverzögerung (DPC/ISR)
+{0} → {1} µs	{0} → {1} µs
+{0} µs	{0} µs
+Spikes over 500 µs	Spitzen über 500 µs
+{0} → {1} per min	{0} → {1} pro Min.
+{0} per min	{0} pro Min.
+{0} → {1} ms/s	{0} → {1} ms/s
+{0} ms/s	{0} ms/s
+First scan {0} · latest {1}	Erste Messung {0} · letzte {1}
+No latency scan yet	Noch keine Latenzmessung
+{0} of {1} speed tweaks applied · {2} measured as helping on this PC	{0} von {1} Geschwindigkeits-Tweaks angewendet · {2} helfen laut Messung auf diesem PC
+Making the share card…	Teilkarte wird erstellt…
+Share card saved: {0}. It is also on the clipboard, so you can paste it into a post.	Teilkarte gespeichert: {0}. Sie ist auch in der Zwischenablage, Sie können sie in einen Beitrag einfügen.
+Couldn't save the share card	Teilkarte konnte nicht gespeichert werden
+Share your result	Ergebnis teilen
+A picture of your score and latency to post	Ein Bild mit Wertung und Latenz zum Posten

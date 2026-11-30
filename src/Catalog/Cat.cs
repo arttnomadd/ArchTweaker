@@ -6,6 +6,7 @@ namespace ArchTweaker
     public static class Cat
     {
         public const string Privacy = "Privacy";
+        public const string WindowsAi = "Windows AI";   // 3.47
         public const string Interface = "Interface";
         public const string Explorer = "Explorer & Context Menu";
         public const string System = "System";

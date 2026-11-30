@@ -6,6 +6,21 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
+
+### New features
+- **Windows AI page.** One page for every Windows AI switch: Copilot, Recall, the Copilot button, Paint AI and four new tweaks: Click to Do, Notepad AI features, AI actions in File Explorer and the Edge sidebar with its Copilot button. Each one is a policy value, and undo deletes it. The page says which AI has no switch (Photos, some Office features).
+- **Known-issue notes.** When a Windows update blocks or resets a tweak, the signed tweak update can now say so for your Windows build. The row shows "Known issue", the details say what happened and what to use instead, and Fix my PC, the PC advisor and the tuners stop picking that tweak. The drift bar says which of the reset tweaks Windows is known to block. "Check for updates" also downloads new notes.
+- **Share your result.** One click makes a picture of your health score, your first and latest latency scans, your tweak counts and your hardware, ready to post. It is saved to Pictures and copied to the clipboard. It holds no user name, PC name or file path.
+- **Home in three steps.** The button on the score card is now always the next step: Fix my PC, then Tune overnight (Pro), then Share your result. "Step 1 of 3" shows above it. When every step is done, it goes back to the picks for this PC. Home also has cards for Optimize safely, Select the picks and Share your result.
+
+### Tweaks
+- **4 new tweaks** on the Windows AI page (291 in all). Copilot, Recall, the Copilot button and Paint AI move there from Privacy and Interface, with the same ids, so applied tweaks and presets stay as they are.
+
+### Under the hood
+- **The overlay format has an `<issue>` entry:** tweak id, Windows build and revision, optional KB number, note and alternative. Plain text only, at most 400 characters.
+- **Checked:** no cut-off text and no unnamed controls in any language; 4,206 unit tests pass.
+
 ## 3.46.1: Fixes for the before/after check and the setup guide
 
 ### Fixes

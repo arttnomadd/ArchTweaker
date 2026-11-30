@@ -355,6 +355,7 @@ namespace ArchTweaker
             act("Apply pending changes", () => { if (applyBtn.Enabled) ApplyPending(); });
             act("Undo last apply", () => UndoLast());
             act("Fix my PC", () => RunFixMyPc());   // 3.46
+            act("Share your result", () => ShareCard.Create());   // 3.47
             if (!Mode.Lite) act("Tune overnight", () => ShowPage("Tune everything"));
             act("Select the picks for this PC", () => SelectAutoPreset());
             act("Run the setup guide again", () => RunSetupGuide());

@@ -39,6 +39,8 @@ namespace ArchTweaker
         {
             updReset = d; updIsDrift = true;
             updText.Text = L.F("{0} tweak(s) you applied went back to their default. A driver update, a Windows update or another program can do this.", d.Count);
+            int known = d.Count(x => x.Tweak.KnownIssue != null);   // 3.47
+            if (known > 0) updText.Text += " " + L.F("For {0} of them, a Windows update is known to block the tweak: see its details before you re-apply.", known);
             updBar.Visible = true;
             Log.W("Drift guard: {0}", string.Join(", ", d.Select(x => x.Tweak.Title).ToArray()));
         }

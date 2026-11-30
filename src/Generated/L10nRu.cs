@@ -4150,6 +4150,46 @@ The second latency scan runs after you sign out and back in: ArchTweaker offers 
 Restart Windows to finish the changes.	Перезагрузите Windows, чтобы завершить изменения.
 Sign out and back in to finish the changes.	Выйдите из системы и войдите снова, чтобы завершить изменения.
 When ArchTweaker opens again, it offers the second latency scan and shows the difference.	При следующем запуске ArchTweaker предложит второе сканирование задержек и покажет разницу.
+Windows AI	ИИ в Windows
+Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch	Copilot, Recall, Click to Do и ИИ в Paint, Блокноте, Проводнике и Edge. У Фотографий и части ИИ в Office переключателя нет
+Disable Click to Do	Отключить Click to Do
+Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.	Отключает Click to Do — действия ИИ с тем, что видно на экране (Windows + щелчок, ПК Copilot+). Политика DisableClickToDo.
+Notepad: no AI features (Copilot, writing tools)	Блокнот: без функций ИИ (Copilot, инструменты письма)
+Turns off Rewrite, Summarize and the other AI writing tools in Notepad by policy (Notepad 11.2503 and newer).	Политикой отключает «Переписать», «Кратко» и другие инструменты письма с ИИ в Блокноте (Блокнот 11.2503 и новее).
+Hide AI actions in File Explorer	Скрыть действия ИИ в Проводнике
+Removes the AI actions section from the File Explorer right-click menu. Older Windows 11 builds ignore the value.	Убирает раздел «Действия ИИ» из контекстного меню Проводника. Старые сборки Windows 11 игнорируют значение.
+Edge: hide the sidebar and its Copilot button	Edge: скрыть боковую панель и кнопку Copilot
+Turns off the Edge sidebar, which holds the Copilot button, by policy (HubsSidebarEnabled). Edge then says that your organization manages the browser.	Политикой (HubsSidebarEnabled) отключает боковую панель Edge, где находится кнопка Copilot. После этого Edge сообщает, что браузером управляет организация.
+Privacy: no AI reading of the screen on Copilot+ PCs.	Конфиденциальность: ИИ не читает экран на ПК Copilot+.
+Privacy: Notepad sends no text to cloud AI.	Конфиденциальность: Блокнот не отправляет текст облачному ИИ.
+A shorter right-click menu in File Explorer.	Контекстное меню Проводника короче.
+A quieter Edge window; no sidebar process.	Окно Edge спокойнее; нет процесса боковой панели.
+Click to Do (AI actions on the screen).	Click to Do (действия ИИ на экране).
+Copying text from a picture with Windows key + click.	Копирование текста с картинки через Windows + щелчок.
+AI writing tools in Notepad (Rewrite, Summarize).	Инструменты письма с ИИ в Блокноте («Переписать», «Кратко»).
+The AI actions section of the File Explorer right-click menu.	Раздел «Действия ИИ» в контекстном меню Проводника.
+Quick AI edits (blur background, erase) from the right-click menu.	Быстрая правка ИИ (размытие фона, стирание) из контекстного меню.
+The Edge sidebar and its Copilot button.	Боковая панель Edge и её кнопка Copilot.
+Sidebar apps in Edge.	Приложения боковой панели в Edge.
+Known issue	Известная проблема
+For {0} of them, a Windows update is known to block the tweak: see its details before you re-apply.	Для {0} из них известно, что обновление Windows блокирует твик: прочитайте подробности, прежде чем применять снова.
+New tweak notes downloaded. They load at the next start.	Загружены новые заметки о твиках. Они загрузятся при следующем запуске.
+Worst driver delay (DPC/ISR)	Худшая задержка драйверов (DPC/ISR)
+{0} → {1} µs	{0} → {1} мкс
+{0} µs	{0} мкс
+Spikes over 500 µs	Пики выше 500 мкс
+{0} → {1} per min	{0} → {1} в мин
+{0} per min	{0} в мин
+{0} → {1} ms/s	{0} → {1} мс/с
+{0} ms/s	{0} мс/с
+First scan {0} · latest {1}	Первый замер {0} · последний {1}
+No latency scan yet	Замеров задержек ещё нет
+{0} of {1} speed tweaks applied · {2} measured as helping on this PC	Применено твиков скорости: {0} из {1} · помогают на этом ПК по замерам: {2}
+Making the share card…	Создание карточки…
+Share card saved: {0}. It is also on the clipboard, so you can paste it into a post.	Карточка сохранена: {0}. Она также в буфере обмена, её можно вставить в пост.
+Couldn't save the share card	Не удалось сохранить карточку
+Share your result	Поделиться результатом
+A picture of your score and latency to post	Картинка с оценкой и задержками для поста
 ";
     }
 }

@@ -110,6 +110,10 @@ namespace ArchTweaker
             { "location", new object[] { 0, "Privacy; one service fewer." } },
             { "wer", new object[] { 0, "No crash-upload bursts. Negligible speed effect." } },
             { "ceip", new object[] { 0, "Privacy; fewer background scans." } },
+            { "ai_clicktodo", new object[] { 0, "Privacy: no AI reading of the screen on Copilot+ PCs." } },   // 3.47
+            { "ai_notepad", new object[] { 0, "Privacy: Notepad sends no text to cloud AI." } },
+            { "ai_explorer", new object[] { 0, "A shorter right-click menu in File Explorer." } },
+            { "ai_edgebar", new object[] { 0, "A quieter Edge window; no sidebar process." } },
             { "copilot", new object[] { 0, "≈100–300 MB RAM if Copilot was running. Privacy." } },
             { "recall", new object[] { 2, "Copilot+ PCs: no constant screenshotting and AI indexing (saves CPU/NPU, disk and GBs of storage). 0 on other PCs." } },
             { "chromebg", new object[] { 1, "Chrome stops using RAM and CPU in the background after you close it." } },

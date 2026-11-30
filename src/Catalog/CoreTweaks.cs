@@ -11,7 +11,7 @@ namespace ArchTweaker
     {
         const Hive LM = Hive.HKLM, CU = Hive.HKCU;
         public const string PRESET_SAFE = "Recommended", PRESET_GAMING = Cat.Gaming, PRESET_PRIVACY = "Max Privacy";
-        public static readonly string[] Categories = { Cat.Privacy, Cat.Interface, Cat.Explorer, Cat.System, Cat.Responsiveness, Cat.Gaming, Cat.PowerPlan, Cat.Input, Cat.Gpu, Cat.Network, HARDENING, Cat.TasksServices, Cat.Commands, DangerZone.CAT };
+        public static readonly string[] Categories = { Cat.Privacy, Cat.WindowsAi, Cat.Interface, Cat.Explorer, Cat.System, Cat.Responsiveness, Cat.Gaming, Cat.PowerPlan, Cat.Input, Cat.Gpu, Cat.Network, HARDENING, Cat.TasksServices, Cat.Commands, DangerZone.CAT };
 
         // 3.13: Build() fills `all` while it runs (T() appends to it). Other threads wait for the finished list:
         // before, a background count could see a half-built catalog or build it twice (sidebar showed 0/31, 0/65).
@@ -81,6 +81,7 @@ namespace ArchTweaker
             AddV315();
             AddV321();
             AddV324();   // 3.24: audio
+            AddWindowsAi();   // 3.47: WindowsAi.cs (also moves the older AI tweaks to that page)
 
             // ---------------- DANGER ZONE (3.4; was "Security (advanced)") ----------------
             T("uacdim", S, "UAC: don't dim the desktop", "UAC still asks, but without the secure-desktop dimming (faster prompts). Slightly lowers protection.")

@@ -4144,3 +4144,43 @@ The second latency scan runs after you sign out and back in: ArchTweaker offers 
 Restart Windows to finish the changes.	Riavvia Windows per completare le modifiche.
 Sign out and back in to finish the changes.	Disconnettiti e accedi di nuovo per completare le modifiche.
 When ArchTweaker opens again, it offers the second latency scan and shows the difference.	Alla prossima apertura ArchTweaker propone la seconda scansione della latenza e mostra la differenza.
+Windows AI	IA di Windows
+Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch	Copilot, Recall, Click to Do e l'IA di Paint, Blocco note, Esplora file ed Edge. Foto e parte dell'IA di Office non hanno un interruttore
+Disable Click to Do	Disattiva Click to Do
+Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.	Disattiva Click to Do, le azioni IA su ciò che è sullo schermo (tasto Windows + clic, PC Copilot+). Criterio DisableClickToDo.
+Notepad: no AI features (Copilot, writing tools)	Blocco note: nessuna funzione IA (Copilot, strumenti di scrittura)
+Turns off Rewrite, Summarize and the other AI writing tools in Notepad by policy (Notepad 11.2503 and newer).	Disattiva tramite criterio Riscrivi, Riepiloga e gli altri strumenti di scrittura IA del Blocco note (Blocco note 11.2503 e successivi).
+Hide AI actions in File Explorer	Nascondi le azioni IA in Esplora file
+Removes the AI actions section from the File Explorer right-click menu. Older Windows 11 builds ignore the value.	Rimuove la sezione Azioni IA dal menu contestuale di Esplora file. Le build precedenti di Windows 11 ignorano il valore.
+Edge: hide the sidebar and its Copilot button	Edge: nascondi la barra laterale e il pulsante Copilot
+Turns off the Edge sidebar, which holds the Copilot button, by policy (HubsSidebarEnabled). Edge then says that your organization manages the browser.	Disattiva tramite criterio (HubsSidebarEnabled) la barra laterale di Edge, che contiene il pulsante Copilot. Edge indica poi che l'organizzazione gestisce il browser.
+Privacy: no AI reading of the screen on Copilot+ PCs.	Privacy: nessuna IA legge lo schermo sui PC Copilot+.
+Privacy: Notepad sends no text to cloud AI.	Privacy: il Blocco note non invia testo all'IA nel cloud.
+A shorter right-click menu in File Explorer.	Un menu contestuale più corto in Esplora file.
+A quieter Edge window; no sidebar process.	Una finestra di Edge più tranquilla; nessun processo della barra laterale.
+Click to Do (AI actions on the screen).	Click to Do (azioni IA sullo schermo).
+Copying text from a picture with Windows key + click.	Copiare testo da un'immagine con tasto Windows + clic.
+AI writing tools in Notepad (Rewrite, Summarize).	Strumenti di scrittura IA del Blocco note (Riscrivi, Riepiloga).
+The AI actions section of the File Explorer right-click menu.	La sezione Azioni IA del menu contestuale di Esplora file.
+Quick AI edits (blur background, erase) from the right-click menu.	Modifiche IA rapide (sfoca sfondo, cancella) dal menu contestuale.
+The Edge sidebar and its Copilot button.	La barra laterale di Edge e il suo pulsante Copilot.
+Sidebar apps in Edge.	App della barra laterale in Edge.
+Known issue	Problema noto
+For {0} of them, a Windows update is known to block the tweak: see its details before you re-apply.	Per {0} di essi un aggiornamento di Windows blocca notoriamente il tweak: leggi i dettagli prima di riapplicarlo.
+New tweak notes downloaded. They load at the next start.	Nuove note sui tweak scaricate. Si caricano al prossimo avvio.
+Worst driver delay (DPC/ISR)	Ritardo peggiore dei driver (DPC/ISR)
+{0} → {1} µs	{0} → {1} µs
+{0} µs	{0} µs
+Spikes over 500 µs	Picchi oltre 500 µs
+{0} → {1} per min	{0} → {1} al min
+{0} per min	{0} al min
+{0} → {1} ms/s	{0} → {1} ms/s
+{0} ms/s	{0} ms/s
+First scan {0} · latest {1}	Prima scansione {0} · ultima {1}
+No latency scan yet	Ancora nessuna scansione della latenza
+{0} of {1} speed tweaks applied · {2} measured as helping on this PC	{0} di {1} tweak di velocità applicati · {2} misurati come utili su questo PC
+Making the share card…	Creazione della scheda da condividere…
+Share card saved: {0}. It is also on the clipboard, so you can paste it into a post.	Scheda salvata: {0}. È anche negli appunti, quindi puoi incollarla in un post.
+Couldn't save the share card	Impossibile salvare la scheda
+Share your result	Condividi il risultato
+A picture of your score and latency to post	Un'immagine di punteggio e latenza da pubblicare

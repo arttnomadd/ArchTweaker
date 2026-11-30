@@ -167,7 +167,7 @@ namespace ArchTweaker
         public static List<string> SafePicks()
         {
             var rec = new HashSet<string>(Advisor.RecommendedIds());
-            return Catalog.All.Where(t => rec.Contains(t.Id) && Mode.LiteTweak(t) && t.Applicable && t.Impact >= 1).Select(t => t.Id).ToList();
+            return Catalog.All.Where(t => rec.Contains(t.Id) && Mode.LiteTweak(t) && t.Applicable && t.Impact >= 1 && t.KnownIssue == null).Select(t => t.Id).ToList();
         }
         // 3.39: tweaks measured on this PC with no gain or a loss (fresh, 3+ runs each). Optimize safely offers to undo the applied ones.
         public static List<Tweak> NoGainCandidates()

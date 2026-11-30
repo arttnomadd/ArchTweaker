@@ -19,6 +19,7 @@ namespace ArchTweaker
         public static void ShowResult(MainForm m, LatencyRun before, LatencyRun now, List<Tweak> changed)
         {
             int n = changed == null ? 0 : changed.Count;
+            HomeFlow.Mark(HomeFlow.FixValue);   // 3.47: step 1 of the Home path (AfterApplyScan repaints Home after this)
             string head = L.F("{0} safe tweak(s) applied.", n);
             if (before == null)
             {
