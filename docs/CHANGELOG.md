@@ -6,6 +6,18 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
+
+3.47.1 was built without one fix from the repository, so this version has both. The update goes from 3.47.0 straight to 3.47.2.
+
+### Fixes
+- **Hosts blocker:** the "Check domain" button is no longer cut off. The domain box is narrower, and the button moves to the next line when a translation is long.
+- **Everything in 3.47.1:** the share card shows Home's health score, "Download tweak updates" says when there is nothing new, and "Check for updates" downloads the manifest once.
+
+### Under the hood
+- **README screenshots come from real Windows** (a screenshot job in GitHub Actions).
+- **Checked:** 4,206 unit tests pass.
+
 ## 3.47.1: Fixes for the share card and tweak updates
 
 ### Fixes
