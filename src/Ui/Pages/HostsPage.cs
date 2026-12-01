@@ -161,8 +161,9 @@ namespace ArchTweaker
             tip.SetToolTip(auto, L.T("A scheduled task runs ArchTweaker /hostsupdate weekly, but only while the block is active."));
 
             flow.Controls.Add(head("Check a domain"));
-            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Panel, Margin = new Padding(0) };
-            check = new TextBox { AccessibleName = "Check a domain", Width = 240, BackColor = Theme.Bg, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 2, 8, 0) };
+            // 3.47.1: the panel has about 330 px inside; 240 + button cut "Check domain" off. The button wraps if a translation is long.
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = true, MaximumSize = new Size(330, 0), BackColor = Theme.Panel, Margin = new Padding(0) };
+            check = new TextBox { AccessibleName = "Check a domain", Width = 190, BackColor = Theme.Bg, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 2, 8, 0) };
             check.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Check(); } };
             row.Controls.Add(check); row.Controls.Add(Theme.Btn("Check domain", delegate { Check(); }));
             flow.Controls.Add(row);

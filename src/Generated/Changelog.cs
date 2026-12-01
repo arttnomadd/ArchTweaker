@@ -291,7 +291,7 @@ Install this version by hand. 3.38.2 to 3.42.0 trust an update-signing key that 
 
 ### Under the hood
 - **The Windows UI tests pass on Windows Server 2022 and 2025**, including the Russian interface and ""apply the Recommended preset, then Undo everything"" on a throwaway VM. Device tweaks that find no device on the test VM are listed as expected in `tools/ci-selftest-known.txt`.
-- **A new language needs no code change.** Every `lang/<code>.tsv` becomes a language. Its `# name:` line gives the name in the language list, and Windows starts in that language when the display language matches. [docs/TRANSLATING.md](docs/TRANSLATING.md) explains the steps.
+- **A new language needs no code change.** Every `lang/<code>.tsv` becomes a language. Its `# name:` line gives the name in the language list, and Windows starts in that language when the display language matches. [docs/TRANSLATING.md](TRANSLATING.md) explains the steps.
 
 ## 3.38.4: Pages open right after start, risk badges for Store apps
 
