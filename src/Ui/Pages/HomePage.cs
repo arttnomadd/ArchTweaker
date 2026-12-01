@@ -532,8 +532,7 @@ namespace ArchTweaker
         public static bool Done(string value) { return Reg.Get(Hive.HKCU, Key, value) != null; }
         public static void Mark(string value)
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue(value, DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)); }
-            catch (Exception ex) { Log.W("Home steps: {0}", ex.Message); }
+            Reg.Setting(value, DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
         // 1-based step and the number of steps; step = 0 when all are done (pure, unit-tested)
         public static void Step(bool lite, bool fix, bool night, bool share, out int step, out int of)

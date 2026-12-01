@@ -31,7 +31,7 @@ namespace ArchTweaker
         }
         public static void Dismiss(IEnumerable<DriftItem> d)
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue("DriftDismissed", KeyOf(d.Select(x => x.Tweak.Id))); } catch { }
+            Reg.Setting("DriftDismissed", KeyOf(d.Select(x => x.Tweak.Id)));
         }
     }
 

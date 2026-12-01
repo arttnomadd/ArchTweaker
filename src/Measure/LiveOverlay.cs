@@ -263,8 +263,7 @@ namespace ArchTweaker
             set
             {
                 corner = Math.Max(0, Math.Min(3, value));
-                try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("OverlayCorner", corner, Microsoft.Win32.RegistryValueKind.DWord); }
-                catch (Exception ex) { Log.W("Overlay corner not saved: {0}", ex.Message); }
+                Reg.Setting("OverlayCorner", corner);
                 if (form != null) { form.Corner = corner; Tick(); }
             }
         }

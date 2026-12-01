@@ -192,8 +192,7 @@ namespace ArchTweaker
 
         static void Pending(string key)
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) if (key == null) k.DeleteValue(Marker, false); else k.SetValue(Marker, key); }
-            catch (Exception ex) { Log.W("Interrupt tuner: progress marker: {0}", ex.Message); }
+            if (key == null) Reg.DeleteSetting(Marker); else Reg.Setting(Marker, key);
         }
 
         // 3.27.1: the backup decides what the elevated app writes to device keys: only an administrator-owned file counts

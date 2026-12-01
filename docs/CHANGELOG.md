@@ -6,6 +6,18 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.47.1: Fixes for the share card and tweak updates
+
+### Fixes
+- **The share card shows the same health score as Home.** It ignored a restart that was still needed.
+- **"Download tweak updates" says when there is nothing new.** It said "downloaded" even when this PC already had the newest file.
+- **One download per update check.** "Check for updates" downloaded and checked the update manifest twice.
+- **Edge sidebar tweak:** the gain text no longer claims a background process that was not measured.
+
+### Under the hood
+- **One helper for ArchTweaker's own settings** (Reg.Setting) replaces 16 copies of the same registry code.
+- **Checked:** 4,206 unit tests pass.
+
 ## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
 
 ### New features

@@ -131,6 +131,22 @@ namespace ArchTweaker
             catch (System.Security.SecurityException) { RegRestore.Set(h, path, name, kind, value); }
         }
 
+        // 3.47: ArchTweaker's own settings in HKCU\Software\ArchTweaker (not journaled: they are not Windows changes).
+        // Never throws: a setting that can't be saved only means the default next time, and the log says why.
+        public const string AppKey = @"Software\ArchTweaker";
+        public static void Setting(string name, int value) { PutSetting(name, value, RegistryValueKind.DWord); }
+        public static void Setting(string name, string value) { PutSetting(name, value, RegistryValueKind.String); }
+        public static void DeleteSetting(string name) { PutSetting(name, null, RegistryValueKind.Unknown); }
+        static void PutSetting(string name, object value, RegistryValueKind kind)
+        {
+            try
+            {
+                using (var b = Base(Hive.HKCU)) using (var k = b.CreateSubKey(AppKey))
+                    if (value == null) k.DeleteValue(name, false); else k.SetValue(name, value, kind);
+            }
+            catch (Exception ex) { Log.W("Setting {0} not saved: {1}", name, ex.Message); }
+        }
+
         // Deletes a value without journaling, with the same fallback as SetRaw.
         public static void DeleteValueRaw(Hive h, string path, string name)
         {

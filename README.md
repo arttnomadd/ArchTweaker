@@ -1,4 +1,4 @@
-# ArchTweaker 3.47.0
+# ArchTweaker 3.47.1
 
 **Why ArchTweaker:** measured, not promised (A/B test any tweak on this PC and keep only the measured wins); exactly undoable; works offline with no account; one small program of about 6 MB (with five interface languages); open about every tweak's risk and evidence.
 
@@ -50,7 +50,7 @@ SmartScreen can warn about a new, unsigned program. Click **More info → Run an
 | Section | Pages |
 |---|---|
 | Home | Latency chain, live vitals, Optimize safely |
-| Tweaks | 14 categories: Privacy, Interface, Explorer & menus, System, Responsiveness, Gaming, Power Plan, Input & Latency, GPU & Devices, Internet & Network, Hardening, Tasks & Services, Command tweaks, Danger zone (Pro) |
+| Tweaks | 15 categories: Privacy, Windows AI, Interface, Explorer & menus, System, Responsiveness, Gaming, Power Plan, Input & Latency, GPU & Devices, Internet & Network, Hardening, Tasks & Services, Command tweaks, Danger zone (Pro) |
 | Diagnostics | PC advisor, System scan, Hardware audit, System info, Boot times |
 | Measure & test | Latency, Benchmark, Stutter finder, Measure, A/B test (Pro), Live overlay, Mouse polling |
 | Tune (Pro) | Tuning assistant, Interrupt tuner, Power tuner, Tune everything |

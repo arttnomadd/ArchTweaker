@@ -25,7 +25,7 @@ namespace ArchTweaker
         public static int Mode
         {
             get { if (mode < 0) { object o = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "Filter"); mode = o is int && (int)o >= 0 && (int)o < Names.Length ? (int)o : 0; } return mode; }
-            set { mode = value; try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("Filter", value, Microsoft.Win32.RegistryValueKind.DWord); } catch { } }
+            set { mode = value; Reg.Setting("Filter", value); }
         }
         // what ArchTweaker last applied (HKCU\...\Applied), cached for a few seconds: a filter pass reads it per row
         static HashSet<string> appliedSet; static DateTime appliedAt;

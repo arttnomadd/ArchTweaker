@@ -54,9 +54,14 @@ namespace ArchTweaker
                 }),
                 Theme.Btn("Download tweak updates", delegate
                 {
-                    string err = null;
-                    AppShell.Current.Busy("Downloading the tweak overlay…", delegate { err = Overlay.Fetch(); },
-                        delegate { if (err == null) Dlg.Info("Tweak updates downloaded", "Restart ArchTweaker to load them."); else Dlg.Error("Couldn't download tweak updates", "Your tweak list is unchanged.", err); });
+                    string err = null; bool got = false;
+                    AppShell.Current.Busy("Downloading the tweak overlay…", delegate { err = Overlay.Fetch(out got); },
+                        delegate
+                        {
+                            if (err != null) Dlg.Error("Couldn't download tweak updates", "Your tweak list is unchanged.", err);
+                            else if (got) Dlg.Info("Tweak updates downloaded", "Restart ArchTweaker to load them.");
+                            else Dlg.Info("Tweak updates are up to date", "This PC already has the newest tweak updates.");   // 3.47: the same file is not downloaded again
+                        });
                 }),
                 Note("Export diagnostics saves one zip to the desktop: the log, the undo journal, a health report and system details. ArchTweaker uploads nothing. " +
                     "Tweak updates are new or corrected registry tweaks from the update manifest. ArchTweaker checks them with SHA-256, and they load at the next start." +
@@ -115,7 +120,7 @@ namespace ArchTweaker
         void CheckUpdate()
         {
             UpdateInfo u = null; string err = null;
-            AppShell.Current.LoadData("Checking for updates…", delegate { u = Updater.Check(out err); if (u != null) { bool ch; string oe = Overlay.Fetch(out ch); if (ch) Log.Say("New tweak notes downloaded. They load at the next start."); else if (oe != null) Log.W("Overlay: {0}", oe); } }, delegate
+            AppShell.Current.LoadData("Checking for updates…", delegate { u = Updater.Check(out err); if (u != null && u.OverlayUrl != null) { bool ch; string oe = Overlay.Fetch(u.OverlayUrl, u.OverlaySha, out ch); if (ch) Log.Say("New tweak notes downloaded. They load at the next start."); else if (oe != null) Log.W("Overlay: {0}", oe); } }, delegate
             {
                 if (u == null) { Dlg.Error("Couldn't check for updates", "Check your internet connection and try again.", err); return; }
                 if (!u.Newer) { Dlg.Info("ArchTweaker is up to date", "You have the latest version, " + Program.Version + "."); return; }

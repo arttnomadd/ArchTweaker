@@ -24,8 +24,7 @@ namespace ArchTweaker
         // 3.46: the settings below live next to it in HKCU (not journaled: they are ArchTweaker's own settings)
         static void Put(string name, object v)
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) { if (v == null) k.DeleteValue(name, false); else if (v is int) k.SetValue(name, v, Microsoft.Win32.RegistryValueKind.DWord); else k.SetValue(name, v); } }
-            catch { }
+            if (v == null) Reg.DeleteSetting(name); else if (v is int) Reg.Setting(name, (int)v); else Reg.Setting(name, v.ToString());
         }
         // the sentence for the toast and the log; prev = the run before this one, or null
         public static string Summary(LatencyRun now, LatencyRun prev)

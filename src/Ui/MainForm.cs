@@ -430,7 +430,7 @@ namespace ArchTweaker
             {
                 bool first = false;
                 if (!modeChanged && Mode.Lite)
-                    try { first = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "LiteNoticeShown") == null; if (first) using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("LiteNoticeShown", 1, Microsoft.Win32.RegistryValueKind.DWord); } catch { }
+                    try { first = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "LiteNoticeShown") == null; if (first) Reg.Setting("LiteNoticeShown", 1); } catch { }
                 if (!modeChanged && !(first && Mode.HiddenApplied() > 0)) return; modeChanged = false;
                 if (Mode.Pro) { Notify(L.T("Pro mode is on. Every tweak and tool is shown. Read each tweak's details before you apply it."), Toast.Kind.Warn); return; }
                 int h = Mode.HiddenApplied();

@@ -4190,6 +4190,8 @@ Share card saved: {0}. It is also on the clipboard, so you can paste it into a p
 Couldn't save the share card	Impossibile salvare la scheda
 Share your result	Condividi il risultato
 A picture of your score and latency to post	Un'immagine di punteggio e latenza da pubblicare
+Tweak updates are up to date	Gli aggiornamenti dei tweak sono aggiornati
+This PC already has the newest tweak updates.	Questo PC ha già gli aggiornamenti dei tweak più recenti.
 ";
     }
 }

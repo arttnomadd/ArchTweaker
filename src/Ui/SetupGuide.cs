@@ -45,7 +45,7 @@ namespace ArchTweaker
         }
         public static void MarkDone()
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("SetupDone", 1, Microsoft.Win32.RegistryValueKind.DWord); } catch { }
+            Reg.Setting("SetupDone", 1);
         }
 
         public SetupGuide(bool restorePoint)

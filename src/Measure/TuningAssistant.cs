@@ -158,12 +158,7 @@ namespace ArchTweaker
         // HKCU\Software\ArchTweaker\TuneInProgress = id of the tweak under test (it was off before the test)
         static void Pending(string id)
         {
-            try
-            {
-                using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker"))
-                    if (id == null) k.DeleteValue("TuneInProgress", false); else k.SetValue("TuneInProgress", id);
-            }
-            catch (Exception ex) { Log.W("Tuning assistant: progress marker: {0}", ex.Message); }
+            if (id == null) Reg.DeleteSetting("TuneInProgress"); else Reg.Setting("TuneInProgress", id);
         }
         // At start: ArchTweaker closed or crashed during a test, so that tweak may still be on. Put it back off.
         public static void Recover()

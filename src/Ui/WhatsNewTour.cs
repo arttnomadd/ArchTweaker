@@ -18,7 +18,7 @@ namespace ArchTweaker
     {
         const string Key = @"Software\ArchTweaker";
         public static bool Due { get { object o = Reg.Get(Hive.HKCU, Key, "SeenVersion"); return o != null && o.ToString() != Program.Version; } }
-        public static void MarkSeen() { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue("SeenVersion", Program.Version); } catch { } }
+        public static void MarkSeen() { Reg.Setting("SeenVersion", Program.Version); }
         // 3.19: the whole version history (Changelog.All), with a version list on the left that jumps to a version
         public static void Show(IWin32Window owner)
         {
@@ -157,7 +157,7 @@ namespace ArchTweaker
         public static bool Done
         {
             get { object o = Reg.Get(Hive.HKCU, Key, "TourDone"); return o is int && (int)o == 1; }
-            set { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(Key)) k.SetValue("TourDone", value ? 1 : 0, RegistryValueKind.DWord); } catch { } }
+            set { Reg.Setting("TourDone", value ? 1 : 0); }
         }
         public static readonly string[][] Steps =
         {

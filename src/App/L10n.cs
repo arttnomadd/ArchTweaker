@@ -55,7 +55,7 @@ namespace ArchTweaker
 
         public static void Save(string code)
         {
-            using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("Language", code);
+            Reg.Setting("Language", code);
         }
 
         public static void Use(string code)

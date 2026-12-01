@@ -3,7 +3,19 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
+        public const string Text = @"## 3.47.1: Fixes for the share card and tweak updates
+
+### Fixes
+- **The share card shows the same health score as Home.** It ignored a restart that was still needed.
+- **""Download tweak updates"" says when there is nothing new.** It said ""downloaded"" even when this PC already had the newest file.
+- **One download per update check.** ""Check for updates"" downloaded and checked the update manifest twice.
+- **Edge sidebar tweak:** the gain text no longer claims a background process that was not measured.
+
+### Under the hood
+- **One helper for ArchTweaker's own settings** (Reg.Setting) replaces 16 copies of the same registry code.
+- **Checked:** 4,206 unit tests pass.
+
+## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
 
 ### New features
 - **Windows AI page.** One page for every Windows AI switch: Copilot, Recall, the Copilot button, Paint AI and four new tweaks: Click to Do, Notepad AI features, AI actions in File Explorer and the Edge sidebar with its Copilot button. Each one is a policy value, and undo deletes it. The page says which AI has no switch (Photos, some Office features).
@@ -93,18 +105,20 @@ namespace ArchTweaker
 ### Under the hood
 - **Checked in every language and at 1024 × 768:** the layout check finds no cut-off text on any page in English, Russian, German, Spanish or Italian.
 - **Tests:** unit tests for the health score's missing points; 4,161 unit tests in all.
+";
+        public const string All = @"## 3.47.1: Fixes for the share card and tweak updates
 
-## 3.43.0: Stutter finder, and why the PC is slow right now
-
-### New features
-- **Stutter finder** (Measure & test). Start a game, pick it, click Find stutters and keep playing for 30, 60 or 120 seconds. ArchTweaker records every frame (PresentMon), every driver delay of 250 µs or more (DPC/ISR), every program that starts, and the CPU and disk load, all on one clock. Then it lists each slow frame with what happened at that moment, for example ""NVIDIA graphics driver (nvlddmkm.sys) held a CPU for 2.1 ms"" or ""MsMpEng.exe started at that moment"", and says what to do about the main cause. A slow frame takes 2.5 × the median frame time and at least 8 ms more.
-- **Why is my PC slow right now?** A button on Home and in Ctrl+K. A 2-second check of CPU, memory, disk, the busiest programs, Windows Update, Defender scans, Search indexing, the power plan, battery saver and the CPU speed (heat or power limits). It answers in up to five plain sentences, worst first, each with the page that fixes it.
+### Fixes
+- **The share card shows the same health score as Home.** It ignored a restart that was still needed.
+- **""Download tweak updates"" says when there is nothing new.** It said ""downloaded"" even when this PC already had the newest file.
+- **One download per update check.** ""Check for updates"" downloaded and checked the update manifest twice.
+- **Edge sidebar tweak:** the gain text no longer claims a background process that was not measured.
 
 ### Under the hood
-- **The driver trace reports each long DPC/ISR as it happens,** with its time on the same clock as PresentMon (`--qpc_time`).
-- **Rule engines with tests.** Both features decide in pure functions (StutterFinder.Analyze, SlowNow.Analyze), and unit tests cover every cause.
-";
-        public const string All = @"## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
+- **One helper for ArchTweaker's own settings** (Reg.Setting) replaces 16 copies of the same registry code.
+- **Checked:** 4,206 unit tests pass.
+
+## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
 
 ### New features
 - **Windows AI page.** One page for every Windows AI switch: Copilot, Recall, the Copilot button, Paint AI and four new tweaks: Click to Do, Notepad AI features, AI actions in File Explorer and the Edge sidebar with its Copilot button. Each one is a policy value, and undo deletes it. The page says which AI has no switch (Photos, some Office features).

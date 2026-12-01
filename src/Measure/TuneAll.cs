@@ -64,14 +64,13 @@ namespace ArchTweaker
         }
         static void SaveMorning(TuneAllResult r)
         {
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue(MorningValue, Summary(r) + "\n" + (r.Report ?? "")); }
-            catch (Exception ex) { Log.W("Tune overnight: {0}", ex.Message); }
+            Reg.Setting(MorningValue, Summary(r) + "\n" + (r.Report ?? ""));
         }
         public static void OfferMorning(MainForm m)
         {
             var v = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", MorningValue) as string;
             if (string.IsNullOrEmpty(v)) return;
-            try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.DeleteValue(MorningValue, false); } catch { }
+            Reg.DeleteSetting(MorningValue);
             var p = v.Split(new[] { '\n' }, 2);
             string file = p.Length > 1 ? p[1] : "";
             string msg = L.T("Overnight tune finished.") + " " + p[0];

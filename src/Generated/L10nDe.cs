@@ -4190,6 +4190,8 @@ Share card saved: {0}. It is also on the clipboard, so you can paste it into a p
 Couldn't save the share card	Teilkarte konnte nicht gespeichert werden
 Share your result	Ergebnis teilen
 A picture of your score and latency to post	Ein Bild mit Wertung und Latenz zum Posten
+Tweak updates are up to date	Tweak-Updates sind aktuell
+This PC already has the newest tweak updates.	Dieser PC hat bereits die neuesten Tweak-Updates.
 ";
     }
 }

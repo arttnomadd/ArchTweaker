@@ -106,10 +106,11 @@ namespace ArchTweaker
             return bmp;
         }
 
-        // Reads the numbers (off the UI thread: the score samples the DPC load for a second)
-        public static ShareData Gather()
+        // Reads the numbers (off the UI thread: the score samples the DPC load for a second). restartPending as Home
+        // reads it, so the card shows the same score as the Home page.
+        public static ShareData Gather(bool restartPending)
         {
-            var h = Health.Read(false);
+            var h = Health.Read(restartPending);
             var runs = LatencyRuns.All();
             var d = new ShareData { Score = h.Score, Applied = h.SpeedApplied, SpeedTotal = h.SpeedTotal, First = runs.FirstOrDefault(), Last = runs.LastOrDefault() };
             d.Proven = Catalog.All.Count(t => ProofStore.KindOf(t.Id) == ProofKind.Proven);
@@ -123,7 +124,8 @@ namespace ArchTweaker
         public static void Create()
         {
             ShareData d = null;
-            AppShell.Current.LoadData("Making the share card…", delegate { d = Gather(); }, delegate
+            bool restart = MainForm.Instance != null && MainForm.Instance.RestartPending;
+            AppShell.Current.LoadData("Making the share card…", delegate { d = Gather(restart); }, delegate
             {
                 if (d == null) return;
                 try

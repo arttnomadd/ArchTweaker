@@ -18,7 +18,7 @@ namespace ArchTweaker
         public static int Mode
         {
             get { if (mode < 0) { object o = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "Sort"); mode = o is int && (int)o >= 0 && (int)o < Names.Length ? (int)o : 0; } return mode; }
-            set { mode = value; try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("Sort", value, Microsoft.Win32.RegistryValueKind.DWord); } catch { } }
+            set { mode = value; Reg.Setting("Sort", value); }
         }
         // rows in display order; "applied" is what each row's switch shows now
         public static List<TweakRow> Order(List<TweakRow> rows)

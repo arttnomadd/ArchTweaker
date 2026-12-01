@@ -14,6 +14,7 @@ namespace ArchTweaker
     public class UpdateInfo
     {
         public string Version, Url, Sha256, Notes;
+        public string OverlayUrl, OverlaySha;   // 3.47: from the same signed manifest (null = none or not valid)
         public bool Newer;            // manifest version is newer than this build
         public bool Verified;         // 3.35: the manifest signature matched the public key built into this exe
     }
@@ -161,6 +162,8 @@ namespace ArchTweaker
                 if (!SignatureOk(j)) { error = "The update manifest is not signed by the ArchTweaker key. Update refused."; return null; }   // 3.35
                 if (!Fresh(j)) { error = "The update manifest is older than one this PC has seen. Update refused."; return null; }
                 u.Verified = true;
+                string ou = Field(j, "overlay"), osha = Field(j, "overlay_sha256");   // 3.47: so the update check needs no second download
+                if (!string.IsNullOrEmpty(ou) && UrlOk(ou) && !string.IsNullOrEmpty(osha) && Regex.IsMatch(osha, "^[0-9a-fA-F]{64}\\z")) { u.OverlayUrl = ou; u.OverlaySha = osha; }
                 u.Newer = Compare(u.Version, Program.Version) > 0;
                 return u;
             }
@@ -423,10 +426,18 @@ namespace ArchTweaker
         public static string Fetch(out bool changed)
         {
             changed = false;
+            string url, sha;
+            try { if (!Updater.OverlayInfo(out url, out sha)) return "The update manifest lists no overlay."; }
+            catch (Exception ex) { return ex.Message; }
+            return Fetch(url, sha, out changed);
+        }
+        // 3.47: url and sha from a manifest whose signature and serial were already checked (Updater.Check)
+        public static string Fetch(string url, string sha, out bool changed)
+        {
+            changed = false;
+            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(sha)) return "The update manifest lists no overlay.";
             try
             {
-                string url, sha;
-                if (!Updater.OverlayInfo(out url, out sha)) return "The update manifest lists no overlay.";
                 object have = Reg.Get(Hive.HKLM, @"Software\ArchTweaker\Update", "OverlaySha256");
                 if (have != null && File.Exists(FilePath) && string.Equals(have.ToString(), sha, StringComparison.OrdinalIgnoreCase)) return null;
                 string tmp = FilePath + ".new";

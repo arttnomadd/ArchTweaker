@@ -113,7 +113,7 @@ namespace ArchTweaker
             game.SelectedIndex = i >= 0 ? i : 0;
         }
         static string Remembered() { try { object o = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "BenchGame"); return o as string; } catch { return null; } }
-        static void Remember(string g) { try { using (var b = Reg.Base(Hive.HKCU)) using (var k = b.CreateSubKey(@"Software\ArchTweaker")) k.SetValue("BenchGame", g ?? ""); } catch { } }
+        static void Remember(string g) { Reg.Setting("BenchGame", g ?? ""); }
 
         void Reload()
         {
