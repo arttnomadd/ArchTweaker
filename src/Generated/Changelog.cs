@@ -3,7 +3,25 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
+        public const string Text = @"## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
+
+Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.
+
+### New features
+- **BitLocker pause before boot changes.** When an apply or an undo changes the boot settings (bcdedit) and BitLocker protects the system drive, ArchTweaker offers to pause BitLocker for one restart. Without that, Windows can ask for the BitLocker recovery key at the next start. Windows turns BitLocker back on by itself after the restart.
+
+### Tweaks
+- **Disable the ACPI Processor Aggregator** (GPU & Devices, experimental). The firmware uses it to idle cores under a power or heat limit.
+- **Disable the UMBus Root Bus Enumerator** (GPU & Devices, experimental). The bus for user-mode device drivers; the tweak says which devices can stop working.
+- Both are new and unmeasured, so they are in no preset. Test them on the A/B test page.
+
+### Fixes
+- **Ghost device cleanup skips Bluetooth.** A Bluetooth device that is switched off or out of range looks unplugged, and removing it can mean pairing it again.
+
+### Under the hood
+- **Checked:** no cut-off text and no unnamed controls; 4,226 unit tests pass.
+
+## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
 
 3.47.1 was built without one fix from the repository, so this version has both. The update goes from 3.47.0 straight to 3.47.2.
 
@@ -73,25 +91,26 @@ namespace ArchTweaker
 - **Faster start:** fonts are looked up by name instead of listing every installed font (that took about 200 ms on a cold start).
 - **The layout audit also checks screen-reader names:** every text box, list and number box must have one.
 - **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
+";
+        public const string All = @"## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
 
-## 3.45.0: Motion that answers you and stays out of the way
+Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.
 
-### Design
-- **The Apply bar no longer moves the page.** In 3.44 the bar grew from 44 to 56 px at the first change, so the whole list jumped under the mouse. It is now always 48 px. The Apply button fades in over 150 ms.
-- **Keyboard actions don't animate.** Page changes from Ctrl+K, Alt+Left or the arrow keys, Space on a switch, opening a sidebar section and Enter or Esc on the details panel now happen at once. Mouse clicks keep their short animation.
-- **The health score counts up once per session.** After that the number shows at once, and it moves only when the score really changes.
-- **Buttons and Home cards show the press.** Pressed, they sit 1 px in. A quick click still shows it for 100 ms, so you can see the app heard you.
-- **Toasts leave instead of vanishing.** A message drops 8 px over 120 ms, faster than it came in. A new message stops the exit.
-- **Faster tooltips.** The first tooltip still waits. Moving on to the next item shows its tooltip at once, in the sidebar too.
-- **The details panel slides in** from the right edge (200 ms) when the window is too narrow to dock it, and slides out in 140 ms.
-- **Numbers that change stay in place.** Sidebar counts such as ""9/17"" draw every digit at the same width, and ""/100"" next to the health score stays still while the score counts. Segoe UI Semibold and Bahnschrift draw ""1"" and ""7"" narrower, so text used to shift.
-- **Stutter finder timeline:** the dot under the mouse grows over 100 ms instead of jumping in size.
+### New features
+- **BitLocker pause before boot changes.** When an apply or an undo changes the boot settings (bcdedit) and BitLocker protects the system drive, ArchTweaker offers to pause BitLocker for one restart. Without that, Windows can ask for the BitLocker recovery key at the next start. Windows turns BitLocker back on by itself after the restart.
+
+### Tweaks
+- **Disable the ACPI Processor Aggregator** (GPU & Devices, experimental). The firmware uses it to idle cores under a power or heat limit.
+- **Disable the UMBus Root Bus Enumerator** (GPU & Devices, experimental). The bus for user-mode device drivers; the tweak says which devices can stop working.
+- Both are new and unmeasured, so they are in no preset. Test them on the A/B test page.
+
+### Fixes
+- **Ghost device cleanup skips Bluetooth.** A Bluetooth device that is switched off or out of range looks unplugged, and removing it can mean pairing it again.
 
 ### Under the hood
-- **One rule for motion:** `Motion.ByKeyboard` is true for 400 ms after a key press that no mouse click followed, and every transition checks it.
-- **Checked:** no cut-off text in any language; 4,161 unit tests pass.
-";
-        public const string All = @"## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
+- **Checked:** no cut-off text and no unnamed controls; 4,226 unit tests pass.
+
+## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
 
 3.47.1 was built without one fix from the repository, so this version has both. The update goes from 3.47.0 straight to 3.47.2.
 

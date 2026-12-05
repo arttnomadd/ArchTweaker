@@ -1,8 +1,8 @@
 # ArchTweaker tweak list
 
-Generated from the catalog of ArchTweaker 3.47.0 by `tools/DumpTweaks.cs`. Do not edit by hand.
+Generated from the catalog of ArchTweaker 3.47.2 by `tools/DumpTweaks.cs`. Do not edit by hand.
 
-291 tweaks. **Lite** = shown in Lite mode (safe, not experimental). **Pro** = shown only in Pro mode.
+293 tweaks. **Lite** = shown in Lite mode (safe, not experimental). **Pro** = shown only in Pro mode.
 Impact: **HIGH** = 5 %+ / GBs / seconds · **MEDIUM** = 1–5 % or clearly measurable latency · **LOW** = under 1 %, consistency or ms-level feel · **NONE** = privacy, appearance or convenience.
 The ranges are typical public-test results, not guarantees. The details pane in the app shows the same text, plus what each tweak turns off and can break.
 
@@ -57,7 +57,7 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Disable Click to Do | Lite | Safe | NONE | Privacy: no AI reading of the screen on Copilot+ PCs. |
 | Notepad: no AI features (Copilot, writing tools) | Lite | Safe | NONE | Privacy: Notepad sends no text to cloud AI. |
 | Hide AI actions in File Explorer | Lite | Safe | NONE | A shorter right-click menu in File Explorer. |
-| Edge: hide the sidebar and its Copilot button | Lite | Safe | NONE | A quieter Edge window; no sidebar process. |
+| Edge: hide the sidebar and its Copilot button | Lite | Safe | NONE | A quieter Edge window without the sidebar. |
 
 ## Interface (21)
 
@@ -223,7 +223,7 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | Kernel: reserve the E-cores (ReservedCpuSets) *(experimental)* | Pro | Advanced | LOW | Unproven: no published frame-time tests on hybrid CPUs. |
 | Timer coalescing interval: 0 *(experimental)* | Pro | Moderate | NONE | Unproven: no published frame-time gain. Measure scheduling jitter before you keep it. |
 
-## GPU & Devices (34)
+## GPU & Devices (36)
 
 | Tweak | Mode | Risk | Impact | Expected gain |
 |---|---|---|---|---|
@@ -252,6 +252,8 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 | NVIDIA: V-Sync and G-SYNC forced off (competitive) | Pro | Moderate | MEDIUM | Removes V-Sync queueing (≈10–50 ms) where a game forced it on. Tearing appears; no G-SYNC. |
 | USB & HID: no power saving (drivers and each device) | Lite | Safe | LOW | No USB / HID wake-up stalls (≈5–50 ms) after idle. Consistency fix, not FPS. |
 | Disable unused virtual system devices | Pro | Moderate | NONE | A few drivers and interrupt sources less. Usually not measurable. |
+| Disable the ACPI Processor Aggregator *(experimental)* | Pro | Moderate | NONE | Not measured: one device and its driver fewer. Test it on the A/B test page. |
+| Disable the UMBus Root Bus Enumerator *(experimental)* | Pro | Moderate | NONE | Not measured: one bus driver fewer. Test it on the A/B test page. |
 | Disable NVIDIA Virtual Audio Device | Pro | Moderate | NONE | One audio endpoint less. No speed effect. |
 | Laptop panel: no self-refresh, dynamic refresh or display power saving | Pro | Moderate | MEDIUM | Laptops: removes refresh-rate drops and PSR stutter, for steady frame pacing on the built-in screen. |
 | NVIDIA: always use the latest DLSS model | Pro | Moderate | NONE | Better image quality. ≈2–5 % less FPS than the old DLSS model at the same preset. |

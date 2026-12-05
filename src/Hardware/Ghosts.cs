@@ -20,6 +20,7 @@ namespace ArchTweaker
         const uint DIGCF_ALLCLASSES = 0x4, SPDRP_DEVICEDESC = 0x0, SPDRP_CLASS = 0x7, SPDRP_FRIENDLYNAME = 0xC, DIF_REMOVE = 0x5;
         const int CR_NO_SUCH_DEVINST = 0xD;
         // never offered: machine-level devices and software-created (ROOT\) entries that their programs recreate
+        static readonly string[] BtPrefixes = { @"BTHENUM\", @"BTHLE\", @"BTHLEDEVICE\", @"BTH\", @"BTHHFENUM\" };
         static readonly string[] KeepClasses = { "System", "Computer", "Processor", "LegacyDriver", "Firmware" };
 
         static void Walk(Func<IntPtr, SetupApi.SP_DEVINFO_DATA, string, bool> each)
@@ -47,6 +48,9 @@ namespace ArchTweaker
         public static bool Offer(string id, string cls)
         {
             if (string.IsNullOrEmpty(id) || id.StartsWith(@"ROOT\", StringComparison.OrdinalIgnoreCase) || id.StartsWith(@"HTREE\", StringComparison.OrdinalIgnoreCase)) return false;
+            // 3.48: Bluetooth devices that are out of range or switched off look "not present"; removing them can mean
+            // pairing headphones and controllers again, so they are never offered
+            if (string.Equals(cls, "Bluetooth", StringComparison.OrdinalIgnoreCase) || BtPrefixes.Any(p => id.StartsWith(p, StringComparison.OrdinalIgnoreCase))) return false;
             return !KeepClasses.Any(k => string.Equals(k, cls, StringComparison.OrdinalIgnoreCase));
         }
 

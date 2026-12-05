@@ -4192,6 +4192,23 @@ Share your result	Поделиться результатом
 A picture of your score and latency to post	Картинка с оценкой и задержками для поста
 Tweak updates are up to date	Обновления твиков актуальны
 This PC already has the newest tweak updates.	На этом ПК уже есть последние обновления твиков.
+Disable the ACPI Processor Aggregator	Отключить ACPI Processor Aggregator
+The firmware can use this device to ask Windows to idle some cores to stay under a power or heat limit. Desktops rarely use it.	Через это устройство прошивка может попросить Windows усыпить часть ядер, чтобы не превысить предел мощности или нагрева. На настольных ПК его используют редко.
+The ACPI Processor Aggregator device.	Устройство ACPI Processor Aggregator.
+Power capping that the firmware asks for: some laptops and small PCs then run hotter or louder under load.	Ограничение мощности по запросу прошивки: некоторые ноутбуки и компактные ПК под нагрузкой станут горячее или громче.
+Not measured: one device and its driver fewer. Test it on the A/B test page.	Не измерено: на одно устройство и драйвер меньше. Проверьте на странице A/B-теста.
+Disable the UMBus Root Bus Enumerator	Отключить UMBus Root Bus Enumerator
+The bus for user-mode device drivers. Many PCs have no device on it.	Шина для драйверов устройств пользовательского режима. На многих ПК на ней нет устройств.
+The UMBus Root Bus Enumerator device.	Устройство UMBus Root Bus Enumerator.
+Devices whose drivers run in user mode on this bus, for example some phones, card readers, sensors and virtual devices. Check Device Manager first: open View, Devices by connection, and look under the UMBus enumerator.	Устройства, чьи драйверы работают в пользовательском режиме на этой шине, например некоторые телефоны, кардридеры, датчики и виртуальные устройства. Сначала проверьте Диспетчер устройств: Вид → Устройства по подключению, раздел UMBus.
+Not measured: one bus driver fewer. Test it on the A/B test page.	Не измерено: на один драйвер шины меньше. Проверьте на странице A/B-теста.
+Pause BitLocker for one restart?	Приостановить BitLocker на одну перезагрузку?
+Some of these changes edit the boot settings. With BitLocker on, Windows can then ask for the BitLocker recovery key at the next start.	Часть этих изменений правит параметры загрузки. Если BitLocker включён, при следующем запуске Windows может запросить ключ восстановления BitLocker.
+ArchTweaker can pause BitLocker until that restart is done. Windows turns it back on by itself. Have your recovery key at hand either way (aka.ms/myrecoverykey).	ArchTweaker может приостановить BitLocker до этой перезагрузки. Windows сама включит его снова. В любом случае держите ключ восстановления под рукой (aka.ms/myrecoverykey).
+Pause for one restart	Приостановить на одну перезагрузку
+Don't pause	Не приостанавливать
+BitLocker is paused until the next restart.	BitLocker приостановлен до следующей перезагрузки.
+BitLocker could not be paused: {0}. Keep your recovery key at hand for the next start.	Не удалось приостановить BitLocker: {0}. Держите ключ восстановления под рукой при следующем запуске.
 ";
     }
 }

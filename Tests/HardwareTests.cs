@@ -82,6 +82,8 @@ static class HardwareTests
         T.False(Ghosts.Offer(@"ACPI\PNP0A08\0", "System"), "system class");
         T.True(Ghosts.Offer(@"USBSTOR\DISK&VEN_SANDISK\123", "DiskDrive"), "old USB stick");
         T.True(Ghosts.Offer(@"DISPLAY\DEL4321\5&1", "Monitor"), "old monitor");
+        T.False(Ghosts.Offer(@"BTHENUM\{0000110B-0000-1000-8000-00805F9B34FB}_LOCALMFG&0002\7&1", "MEDIA"), "Bluetooth headphones (3.48: never offered)");
+        T.False(Ghosts.Offer(@"BTHLE\DEV_C8A1A2B3C4D5\8&1", "Bluetooth"), "Bluetooth LE device");
     }
 
     [Test] public static void DevCtl_MatchesByIdPrefixOrName()

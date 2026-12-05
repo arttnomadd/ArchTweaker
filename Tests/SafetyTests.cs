@@ -276,4 +276,16 @@ static class SafetyTests
         }
         finally { try { System.IO.Directory.Delete(d, true); } catch { } }
     }
+
+    // 3.48: only a change that runs bcdedit in its own direction asks to pause BitLocker
+    [Test] public static void BitLockerPause_OnlyForBootChanges()
+    {
+        var tick = Catalog.All.First(t => t.Id == "cmd_dynamictick");
+        T.True(BitLockerPause.TouchesBoot(tick, true), "disable dynamic tick runs bcdedit");
+        T.False(BitLockerPause.TouchesBoot(Catalog.All.First(t => t.Id == "copilot"), true), "a registry tweak does not");
+        var work = new List<KeyValuePair<Tweak, bool>> { new KeyValuePair<Tweak, bool>(Catalog.All.First(t => t.Id == "copilot"), true) };
+        T.False(BitLockerPause.TouchesBoot(work), "no boot change in the batch");
+        work.Add(new KeyValuePair<Tweak, bool>(tick, true));
+        T.True(BitLockerPause.TouchesBoot(work), "one boot change is enough");
+    }
 }

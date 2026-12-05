@@ -274,9 +274,11 @@ namespace ArchTweaker
                     else { doRp = false; Log.Say("Applying without a restore point: {0}", why); }
                 }
             }
+            bool pauseBl = AskBitLockerPause(work);   // 3.48: boot-setting changes with BitLocker on
             int rebootN = 0; bool relog = false; int doneN = 0; List<KeyValuePair<Tweak, bool>> doneList = new List<KeyValuePair<Tweak, bool>>();
             Busy("Applying " + work.Count + " change(s)…", () =>
             {
+                if (pauseBl) PauseBitLocker();
                 if (fixRp) { Log.Say("Turning on System Protection…"); string why; if (!RestoreCheck.Fix(out why)) Log.Say("System Protection is still off: {0}", why ?? L.T("check the log")); }
                 if (doRp) { Log.Say("Creating restore point (can take a minute)…"); Tools.RestorePoint(); restorePointDone = true; }
                 AfterApplyScan.MeasureBefore();   // 3.46: the "before" half of the before/after check (when it is on)
@@ -461,6 +463,23 @@ namespace ArchTweaker
 
         void UndoLast() { UndoLast(true); }
 
+        // 3.48: a boot-setting change (bcdedit) with BitLocker on can end in the recovery-key screen at the next start.
+        // Ask once per batch; Windows turns the protection back on by itself after the restart.
+        bool AskBitLockerPause(IEnumerable<KeyValuePair<Tweak, bool>> work)
+        {
+            if (!BitLockerPause.TouchesBoot(work) || !BitLockerPause.ProtectionOn()) return false;
+            return Dlg.Confirm("Pause BitLocker for one restart?",
+                L.T("Some of these changes edit the boot settings. With BitLocker on, Windows can then ask for the BitLocker recovery key at the next start.") + "\n\n" +
+                L.T("ArchTweaker can pause BitLocker until that restart is done. Windows turns it back on by itself. Have your recovery key at hand either way (aka.ms/myrecoverykey)."),
+                "Pause for one restart", "Don't pause");
+        }
+        static void PauseBitLocker()
+        {
+            string err = BitLockerPause.PauseOneRestart();
+            if (err == null) Log.Say("BitLocker is paused until the next restart.");
+            else Log.Say("BitLocker could not be paused: {0}. Keep your recovery key at hand for the next start.", err);
+        }
+
         // 3.46: undo the apply that changed exactly these tweaks, if it is still the last one (the before/after check offers it)
         public bool UndoApply(List<Tweak> changed, string why)
         {
@@ -483,8 +502,11 @@ namespace ArchTweaker
             string list = string.Join("\n", last.Take(12).Select(x => (x.Value ? "• Revert: " : "• Re-apply: ") + x.Key.Title).ToArray()) + (last.Count > 12 ? "\n… and " + (last.Count - 12) + " more" : "");
             string n = last.Count + " change" + (last.Count == 1 ? "" : "s");
             if (confirm && !Dlg.Confirm("Undo the last apply?", "Reverts " + n + ". Registry tweaks go back to the Windows default. Device and power-plan values go back to exactly what they were. To restore everything from before ArchTweaker, use Undo everything.", "Undo " + n, "Keep changes", false, list)) return true;
+            // undo puts the opposite of each change back: a tweak that was applied is reverted, and the reverse
+            bool pauseBl = AskBitLockerPause(last.Select(kv => new KeyValuePair<Tweak, bool>(kv.Key, !kv.Value)));   // 3.48
             Busy("Undoing last apply…", () =>
             {
+                if (pauseBl) PauseBitLocker();
                 PowerCache.Batch(() =>
                 {
                     foreach (var kv in Enumerable.Reverse(last))

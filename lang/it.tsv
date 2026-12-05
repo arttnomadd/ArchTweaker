@@ -4186,3 +4186,20 @@ Share your result	Condividi il risultato
 A picture of your score and latency to post	Un'immagine di punteggio e latenza da pubblicare
 Tweak updates are up to date	Gli aggiornamenti dei tweak sono aggiornati
 This PC already has the newest tweak updates.	Questo PC ha già gli aggiornamenti dei tweak più recenti.
+Disable the ACPI Processor Aggregator	Disattiva l'ACPI Processor Aggregator
+The firmware can use this device to ask Windows to idle some cores to stay under a power or heat limit. Desktops rarely use it.	Il firmware può usare questo dispositivo per chiedere a Windows di mettere a riposo alcuni core e restare sotto un limite di potenza o calore. I PC desktop lo usano raramente.
+The ACPI Processor Aggregator device.	Il dispositivo ACPI Processor Aggregator.
+Power capping that the firmware asks for: some laptops and small PCs then run hotter or louder under load.	La limitazione di potenza richiesta dal firmware: alcuni portatili e PC compatti sotto carico scaldano o fanno più rumore.
+Not measured: one device and its driver fewer. Test it on the A/B test page.	Non misurato: un dispositivo e il suo driver in meno. Provalo nella pagina Test A/B.
+Disable the UMBus Root Bus Enumerator	Disattiva l'UMBus Root Bus Enumerator
+The bus for user-mode device drivers. Many PCs have no device on it.	Il bus per i driver di dispositivo in modalità utente. Su molti PC non ha alcun dispositivo.
+The UMBus Root Bus Enumerator device.	Il dispositivo UMBus Root Bus Enumerator.
+Devices whose drivers run in user mode on this bus, for example some phones, card readers, sensors and virtual devices. Check Device Manager first: open View, Devices by connection, and look under the UMBus enumerator.	Dispositivi i cui driver funzionano in modalità utente su questo bus, per esempio alcuni telefoni, lettori di schede, sensori e dispositivi virtuali. Controlla prima Gestione dispositivi: Visualizza, Dispositivi per connessione, e guarda sotto l'enumeratore UMBus.
+Not measured: one bus driver fewer. Test it on the A/B test page.	Non misurato: un driver di bus in meno. Provalo nella pagina Test A/B.
+Pause BitLocker for one restart?	Sospendere BitLocker per un riavvio?
+Some of these changes edit the boot settings. With BitLocker on, Windows can then ask for the BitLocker recovery key at the next start.	Alcune di queste modifiche cambiano le impostazioni di avvio. Con BitLocker attivo, al prossimo avvio Windows può chiedere la chiave di ripristino di BitLocker.
+ArchTweaker can pause BitLocker until that restart is done. Windows turns it back on by itself. Have your recovery key at hand either way (aka.ms/myrecoverykey).	ArchTweaker può sospendere BitLocker fino a quel riavvio. Windows lo riattiva da solo. Tieni comunque a portata di mano la chiave di ripristino (aka.ms/myrecoverykey).
+Pause for one restart	Sospendi per un riavvio
+Don't pause	Non sospendere
+BitLocker is paused until the next restart.	BitLocker è sospeso fino al prossimo riavvio.
+BitLocker could not be paused: {0}. Keep your recovery key at hand for the next start.	Impossibile sospendere BitLocker: {0}. Tieni a portata di mano la chiave di ripristino per il prossimo avvio.

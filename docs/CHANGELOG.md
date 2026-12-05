@@ -6,6 +6,24 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
+
+Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.
+
+### New features
+- **BitLocker pause before boot changes.** When an apply or an undo changes the boot settings (bcdedit) and BitLocker protects the system drive, ArchTweaker offers to pause BitLocker for one restart. Without that, Windows can ask for the BitLocker recovery key at the next start. Windows turns BitLocker back on by itself after the restart.
+
+### Tweaks
+- **Disable the ACPI Processor Aggregator** (GPU & Devices, experimental). The firmware uses it to idle cores under a power or heat limit.
+- **Disable the UMBus Root Bus Enumerator** (GPU & Devices, experimental). The bus for user-mode device drivers; the tweak says which devices can stop working.
+- Both are new and unmeasured, so they are in no preset. Test them on the A/B test page.
+
+### Fixes
+- **Ghost device cleanup skips Bluetooth.** A Bluetooth device that is switched off or out of range looks unplugged, and removing it can mean pairing it again.
+
+### Under the hood
+- **Checked:** no cut-off text and no unnamed controls; 4,226 unit tests pass.
+
 ## 3.47.2: The 3.47.1 fixes, plus the Hosts blocker button
 
 3.47.1 was built without one fix from the repository, so this version has both. The update goes from 3.47.0 straight to 3.47.2.

@@ -66,6 +66,15 @@ namespace ArchTweaker
                 .TurnsOff("NDIS Virtual Network Adapter Enumerator, Remote Desktop Device Redirector, Kernel Debug Network Adapter, System speaker.")
                 .Breaking("Printer, drive and audio redirection in Remote Desktop sessions to this PC. Also kernel debugging over the network, some VPNs and virtual switches that use the NDIS virtual bus, and BIOS-style beeps.")
                 .R(Risk.Moderate).NeedsReboot(), "virtual system devices", new[] { @"ROOT\NDISVIRTUALBUS\", @"ROOT\RDPBUS\", @"ROOT\KDNIC\", @"ACPI\PNP0800\" }, null);
+            // 3.48: SYNEZ Ghost Devices 2026. Experimental: no measured gain, so never in a preset
+            Disable(T("gd_dev_procagg", GD, "Disable the ACPI Processor Aggregator", "The firmware can use this device to ask Windows to idle some cores to stay under a power or heat limit. Desktops rarely use it.")
+                .TurnsOff("The ACPI Processor Aggregator device.")
+                .Breaking("Power capping that the firmware asks for: some laptops and small PCs then run hotter or louder under load.")
+                .R(Risk.Moderate).Exp().NeedsReboot(), "ACPI processor aggregator", new[] { @"ACPI\ACPI000C\" }, null);
+            Disable(T("gd_dev_umbus", GD, "Disable the UMBus Root Bus Enumerator", "The bus for user-mode device drivers. Many PCs have no device on it.")
+                .TurnsOff("The UMBus Root Bus Enumerator device.")
+                .Breaking("Devices whose drivers run in user mode on this bus, for example some phones, card readers, sensors and virtual devices. Check Device Manager first: open View, Devices by connection, and look under the UMBus enumerator.")
+                .R(Risk.Moderate).Exp().NeedsReboot(), "UMBus enumerator", new[] { @"ROOT\UMBUS\" }, null);
             Disable(T("gd_dev_nvaudio", GD, "Disable NVIDIA Virtual Audio Device", "The NVIDIA Virtual Audio Device (Wave Extensible) is only used to stream game audio to an NVIDIA Shield or GameStream client. Disabling it removes an audio endpoint games and Discord can pick by mistake.")
                 .TurnsOff("NVIDIA Virtual Audio Device.")
                 .Breaking("Audio when streaming games to an NVIDIA Shield or a GameStream / Moonlight client.")

@@ -110,6 +110,8 @@ namespace ArchTweaker
             { "location", new object[] { 0, "Privacy; one service fewer." } },
             { "wer", new object[] { 0, "No crash-upload bursts. Negligible speed effect." } },
             { "ceip", new object[] { 0, "Privacy; fewer background scans." } },
+            { "gd_dev_procagg", new object[] { 0, "Not measured: one device and its driver fewer. Test it on the A/B test page." } },   // 3.48
+            { "gd_dev_umbus", new object[] { 0, "Not measured: one bus driver fewer. Test it on the A/B test page." } },
             { "ai_clicktodo", new object[] { 0, "Privacy: no AI reading of the screen on Copilot+ PCs." } },   // 3.47
             { "ai_notepad", new object[] { 0, "Privacy: Notepad sends no text to cloud AI." } },
             { "ai_explorer", new object[] { 0, "A shorter right-click menu in File Explorer." } },
