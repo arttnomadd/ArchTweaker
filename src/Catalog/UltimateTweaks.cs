@@ -54,7 +54,7 @@ namespace ArchTweaker
                 .NeedsReboot().R(Risk.Advanced);
 
             // ---------------- RESPONSIVENESS ----------------
-            T("sys_mmagent", RS, "Disable prefetch & app pre-launch (SuperFetch features)", "Turns off application-launch prefetching, app pre-launch and page combining, and stops the prefetcher writing layout files. On an NVMe SSD prefetch does almost nothing, so this mainly removes a little background CPU and disk work. (Memory compression has its own tweak.)")
+            T("sys_mmagent", RS, "Turn off prefetch & app pre-launch (SuperFetch features)", "Turns off application-launch prefetching, app pre-launch and page combining, and stops the prefetcher writing layout files. On an NVMe SSD prefetch does almost nothing, so this mainly removes a little background CPU and disk work. (Memory compression has its own tweak.)")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnablePrefetcher", 0, 3)
                 .PS("Disable-MMAgent -ApplicationLaunchPrefetching -ErrorAction SilentlyContinue; Disable-MMAgent -ApplicationPreLaunch -ErrorAction SilentlyContinue; Disable-MMAgent -PageCombining -ErrorAction SilentlyContinue")
                 .UndoPS("Enable-MMAgent -ApplicationLaunchPrefetching -ErrorAction SilentlyContinue; Enable-MMAgent -ApplicationPreLaunch -ErrorAction SilentlyContinue; Enable-MMAgent -PageCombining -ErrorAction SilentlyContinue")
@@ -68,13 +68,13 @@ namespace ArchTweaker
                 .In(safe, priv, game);
 
             // ---------------- SECURITY (ADVANCED) ----------------
-            T("sec_firewall", X, "Disable Windows Firewall", "Turns off the built-in firewall on the Domain, Private and Public profiles. Only sensible behind a router/NAT or a hardware firewall. Some anti-cheats and multiplayer titles expect the Windows firewall to be present, and malware has an easier time without it.")
+            T("sec_firewall", X, "Turn off Windows Firewall", "Turns off the built-in firewall on the Domain, Private and Public profiles. Only sensible behind a router/NAT or a hardware firewall. Some anti-cheats and multiplayer titles expect the Windows firewall to be present, and malware has an easier time without it.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile", "EnableFirewall", 0, 1)
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile", "EnableFirewall", 0, 1)
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile", "EnableFirewall", 0, 1)
                 .R(Risk.Advanced);
 
-            T("sec_dep", X, "Disable Data Execution Prevention (DEP)", "Sets the boot flag nx = AlwaysOff. A few very old 32-bit games run slightly faster without DEP checks. Modern 64-bit games see no difference. It removes a real exploit mitigation. It only applies if Secure Boot is off in the BIOS.")
+            T("sec_dep", X, "Turn off Data Execution Prevention (DEP)", "Sets the boot flag nx = AlwaysOff. A few very old 32-bit games run slightly faster without DEP checks. Modern 64-bit games see no difference. It removes a real exploit mitigation. It only applies if Secure Boot is off in the BIOS.")
                 .Info("Runs: bcdedit /set nx AlwaysOff   ·   undo: bcdedit /deletevalue nx")
                 .DetectBy(() => (Probe.BcdValue("nx") ?? "").Trim().Equals("AlwaysOff", StringComparison.OrdinalIgnoreCase))
                 .Cmd("bcdedit.exe", "/set nx AlwaysOff").UndoCmd("bcdedit.exe", "/deletevalue nx")
@@ -84,7 +84,7 @@ namespace ArchTweaker
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\CI\Policy", "WHQLSettings", 1, null)
                 .NeedsReboot().R(Risk.Advanced);
 
-            T("sec_uac", X, "Disable User Account Control (UAC) entirely", "Sets EnableLUA = 0: no more elevation prompts at all. This is a big security reduction — every program runs with your full rights — and some Store/UWP apps refuse to run with UAC off. The 'UAC: don't dim the desktop' tweak is the milder option.")
+            T("sec_uac", X, "Turn off User Account Control (UAC) entirely", "Sets EnableLUA = 0: no more elevation prompts at all. This is a big security reduction — every program runs with your full rights — and some Store/UWP apps refuse to run with UAC off. The 'UAC: don't dim the desktop' tweak is the milder option.")
                 .Dw(LM, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", 0, 1)
                 .NeedsReboot().R(Risk.Advanced);
         }
@@ -112,7 +112,7 @@ namespace ArchTweaker
             const string EXP_CU = @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
             const string EXP_LM = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer";
 
-            T("ro_nolowdisk", RS, "Stop the \"low disk space\" pop-up", "Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it just stops the nag. Reverting deletes the value.")
+            T("ro_nolowdisk", RS, "Stop the \"low disk space\" pop-up", "Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it only stops the nag. Reverting deletes the value.")
                 .Dw(CU, EXP_CU, "NoLowDiskSpaceChecks", 1, null)
                 .In(safe).R(Risk.Safe);
 

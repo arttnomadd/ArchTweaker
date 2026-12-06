@@ -42,7 +42,7 @@ namespace ArchTweaker
                 .Pow(PROC, "PERFEPP", 0, "Energy performance preference", "0 % (max performance)")
                 .Pow(PROC, "PERFEPP1", 0, "Energy performance preference — class 1 (P-cores)", "0 %")
                 .In(game);
-            T("pp_parking", PP, "Disable CPU core parking", "All cores stay unparked, so there's no delay waking a parked core when a game suddenly needs more threads.")
+            T("pp_parking", PP, "Turn off CPU core parking", "All cores stay unparked, so there's no delay waking a parked core when a game suddenly needs more threads.")
                 .Pow(PROC, "CPMINCORES", 100, "Core parking min cores", "100 %")
                 .Pow(PROC, "CPMINCORES1", 100, "Core parking min cores — class 1", "100 %")
                 .Pow(PROC, "CPMAXCORES", 100, "Core parking max cores", "100 %")
@@ -72,7 +72,7 @@ namespace ArchTweaker
                 .Pow(PROC, "SCHEDPOLICY", 2, "Heterogeneous thread scheduling policy", "Prefer performant processors")
                 .Pow(PROC, "SHORTSCHEDPOLICY", 2, "Heterogeneous short running thread scheduling policy", "Prefer performant processors")
                 .R(Risk.Moderate).In(game);
-            T("pp_idle", PP, "Disable CPU idle states (C-states) — EXTREME", "Cores never sleep. They spin at full power, which removes C-state exit latency fully. Downsides: much higher temperature and power draw, and Task Manager shows 100% CPU. Modern CPUs can also boost LOWER because they use up thermal and power headroom. Benchmark before you keep it.")
+            T("pp_idle", PP, "Turn off CPU idle states (C-states) — EXTREME", "Cores never sleep. They spin at full power, which removes C-state exit latency fully. Downsides: much higher temperature and power draw, and Task Manager shows 100% CPU. Modern CPUs can also boost LOWER because they use up thermal and power headroom. Benchmark before you keep it.")
                 .Pow(PROC, "IDLEDISABLE", 1, "Processor idle disable", "Idle disabled")
                 .R(Risk.Advanced);
             T("pp_pcie", PP, "PCIe Link State Power Management off", "Your GPU and NVMe links never drop into ASPM low-power states, so they don't take time to wake up. Matches the BIOS 'ASPM off' advice.")
@@ -109,7 +109,7 @@ namespace ArchTweaker
                 .R(Risk.Moderate);
             T("pp_unhide", PP, "Show all hidden power settings in Control Panel", "Every hidden option (boost mode, EPP, core parking, idle disable…) appears in powercfg.cpl → Advanced settings, so you can fine-tune it yourself.")
                 .Dev("Power setting visibility", Devices.HiddenPowerSettings, "Attributes", RegistryValueKind.DWord, 2, true);
-            T("pp_modernstandby", PP, "Disable Modern Standby (S0) → classic S3 sleep", "On laptops and newer boards, Modern Standby keeps the PC half-awake while 'asleep', so it drains battery and wakes up for updates. Classic S3 sleep only works if your firmware supports it (check with powercfg /a).")
+            T("pp_modernstandby", PP, "Turn off Modern Standby (S0) → classic S3 sleep", "On laptops and newer boards, Modern Standby keeps the PC half-awake while 'asleep', so it drains battery and wakes up for updates. Classic S3 sleep only works if your firmware supports it (check with powercfg /a).")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Power", "PlatformAoAcOverride", 0, null)
                 .NeedsReboot().R(Risk.Advanced);
 
@@ -139,10 +139,10 @@ namespace ArchTweaker
             T("gd_msi", GD, "GPU: Message-Signaled Interrupts (MSI mode)", "Switches the graphics card from shared line-based interrupts to MSI. MSI gives lower and steadier interrupt latency (DPC). Modern NVIDIA and AMD drivers usually use MSI already, and this makes sure of it. Very old GPUs can misbehave. Undo restores the original value.")
                 .Dev("GPU MSISupported", Devices.GpuMsiKeys, "MSISupported", RegistryValueKind.DWord, 1, false)
                 .NeedsReboot().R(Risk.Moderate).In(game);
-            T("gd_nv_p0", GD, "NVIDIA: lock highest performance state (P0)", "The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans may never stop.")
+            T("gd_nv_p0", GD, "NVIDIA: lock highest performance state (P0)", "The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans can run all the time.")
                 .Dev("NVIDIA DisableDynamicPstate", Devices.NvidiaKeys, "DisableDynamicPstate", RegistryValueKind.DWord, 1, false)
                 .Requires(Devices.HasNvidia, "NVIDIA GPU").NeedsReboot().R(Risk.Advanced);
-            T("gd_nv_hdcp", GD, "NVIDIA: disable HDCP", "Turns off HDCP copy protection in the driver (RMHdcpKeyglobZero). Some guides claim lower latency, but there's no solid evidence. It BREAKS protected playback: Netflix/Disney+ HD, Blu-ray, some capture setups.")
+            T("gd_nv_hdcp", GD, "NVIDIA: turn off HDCP", "Turns off HDCP copy protection in the driver (RMHdcpKeyglobZero). Some guides claim lower latency, but there's no solid evidence. It BREAKS protected playback: Netflix/Disney+ HD, Blu-ray, some capture setups.")
                 .Dev("NVIDIA RMHdcpKeyglobZero", Devices.NvidiaKeys, "RMHdcpKeyglobZero", RegistryValueKind.DWord, 1, false)
                 .Requires(Devices.HasNvidia, "NVIDIA GPU").NeedsReboot().R(Risk.Moderate);
             T("gd_nv_misc", GD, "NVIDIA: PhysX on GPU, no tray icon, developer settings", "Forces PhysX onto the GPU instead of 'auto' (which can pick the CPU). Removes the NVIDIA tray icon at login. Shows the Developer menu and lets all users read GPU performance counters (useful for PresentMon, FrameView, CapFrameX).")
@@ -164,11 +164,11 @@ namespace ArchTweaker
             T("gd_nv_drs_shader", GD, "NVIDIA: shader cache size = Unlimited", "Stops the driver from deleting compiled shaders when the cache reaches its size limit. Games then recompile less and stutter less after patches or driver updates. Uses more disk space over time.")
                 .Nv(NvDrs.SHADERCACHE_MAX, () => 0xFFFFFFFFu, "Shader cache size", "Unlimited")
                 .Requires(() => NvDrs.Available, "NVIDIA driver").In(game);
-            T("gd_nv_drs_frl", GD, "NVIDIA: cap frame rate 3 below refresh (G-Sync / VRR)", "Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. Competitive players who want uncapped fps should leave this off.")
+            T("gd_nv_drs_frl", GD, "NVIDIA: cap frame rate 3 below refresh (G-Sync / VRR)", "Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. For uncapped fps in competitive play, leave this off.")
                 .Info("ArchTweaker calculates the cap from the primary display's current refresh rate when you apply. Apply again after you change the refresh rate.")
                 .Nv(NvDrs.FRL_FPS, () => { int hz = NvDrs.RefreshHz(); return hz > 30 ? (uint)(hz - 3) : 0u; }, "Max frame rate", "refresh − 3 fps")
                 .Requires(() => NvDrs.Available, "NVIDIA driver").R(Risk.Moderate);
-            T("gd_amd_ulps", GD, "AMD: disable ULPS (Ultra Low Power State)", "Stops the AMD GPU (or the secondary GPU in multi-GPU setups) from dropping into its deepest sleep state. That state can cause wake-up stutter, black screens and overclock-tool problems.")
+            T("gd_amd_ulps", GD, "AMD: turn off ULPS (Ultra Low Power State)", "Stops the AMD GPU (or the secondary GPU in multi-GPU setups) from dropping into its deepest sleep state. That state can cause wake-up stutter, black screens and overclock-tool problems.")
                 .Dev("AMD EnableUlps", Devices.AmdGpuKeys, "EnableUlps", RegistryValueKind.DWord, 0, true)
                 .Requires(Devices.HasAmdGpu, "AMD GPU").NeedsReboot().R(Risk.Moderate);
             T("gd_pcipower", GD, "PCI & ACPI devices: no power saving", "Per-device setting: PCI and ACPI devices (GPU, NVMe, NIC, USB controllers) don't use enhanced power management or idle in working state.")
@@ -221,7 +221,7 @@ namespace ArchTweaker
                 .Dw(CU, @"Software\Microsoft\input", "IsInputAppPreloadEnabled", 0, null)
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Dsh", "IsPrelaunchEnabled", 0, null)
                 .In(safe, game);
-            T("sys_maintenance", S, "Disable automatic maintenance", "Stops Windows from running its idle maintenance bundle (diagnostics, scans, updates, drive optimisation) when you step away. That work can still run when you come back to a game. Note: 'Optimize drives' (SSD TRIM) is part of maintenance. Run it yourself from time to time (Tools & backup → Optimize drives).")
+            T("sys_maintenance", S, "Turn off automatic maintenance", "Stops Windows from running its idle maintenance bundle (diagnostics, scans, updates, drive optimisation) when you step away. That work can still run when you come back to a game. Note: 'Optimize drives' (SSD TRIM) is part of maintenance. Run it yourself from time to time (Tools & backup → Optimize drives).")
                 .Dw(LM, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance", "MaintenanceDisabled", 1, null)
                 .R(Risk.Moderate);
             T("sys_bsod", S, "Show technical details on blue screens", "Blue screens show the stop code parameters and driver name, which makes crashes much easier to diagnose.")
@@ -233,7 +233,7 @@ namespace ArchTweaker
                 .DetectBy(() => { object o = Reg.Get(LM, @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseUpdatesExpiryTime"); DateTime d; return o != null && DateTime.TryParse(o.ToString(), null, System.Globalization.DateTimeStyles.AdjustToUniversal, out d) && d > DateTime.UtcNow; })
                 .OnApply(Updates.Pause).OnRevert(Updates.Resume)
                 .R(Risk.Moderate);
-            T("net_remoteassist", N, "Disable Remote Assistance", "Nobody can use Windows Remote Assistance to view or control this PC.")
+            T("net_remoteassist", N, "Turn off Remote Assistance", "Nobody can use Windows Remote Assistance to view or control this PC.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Remote Assistance", "fAllowToGetHelp", 0, 1).In(safe, priv);
             // 3.30: the undo did not bind ms_implat again, and the QoS Packet Scheduler moved to its own tweak
             T("net_bindings", N, "Unbind unused network protocols", "Removes LLDP, Link-Layer Topology Discovery (mapper and responder) and the Network Adapter Multiplexor from your adapters. Then less code runs on every packet. File sharing, IPv6 and the QoS Packet Scheduler stay the same. The network map in old Control Panel stops working.")
@@ -246,13 +246,13 @@ namespace ArchTweaker
                 .PS("Disable-NetAdapterBinding -Name '*' -ComponentID ms_pacer -ErrorAction SilentlyContinue")
                 .UndoPS("Enable-NetAdapterBinding -Name '*' -ComponentID ms_pacer -ErrorAction SilentlyContinue")
                 .R(Risk.Advanced);
-            T("net_ipv6off", N, "Disable IPv6 on all adapters", "Unbinds IPv6 from every adapter. Some ISPs (and Xbox Live / Teredo, HomeGroup, DirectAccess) need IPv6, so try 'Prefer IPv4' first.")
+            T("net_ipv6off", N, "Turn off IPv6 on all adapters", "Unbinds IPv6 from every adapter. Some ISPs (and Xbox Live / Teredo, HomeGroup, DirectAccess) need IPv6, so try 'Prefer IPv4' first.")
                 .PS("Disable-NetAdapterBinding -Name '*' -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue")
                 .UndoPS("Enable-NetAdapterBinding -Name '*' -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue")
                 .R(Risk.Advanced);
 
             // ================= SECURITY (ADVANCED) =================
-            T("sec_spectre", X, "Disable Spectre / Meltdown OS mitigations", "FeatureSettingsOverride = 3. Biggest gains (5–20% in syscall- or IO-heavy work) are on older Intel CPUs (up to ~9th gen). On Ryzen and recent Intel the difference is usually within noise. This re-opens real side-channel attacks against your browser and other apps.")
+            T("sec_spectre", X, "Turn off Spectre / Meltdown OS mitigations", "FeatureSettingsOverride = 3. Biggest gains (5–20% in syscall- or IO-heavy work) are on older Intel CPUs (up to ~9th gen). On Ryzen and recent Intel the difference is usually within noise. This re-opens real side-channel attacks against your browser and other apps.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettingsOverride", 3, null)
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettingsOverrideMask", 3, null)
                 .NeedsReboot().R(Risk.Advanced);

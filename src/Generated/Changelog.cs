@@ -3,7 +3,23 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
+        public const string Text = @"## 3.49.0: One word for one meaning (ASD-STE100)
+
+The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.
+
+### Design
+- **""Turn off"" for features, ""Disable"" for devices, services and tasks.** 59 tweak titles changed, for example ""Turn off Copilot"" and ""Turn off hibernation"". ""Disable"" stays only where a tweak stops a service, a scheduled task or a device.
+- **Clearer words in 33 texts.** ""May"" became ""can"", and ""reboot"" became ""restart"". ""Should"", ""just"" and ""a lot"" changed to a clear instruction or a fact.
+- **Danger zone warning:** the banner now starts with what to do (""Read what a tweak can break before you apply it""), then says why.
+- **README:** shorter sentences, active voice and the current category count (15).
+
+### Under the hood
+- **docs/GLOSSARY.md** lists the words the app uses and the words it avoids.
+- **tools/ste_check.py** has a TERM rule for the words in `tools/ste_terms.tsv`. `--nouns` lists possible noun clusters. `--docs` checks README.md and the newest changelog section. CI runs both checks.
+- **A unit test** makes sure a tweak title starts with ""Disable"" only for a service, a task or a device.
+- **Checked:** 0 findings in 4,193 app texts and in the README. All unit tests pass.
+
+## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
 
 Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.
 
@@ -72,27 +88,24 @@ Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs.
 
 ### Under the hood
 - **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
+";
+        public const string All = @"## 3.49.0: One word for one meaning (ASD-STE100)
 
-## 3.46.0: Fix my PC, a real before/after check and tuning overnight
-
-### New features
-- **Fix my PC.** One click on Home, in the command palette (Ctrl+K) or as the first choice in the setup guide. ArchTweaker picks the safe tweaks for this PC, measures latency for 30 seconds, applies the tweaks after the normal review and restore point, then measures again. One window shows the worst delay, spikes and driver time before and after. If a restart is needed, the second scan comes when ArchTweaker opens after the restart.
-- **A real before/after check.** With ""Measure before and after each apply"" on (Latency page, or the tick in the apply review), a 30-second scan runs right before the apply and another right after it. When one tweak alone was applied, the result is also kept as that tweak's measurement.
-- **Undo when worse.** When the scan after an apply shows clearly higher latency, ArchTweaker offers Undo. ""Clearly"" means a big rise in percent and in size: worst delay +30 % and +100 µs, spikes +50 % and +3 per minute, or driver time +30 % and +1 ms/s. The new switch ""Undo by itself when clearly worse"" on the Latency page undoes it without asking. It is off by default.
-- **Tune overnight** (Pro, Tune everything page). Tests every tweak the Tuning assistant can test, with 4 rounds of 30 seconds per side, and keeps only what measurably helps. The PC stays awake while it runs and can go to sleep at the end. The result waits for you: it shows when you unlock the PC, it wakes or ArchTweaker opens. Tweaks that need a restart are not in this run.
+The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.
 
 ### Design
-- **Changed rows glow.** After an apply, the rows that changed glow in the accent colour for a moment, then fade.
-
-### Fixes
-- **Screen readers:** the filter box on System scan, the power plan, search and value boxes on Power settings and the domain box on Hosts now have names.
+- **""Turn off"" for features, ""Disable"" for devices, services and tasks.** 59 tweak titles changed, for example ""Turn off Copilot"" and ""Turn off hibernation"". ""Disable"" stays only where a tweak stops a service, a scheduled task or a device.
+- **Clearer words in 33 texts.** ""May"" became ""can"", and ""reboot"" became ""restart"". ""Should"", ""just"" and ""a lot"" changed to a clear instruction or a fact.
+- **Danger zone warning:** the banner now starts with what to do (""Read what a tweak can break before you apply it""), then says why.
+- **README:** shorter sentences, active voice and the current category count (15).
 
 ### Under the hood
-- **Faster start:** fonts are looked up by name instead of listing every installed font (that took about 200 ms on a cold start).
-- **The layout audit also checks screen-reader names:** every text box, list and number box must have one.
-- **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
-";
-        public const string All = @"## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
+- **docs/GLOSSARY.md** lists the words the app uses and the words it avoids.
+- **tools/ste_check.py** has a TERM rule for the words in `tools/ste_terms.tsv`. `--nouns` lists possible noun clusters. `--docs` checks README.md and the newest changelog section. CI runs both checks.
+- **A unit test** makes sure a tweak title starts with ""Disable"" only for a service, a task or a device.
+- **Checked:** 0 findings in 4,193 app texts and in the README. All unit tests pass.
+
+## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
 
 Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.
 

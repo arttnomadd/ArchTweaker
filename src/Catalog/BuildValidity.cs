@@ -44,7 +44,7 @@ namespace ArchTweaker
         {
             new[] { "telemetry", "note", "Diagnostic data level 0 works only on Enterprise and Education. Home and Pro keep the Required level. ArchTweaker turns off the DiagTrack service on every edition." },
             new[] { "ui_startrec", "pro", "Home ignores the policy. There, only the Start setting part applies." },
-            new[] { "lockscreen", "ent", "Guaranteed on Enterprise and Education. Home and Pro may ignore it." },
+            new[] { "lockscreen", "ent", "Guaranteed on Enterprise and Education. Home and Pro can ignore it." },
             new[] { "recall", "pro", "Recall policies need Pro, Enterprise or Education." },
             new[] { "sys_featurelock", "pro", "Home ignores Windows Update policies." },
             new[] { "wunotify", "pro", "Home ignores Windows Update policies." },

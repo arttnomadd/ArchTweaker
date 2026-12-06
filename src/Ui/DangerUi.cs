@@ -20,7 +20,7 @@ namespace ArchTweaker
             title = new Label { Text = L.T("Danger zone"), Font = Theme.FH, ForeColor = Theme.Strong, AutoSize = true, UseMnemonic = false, BackColor = Color.Transparent };
             body = new Label
             {
-                Text = L.T("Each tweak here turns off a protection or a feature Windows relies on, and says what it can break. None of them is in a preset or an automatic pick. Applying one always creates a restore point first, and asks you to confirm what it breaks."),
+                Text = L.T("Read what a tweak can break before you apply it. Each tweak here turns off a protection or a feature that Windows relies on. None of them is in a preset or an automatic pick. Before each apply, ArchTweaker makes a restore point and asks you to confirm what the tweak breaks."),
                 ForeColor = Theme.Text, AutoSize = false, UseMnemonic = false, BackColor = Color.Transparent
             };
             state = new Label { Font = Theme.FT, AutoSize = true, UseMnemonic = false, BackColor = Color.Transparent };

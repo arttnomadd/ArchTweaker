@@ -1,0 +1,8 @@
+# The project glossary for tools/ste_check.py (rule TERM). One meaning, one word: docs/GLOSSARY.md explains each choice.
+# regex of the word to avoid	word to use	why
+may	can	STE uses "can" for something that is possible
+just	(leave it out)	it adds nothing
+a lot	much, many	STE has no "a lot"
+reboots?|rebooted|rebooting	restart	the app says "restart" everywhere
+computers?	PC	the app says "PC" everywhere
+should	must, or say what happens	STE gives a clear instruction or a fact

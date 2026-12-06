@@ -3,7 +3,7 @@
 An original Windows 10/11 performance/latency tweaker (C# WinForms), built on Linux into a single Windows
 `.exe`. This file orients a new contributor (human or AI) fast. Decisions behind the design live in
 [docs/adr/](docs/adr/README.md). UI tokens, components, accessibility and copy rules live in
-[docs/DESIGN.md](docs/DESIGN.md): read it before touching any page; check colours with `python3 docs/palettes.py`.
+[docs/DESIGN.md](docs/DESIGN.md), the words the text uses in [docs/GLOSSARY.md](docs/GLOSSARY.md) (ASD-STE100 style, checked by `tools/ste_check.py`): read it before touching any page; check colours with `python3 docs/palettes.py`.
 
 ## Build, test, run
 

@@ -12,7 +12,7 @@ namespace ArchTweaker
         static void AddWindowsAi()
         {
             string A = Cat.WindowsAi, priv = PRESET_PRIVACY;
-            T("ai_clicktodo", A, "Disable Click to Do", "Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.")
+            T("ai_clicktodo", A, "Turn off Click to Do", "Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo", 1, null)
                 .Dw(CU, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo", 1, null)
                 .W11().In(priv);

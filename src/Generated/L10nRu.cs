@@ -89,14 +89,14 @@ StevenBlack unified (adware + malware)	StevenBlack unified (реклама + в�
 Merges AdAway, Peter Lowe, Dan Pollock, URLhaus and more into one de-duplicated list. The most complete single hosts file. Already includes the three lists above.	Объединяет AdAway, Peter Lowe, Dan Pollock, URLhaus и другие в один список без повторов. Самый полный одиночный файл hosts. Уже включает три списка выше.
 Large list. Fine on most PCs. If the first lookups after boot are slow, use the three small lists above.	Большой список. На большинстве ПК работает нормально; если первые запросы после загрузки кажутся медленными, возьмите вместо него три небольших списка выше.
 Ads, tracking, metrics and some badware, curated to avoid breaking sites (""should not lead to any restrictions"").	Реклама, слежка, метрики и часть вредоносного ПО, подобраны так, чтобы не ломать сайты («не должно приводить к ограничениям»).
-Very large (≈164k with subdomains): Windows' DNS Client may use high CPU and lookups can stall. Pick this OR StevenBlack, not both.	Очень большой (≈164 тыс. с поддоменами): DNS-клиент Windows может сильно грузить процессор, а запросы могут подвисать. Выберите этот ИЛИ StevenBlack, не оба.
+Very large (≈164k with subdomains): Windows' DNS Client can use high CPU and lookups can stall. Pick this OR StevenBlack, not both.	Очень большой (≈164 тыс. с поддоменами): DNS-клиент Windows может сильно грузить процессор, а запросы могут подвисать. Выберите этот ИЛИ StevenBlack, не оба.
 ArchTweaker telemetry starter	Стартовый список телеметрии ArchTweaker
 The 20 core Windows telemetry endpoints from earlier versions. Built in, no download.	20 основных адресов телеметрии Windows из прошлых версий. Встроен, загрузка не нужна.
-Contains Microsoft domains: Defender may report 'HostsFileHijack'.	Содержит домены Microsoft: Защитник может сообщить «HostsFileHijack».
+Contains Microsoft domains: Defender can report 'HostsFileHijack'.	Содержит домены Microsoft: Защитник может сообщить «HostsFileHijack».
 Windows telemetry hosts found by capturing real Windows traffic. Leaves Windows Update alone. It last changed in May 2022. HaGeZi Windows/Office below gets updates every day.	Адреса телеметрии Windows, найденные по реальному трафику Windows. Центр обновления Windows не затрагивает. Последнее изменение — май 2022 года. Список HaGeZi Windows/Office ниже обновляется каждый день.
 HaGeZi Windows/Office tracker	Трекеры Windows/Office от HaGeZi
 Actively maintained list of Windows and Office telemetry (Application Insights, Office telemetry, Bing APIs…).	Активно поддерживаемый список телеметрии Windows и Office (Application Insights, телеметрия Office, API Bing…).
-Contains Microsoft domains: Defender may report 'HostsFileHijack'. Some Office/Store features may stop reporting status.	Содержит домены Microsoft: Защитник может сообщить «HostsFileHijack». Некоторые функции Office и Store могут перестать сообщать статус.
+Contains Microsoft domains: Defender can report 'HostsFileHijack'. Some Office/Store features can stop reporting status.	Содержит домены Microsoft: Защитник может сообщить «HostsFileHijack». Некоторые функции Office и Store могут перестать сообщать статус.
 URLhaus malware domains (online only)	Вредоносные домены URLhaus (только онлайн)
 Domains that serve malware now, from abuse.ch URLhaus. The list has only active entries, so it stays small.	Домены, которые сейчас распространяют вредоносное ПО, по данным abuse.ch URLhaus. Только активные записи, поэтому список небольшой.
 Phishing domains	Фишинговые домены
@@ -128,7 +128,7 @@ not blocked by your hosts file.	не заблокирован вашим фай�
  Allowed by your allowlist (	 Разрешён вашим списком исключений (
  Skipped because 'leave out Microsoft domains' is on.	 Пропущен, потому что включено «не включать домены Microsoft».
  domains	 доменов
- Microsoft domain(s) included, so Defender may report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file.	 доменов Microsoft включено, поэтому Защитник может сообщить «HostsFileHijack»: выберите «Разрешить на устройстве», потому что «Удалить» сбрасывает весь файл hosts.
+ Microsoft domain(s) included, so Defender can report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file.	 доменов Microsoft включено, поэтому Защитник может сообщить «HostsFileHijack»: выберите «Разрешить на устройстве», потому что «Удалить» сбрасывает весь файл hosts.
 Tasks	Задачи
 Graphics	Видеокарта
 Network	Сеть
@@ -206,7 +206,7 @@ Xbox Live auth — needed for Game Pass / Xbox app	Вход в Xbox Live — н�
 Xbox cloud saves	Облачные сохранения Xbox
 Xbox Live networking	Сеть Xbox Live
 Xbox accessory management	Управление аксессуарами Xbox
-Delivery Optimization — Store downloads may slow	Оптимизация доставки — загрузки из Store могут замедлиться
+Delivery Optimization — Store downloads can slow	Оптимизация доставки — загрузки из Store могут замедлиться
 Offline Files	Автономные файлы
 AllJoyn IoT router	Маршрутизатор AllJoyn для IoT
 Parental controls	Родительский контроль
@@ -365,7 +365,7 @@ Game DVR records constantly in the background and windowed-game optimizations gi
 Recording is off and windowed games use the flip model.	Запись выключена, оконные игры используют flip-модель.
 This PC (auto)	Этот ПК (авто)
 NVMe: no idle power states (APST latency tolerance 0)	NVMe: без режимов простоя (допуск задержки APST 0)
-Sets both NVMe power-state transition latency tolerances to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.	Задаёт оба допуска задержки переходов энергосостояний NVMe равными 0 мс и вторичный тайм-аут простоя 0, поэтому StorNVMe никогда не выбирает нерабочее энергосостояние. «Диски никогда не отключаются» покрывает только основной тайм-аут простоя, а этот твик закрывает остальное. Нерабочий разрешающий режим тоже отключается.
+Sets both latency tolerances for NVMe power-state changes to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.	Задаёт оба допуска задержки переходов энергосостояний NVMe равными 0 мс и вторичный тайм-аут простоя 0, поэтому StorNVMe никогда не выбирает нерабочее энергосостояние. «Диски никогда не отключаются» покрывает только основной тайм-аут простоя, а этот твик закрывает остальное. Нерабочий разрешающий режим тоже отключается.
 From Microsoft's StorNVMe power documentation: after the idle timeout, the driver picks the deepest state whose entry + exit latency fits within the tolerance. A tolerance of 0 means no state fits.	Из документации Microsoft по энергопотреблению StorNVMe: после тайм-аута простоя драйвер выбирает самое глубокое состояние, у которого задержка входа и выхода укладывается в допуск. Допуск 0 означает, что не подходит ни одно состояние.
 No away mode, no networking in standby	Без режима отсутствия и сети в режиме ожидания
 Turns off Away Mode (a fake 'sleep' that keeps the PC running with the screen off). Also turns off network connectivity during standby, so the PC can't wake for updates or sync.	Режим отсутствия (ложный «сон», когда ПК работает с выключенным экраном) отключается, как и сетевое подключение в режиме ожидания, поэтому ПК не просыпается ради обновлений или синхронизации.
@@ -884,7 +884,7 @@ Leftovers — 	Остатки —
 Remove checked	Удалить отмеченные
 Comfortable size for Windows	Удобный для Windows размер
 Large: watch for slow first lookups after boot	Большой: после загрузки первые запросы могут быть медленными
-Very large: Windows' DNS Client may use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.	Очень большой: DNS-клиент Windows может сильно грузить процессор, а запросы могут подвисать. Для таких больших списков лучше твик AdGuard DNS (Интернет и сеть): он блокирует на стороне DNS-сервера.
+Very large: Windows' DNS Client can use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.	Очень большой: DNS-клиент Windows может сильно грузить процессор, а запросы могут подвисать. Для таких больших списков лучше твик AdGuard DNS (Интернет и сеть): он блокирует на стороне DNS-сервера.
 About 	Около 
  domains. 	 доменов. 
  domains, built in	 доменов, встроен
@@ -910,7 +910,7 @@ My blocked domains	Мои заблокированные домены
 Always blocked, even if they're on an allowlist. One per line.	Блокируются всегда, даже если есть в списке разрешённых. По одному в строке.
 Always allowed	Всегда разрешены
 So the blocker can't break Windows Update, the network-status icon, Microsoft sign-in or its own list downloads: 	Чтобы блокировщик не сломал Центр обновления Windows, значок состояния сети, вход в Microsoft и загрузку собственных списков: 
-Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser may be using its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'.	Совет: если заблокированный сайт всё равно открывается в Chrome, Edge или Firefox, браузер может использовать собственный безопасный DNS. Отключите его в браузере или отметьте «Блокировать зашифрованный DNS браузеров».
+Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser probably uses its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'.	Совет: если заблокированный сайт всё равно открывается в Chrome, Edge или Firefox, браузер может использовать собственный безопасный DNS. Отключите его в браузере или отметьте «Блокировать зашифрованный DNS браузеров».
 Creating the weekly update task…	Создание еженедельной задачи обновления…
 Removing the weekly update task…	Удаление еженедельной задачи обновления…
 Checking 	Проверка 
@@ -1023,7 +1023,7 @@ Rebuild icon cache	Перестроить кэш значков
 Clear Store cache (wsreset)	Очистить кэш Store (wsreset)
 Reset network stack	Сбросить сетевой стек
 Reset the network stack?	Сбросить сетевой стек?
-Resets Winsock and TCP/IP to Windows defaults. A static IP or custom DNS may need to be set again. Restart Windows afterwards.	Сбрасывает Winsock и TCP/IP к значениям Windows по умолчанию. Статический IP или свой DNS, возможно, придётся задать заново. После этого перезагрузите Windows.
+Resets Winsock and TCP/IP to Windows defaults. Set a static IP or custom DNS again if you had one. Restart Windows afterwards.	Сбрасывает Winsock и TCP/IP к значениям Windows по умолчанию. Статический IP или свой DNS, возможно, придётся задать заново. После этого перезагрузите Windows.
 Reset network	Сбросить сеть
 Resetting network…	Сброс сети…
 Rebuild performance counters	Перестроить счётчики производительности
@@ -1039,7 +1039,7 @@ Exporting power plan…	Экспорт схемы электропитания�
 Power plan|*.pow|All files|*.*	Схема электропитания|*.pow|Все файлы|*.*
 Importing power plan…	Импорт схемы электропитания…
 This profile comes from different hardware	Этот профиль создан на другом железе
-Some tweaks may not apply or may not suit this PC. Review them before you apply.	Некоторые твики могут не подойти этому ПК. Просмотрите их перед применением.
+Some tweaks can fail to apply or not suit this PC. Review them before you apply.	Некоторые твики могут не подойти этому ПК. Просмотрите их перед применением.
 Copy to clipboard	Копировать в буфер обмена
 Reading hardware…	Чтение сведений о железе…
 State	Состояние
@@ -1174,7 +1174,7 @@ A few fewer filter drivers on every packet (µs per packet). Mostly theoretical;
 A site that briefly failed works again instantly instead of after up to 15 min.	Сайт, который ненадолго не открылся, снова работает сразу, а не через 15 минут.
 A site that was briefly down works again immediately, instead of staying 'not found' for up to 15 minutes.	Сайт, который ненадолго был недоступен, снова работает сразу, а не остаётся «не найден» до 15 минут.
 AMD GPU	Видеокарта AMD
-AMD: disable ULPS (Ultra Low Power State)	AMD: отключить ULPS (режим сверхнизкого энергопотребления)
+AMD: turn off ULPS (Ultra Low Power State)	AMD: отключить ULPS (режим сверхнизкого энергопотребления)
 Add 'End task' to taskbar right-click	Добавить «Завершить задачу» в меню панели задач
 Add 'Kill not-responding apps' to desktop right-click	Добавить «Закрыть зависшие приложения» в меню рабочего стола
 Add 'Reboot to BIOS/UEFI' to desktop right-click	Добавить «Перезагрузить в BIOS/UEFI» в меню рабочего стола
@@ -1238,75 +1238,75 @@ Devices can't wake the PC	Устройства не могут будить ПК
 Diagnostic Policy and host services. Windows troubleshooters and 'Network diagnostics' stop working.	Служба политики диагностики и узлы. Средства устранения неполадок Windows и «Диагностика сети» перестают работать.
 Diagnostic info only.	Только диагностические сведения.
 Diagnostics only.	Только диагностика.
-Disable 8.3 short-name creation	Отключить создание коротких имён 8.3
-Disable Aero Shake	Отключить Aero Shake
-Disable Bing / web results in Start search	Отключить Bing и веб-результаты в поиске «Пуска»
+Turn off 8.3 short-name creation	Отключить создание коротких имён 8.3
+Turn off Aero Shake	Отключить Aero Shake
+Turn off Bing / web results in Start search	Отключить Bing и веб-результаты в поиске «Пуска»
 Disable Bluetooth services	Отключить службы Bluetooth
-Disable CPU core parking	Отключить парковку ядер процессора
-Disable CPU idle states (C-states) — EXTREME	Отключить состояния простоя процессора (C-states) — ЭКСТРИМ
+Turn off CPU core parking	Отключить парковку ядер процессора
+Turn off CPU idle states (C-states) — EXTREME	Отключить состояния простоя процессора (C-states) — ЭКСТРИМ
 Disable Connected Devices Platform	Отключить платформу подключённых устройств
-Disable Copilot	Отключить Copilot
-Disable Cortana	Отключить Кортану
-Disable Customer Experience Improvement Program	Отключить программу улучшения качества ПО
-Disable Data Execution Prevention (DEP)	Отключить предотвращение выполнения данных (DEP)
-Disable Defender real-time protection (policy)	Отключить защиту Защитника в реальном времени (политика)
-Disable Delivery Optimization P2P upload	Отключить раздачу P2P в оптимизации доставки
-Disable Fast Startup	Отключить быстрый запуск
-Disable Fault Tolerant Heap	Отключить отказоустойчивую кучу
-Disable Game DVR background recording	Отключить фоновую запись Game DVR
+Turn off Copilot	Отключить Copilot
+Turn off Cortana	Отключить Кортану
+Turn off Customer Experience Improvement Program	Отключить программу улучшения качества ПО
+Turn off Data Execution Prevention (DEP)	Отключить предотвращение выполнения данных (DEP)
+Turn off Defender real-time protection (policy)	Отключить защиту Защитника в реальном времени (политика)
+Turn off Delivery Optimization P2P upload	Отключить раздачу P2P в оптимизации доставки
+Turn off Fast Startup	Отключить быстрый запуск
+Turn off Fault Tolerant Heap	Отключить отказоустойчивую кучу
+Turn off Game DVR background recording	Отключить фоновую запись Game DVR
 Disable Hyper-V guest integration services	Отключить службы интеграции гостя Hyper-V
-Disable IPv6 on all adapters	Отключить IPv6 на всех адаптерах
-Disable LLMNR	Отключить LLMNR
-Disable Memory Integrity / VBS	Отключить целостность памяти / VBS
-Disable Modern Standby (S0) → classic S3 sleep	Отключить современный режим ожидания (S0) → классический сон S3
-Disable Multiplane Overlay (MPO)	Отключить многоплоскостное наложение (MPO)
-Disable NTFS last-access timestamps	Отключить отметки последнего доступа NTFS
-Disable Nagle's algorithm (TCP no-delay)	Отключить алгоритм Нейгла (TCP no-delay)
-Disable NetBIOS over TCP/IP	Отключить NetBIOS через TCP/IP
-Disable Power Throttling	Отключить регулирование мощности
-Disable Recall / AI snapshots	Отключить Recall / ИИ-снимки
-Disable Remote Assistance	Отключить удалённого помощника
+Turn off IPv6 on all adapters	Отключить IPv6 на всех адаптерах
+Turn off LLMNR	Отключить LLMNR
+Turn off Memory Integrity / VBS	Отключить целостность памяти / VBS
+Turn off Modern Standby (S0) → classic S3 sleep	Отключить современный режим ожидания (S0) → классический сон S3
+Turn off Multiplane Overlay (MPO)	Отключить многоплоскостное наложение (MPO)
+Turn off NTFS last-access timestamps	Отключить отметки последнего доступа NTFS
+Turn off Nagle's algorithm (TCP no-delay)	Отключить алгоритм Нейгла (TCP no-delay)
+Turn off NetBIOS over TCP/IP	Отключить NetBIOS через TCP/IP
+Turn off Power Throttling	Отключить регулирование мощности
+Turn off Recall / AI snapshots	Отключить Recall / ИИ-снимки
+Turn off Remote Assistance	Отключить удалённого помощника
 Disable Remote Desktop & remote access services	Отключить удалённый рабочий стол и службы удалённого доступа
-Disable Reserved Storage	Отключить зарезервированное хранилище
-Disable SMBv1 server	Отключить сервер SMBv1
-Disable SmartScreen for apps & files	Отключить SmartScreen для приложений и файлов
-Disable Spectre / Meltdown OS mitigations	Отключить защиту ОС от Spectre / Meltdown
-Disable Sticky Keys shortcut (Shift ×5)	Отключить сочетание залипания клавиш (Shift ×5)
-Disable Storage Sense auto-cleanup	Отключить автоочистку контроля памяти
+Turn off Reserved Storage	Отключить зарезервированное хранилище
+Turn off SMBv1 server	Отключить сервер SMBv1
+Turn off SmartScreen for apps & files	Отключить SmartScreen для приложений и файлов
+Turn off Spectre / Meltdown OS mitigations	Отключить защиту ОС от Spectre / Meltdown
+Turn off Sticky Keys shortcut (Shift ×5)	Отключить сочетание залипания клавиш (Shift ×5)
+Turn off Storage Sense auto-cleanup	Отключить автоочистку контроля памяти
 Disable SysMain (Superfetch)	Отключить SysMain (Superfetch)
-Disable User Account Control (UAC) entirely	Полностью отключить контроль учётных записей (UAC)
-Disable Widgets / News and Interests	Отключить виджеты / «Новости и интересы»
-Disable Windows Error Reporting	Отключить отчёты об ошибках Windows
-Disable Windows Firewall	Отключить брандмауэр Windows
-Disable Windows Search indexing	Отключить индексирование поиска Windows
-Disable Xbox Game Bar overlay	Отключить оверлей Xbox Game Bar
+Turn off User Account Control (UAC) entirely	Полностью отключить контроль учётных записей (UAC)
+Turn off Widgets / News and Interests	Отключить виджеты / «Новости и интересы»
+Turn off Windows Error Reporting	Отключить отчёты об ошибках Windows
+Turn off Windows Firewall	Отключить брандмауэр Windows
+Turn off Windows Search indexing	Отключить индексирование поиска Windows
+Turn off Xbox Game Bar overlay	Отключить оверлей Xbox Game Bar
 Disable Xbox cloud-save task	Отключить задачу облачных сохранений Xbox
 Disable Xbox services	Отключить службы Xbox
-Disable active connectivity probes (NCSI)	Отключить активные проверки подключения (NCSI)
-Disable activity history / Timeline	Отключить журнал действий / временную шкалу
-Disable ads, suggestions and silent app installs	Отключить рекламу, предложения и тихую установку приложений
-Disable advertising ID	Отключить рекламный идентификатор
-Disable automatic folder-type discovery	Отключить автоопределение типа папок
-Disable automatic maintenance	Отключить автоматическое обслуживание
+Turn off active connectivity probes (NCSI)	Отключить активные проверки подключения (NCSI)
+Turn off activity history / Timeline	Отключить журнал действий / временную шкалу
+Turn off ads, suggestions and silent app installs	Отключить рекламу, предложения и тихую установку приложений
+Turn off advertising ID	Отключить рекламный идентификатор
+Turn off automatic folder-type discovery	Отключить автоопределение типа папок
+Turn off automatic maintenance	Отключить автоматическое обслуживание
 Disable background apps	Отключить фоновые приложения
 Disable diagnostic services	Отключить службы диагностики
-Disable fullscreen optimizations globally	Отключить оптимизации во весь экран глобально
-Disable hibernation	Отключить гибернацию
-Disable inking & typing personalization	Отключить персонализацию рукописного ввода и набора
-Disable location access	Отключить доступ к местоположению
-Disable memory compression	Отключить сжатие памяти
-Disable mouse acceleration	Отключить ускорение мыши
-Disable multicast DNS (mDNS) responder	Отключить ответчик многоадресного DNS (mDNS)
-Disable network throttling	Отключить регулирование сети
+Turn off fullscreen optimizations globally	Отключить оптимизации во весь экран глобально
+Turn off hibernation	Отключить гибернацию
+Turn off inking & typing personalization	Отключить персонализацию рукописного ввода и набора
+Turn off location access	Отключить доступ к местоположению
+Turn off memory compression	Отключить сжатие памяти
+Turn off mouse acceleration	Отключить ускорение мыши
+Turn off multicast DNS (mDNS) responder	Отключить ответчик многоадресного DNS (mDNS)
+Turn off network throttling	Отключить регулирование сети
 Disable non-essential scheduled tasks	Отключить необязательные задачи планировщика
 Disable non-essential services	Отключить необязательные службы
-Disable prefetch & app pre-launch (SuperFetch features)	Отключить prefetch и предзапуск приложений (функции SuperFetch)
+Turn off prefetch & app pre-launch (SuperFetch features)	Отключить prefetch и предзапуск приложений (функции SuperFetch)
 Disable printing services	Отключить службы печати
-Disable search highlights	Отключить основные моменты поиска
-Disable tailored experiences	Отключить персонализированные возможности
+Turn off search highlights	Отключить основные моменты поиска
+Turn off tailored experiences	Отключить персонализированные возможности
 Disable telemetry scheduled tasks	Отключить задачи телеметрии в планировщике
 Disable touch keyboard & handwriting service	Отключить службу сенсорной клавиатуры и рукописного ввода
-Disable transparency effects	Отключить эффекты прозрачности
+Turn off transparency effects	Отключить эффекты прозрачности
 DisablePagingExecutive: kernel code is never paged to disk. Only for 16 GB+ RAM.	DisablePagingExecutive: код ядра никогда не выгружается на диск. Только для 16 ГБ+ памяти.
 Disables NVIDIA's telemetry and crash-report scheduled tasks (NvTmRep, NvTmMon), its daily driver-update and profile-updater checks, and the old NvTelemetryContainer service. Game profiles and the driver itself stay the same. Check for driver updates yourself.	Отключает задачи телеметрии и отчётов о сбоях NVIDIA (NvTmRep, NvTmMon), ежедневные проверки обновлений драйвера и профилей, а также старую службу NvTelemetryContainer. Игровые профили и сам драйвер не затрагиваются; проверяйте обновления драйвера сами.
 Disables Start menu app-launch tracking.	Отключает отслеживание запуска приложений в меню «Пуск».
@@ -1453,7 +1453,7 @@ NVIDIA GPU with NVIDIA's scheduled tasks	Видеокарта NVIDIA с зада
 NVIDIA driver	Драйвер NVIDIA
 NVIDIA: PhysX on GPU, no tray icon, developer settings	NVIDIA: PhysX на видеокарте, без значка в трее, настройки разработчика
 NVIDIA: cap frame rate 3 below refresh (G-Sync / VRR)	NVIDIA: ограничение FPS на 3 ниже частоты (G-Sync / VRR)
-NVIDIA: disable HDCP	NVIDIA: отключить HDCP
+NVIDIA: turn off HDCP	NVIDIA: отключить HDCP
 NVIDIA: lock highest performance state (P0)	NVIDIA: зафиксировать высшее состояние производительности (P0)
 NVIDIA: low latency mode = On	NVIDIA: режим низкой задержки = Вкл.
 NVIDIA: power management mode = Prefer maximum performance	NVIDIA: режим управления электропитанием = Предпочтителен режим максимальной производительности
@@ -1610,7 +1610,7 @@ Sets FontSmoothingType = 1 (standard). Revert puts it back to 2 (ClearType). Sig
 Sets LinkResolveIgnoreLinkInfo, NoResolveSearch and NoResolveTrack. Shortcuts that still point at a valid target work as before.	Задаёт LinkResolveIgnoreLinkInfo, NoResolveSearch и NoResolveTrack. Ярлыки, которые всё ещё указывают на существующую цель, не затрагиваются.
 Sets diagnostic data to the lowest level allowed by your edition and disables the Connected User Experiences (DiagTrack) and WAP push services.	Устанавливает минимальный уровень диагностических данных, допустимый для вашей редакции, и отключает службы «Функциональные возможности для подключённых пользователей» (DiagTrack) и push-сообщений WAP.
 Sets the boot flag nx = AlwaysOff. A few very old 32-bit games run slightly faster without DEP checks. Modern 64-bit games see no difference. It removes a real exploit mitigation. It only applies if Secure Boot is off in the BIOS.	Задаёт флаг загрузки nx = AlwaysOff. Некоторые очень старые 32-битные игры работают чуть быстрее без проверок DEP; современные 64-битные игры разницы не видят. Убирает реальную защиту от эксплойтов и действует, только если Secure Boot отключён в BIOS.
-Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. Competitive players who want uncapped fps should leave this off.	Задаёт в драйвере максимальную частоту кадров на 3 ниже частоты экрана (например, 237 FPS при 240 Гц), чтобы видеокарта оставалась в диапазоне G-Sync / FreeSync и не упиралась в задержку V-Sync. Полезно только на дисплее с переменной частотой; соревновательным игрокам, которым нужен FPS без ограничения, лучше оставить выключенным.
+Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. For uncapped fps in competitive play, leave this off.	Задаёт в драйвере максимальную частоту кадров на 3 ниже частоты экрана (например, 237 FPS при 240 Гц), чтобы видеокарта оставалась в диапазоне G-Sync / FreeSync и не упиралась в задержку V-Sync. Полезно только на дисплее с переменной частотой; соревновательным игрокам, которым нужен FPS без ограничения, лучше оставить выключенным.
 Sets the driver's global 3D profile so games hold high GPU clocks. The default 'Normal' (optimal power) can drop clocks between frames in light or CPU-bound games. Desktop and video still downclock. Same as NVIDIA Control Panel → Manage 3D settings → Power management mode.	Задаёт глобальный 3D-профиль драйвера так, чтобы игры держали высокие частоты видеокарты вместо стандартного «Нормальный» (оптимальное энергопотребление), который может снижать частоты между кадрами в лёгких или упирающихся в процессор играх. Рабочий стол и видео всё равно снижают частоты. То же, что «Панель управления NVIDIA» → «Управление параметрами 3D» → «Режим управления электропитанием».
 Sets the svchost split threshold to your RAM size, cutting about 80 svchost.exe processes down to about 30. Lowers overhead. Needs a restart.	Задаёт порог разделения svchost равным объёму памяти, сокращая примерно 80 процессов svchost.exe до примерно 30. Снижает накладные расходы. Нужна перезагрузка.
 Shaking a window no longer minimises all the others.	Встряхивание окна больше не сворачивает все остальные.
@@ -1662,7 +1662,7 @@ Stops a frozen app with a keyboard/mouse hook from freezing your input for up to
 Stops apps from using your advertising ID for personalized ads.	Приложения перестают использовать ваш рекламный идентификатор для персонализированной рекламы.
 Stops background indexing. Start search still works, but searching file contents is slower.	Останавливает фоновое индексирование. Поиск в «Пуске» работает, но поиск по содержимому файлов медленнее.
 Stops mouse, keyboard and headset dropouts after idle (≈5–50 ms wake on suspend). Consistency fix, not FPS.	Убирает пропадания мыши, клавиатуры и гарнитуры после простоя (≈5–50 мс на пробуждение). Исправление стабильности, а не FPS.
-Stops pinging msftconnecttest.com. Side effect: the network icon may show 'No internet' even though you're online.	Прекращает опросы msftconnecttest.com. Побочный эффект: значок сети может показывать «Нет подключения к интернету», хотя вы в сети.
+Stops pinging msftconnecttest.com. Side effect: the network icon can show 'No internet' even though you're online.	Прекращает опросы msftconnecttest.com. Побочный эффект: значок сети может показывать «Нет подключения к интернету», хотя вы в сети.
 Stops prefetch/pre-launch background disk and CPU work and frees a little RAM. You notice it mostly on HDDs. Near zero on NVMe like yours.	Останавливает фоновую работу prefetch и предзапуска на диске и процессоре и немного освобождает память. Заметно в основном на HDD; на NVMe, как у вас, почти ноль.
 Stops hidden slow-down shims on apps that crashed before. Can restore a few % in those apps. 0 % in other apps.	Убирает незаметные замедляющие прослойки (шимы) у приложений, которые раньше падали. Может вернуть несколько % в затронутых приложениях; иначе 0 %.
 Stops the AMD GPU (or the secondary GPU in multi-GPU setups) from dropping into its deepest sleep state. That state can cause wake-up stutter, black screens and overclock-tool problems.	Не даёт видеокарте AMD (или второй видеокарте в системах с несколькими GPU) уходить в самое глубокое состояние сна. Оно может вызывать рывки при пробуждении, чёрный экран и проблемы утилит разгона.
@@ -1671,14 +1671,14 @@ Stops the driver from deleting compiled shaders when the cache reaches its size 
 Stops the motherboard firmware from making Windows auto-run vendor software (Armoury Crate / driver installers and the like) on every boot.	Прошивка материнской платы больше не заставляет Windows автоматически запускать фирменный софт (Armoury Crate, установщики драйверов и подобное) при каждой загрузке.
 Stops unwanted wake-ups from sleep. No speed effect.	Убирает нежелательные пробуждения из сна. На скорость не влияет.
 Store/UWP apps can no longer run or update themselves in the background. Less background CPU, disk and RAM, and fewer surprise stutters. Doesn't affect normal desktop programs.	Приложения Store/UWP больше не могут работать или обновляться в фоне. Меньше фоновой нагрузки на процессор, диск и память и меньше неожиданных рывков. Обычные программы для рабочего стола не затрагиваются.
-Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it just stops the nag. Reverting deletes the value.	Скрывает уведомление, которое Windows показывает, когда на диске мало свободного места. Поведение очистки не меняется — просто нет напоминания. Отмена удаляет значение.
+Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it only stops the nag. Reverting deletes the value.	Скрывает уведомление, которое Windows показывает, когда на диске мало свободного места. Поведение очистки не меняется — просто нет напоминания. Отмена удаляет значение.
 Switches Windows and apps to the dark theme.	Переключает Windows и приложения на тёмную тему.
 Switches text anti-aliasing from ClearType (sub-pixel, coloured edges) to standard grayscale smoothing. Useful on OLED or BGR/odd sub-pixel panels where ClearType shows colour fringing. Smoothing stays on.	Переключает сглаживание текста с ClearType (субпиксельное, с цветными краями) на стандартное в оттенках серого. Полезно на OLED и панелях с BGR или необычной субпиксельной структурой, где ClearType даёт цветную кайму. Сглаживание остаётся включённым.
 Switches the graphics card from shared line-based interrupts to MSI. MSI gives lower and steadier interrupt latency (DPC). Modern NVIDIA and AMD drivers usually use MSI already, and this makes sure of it. Very old GPUs can misbehave. Undo restores the original value.	Переводит видеокарту с общих прерываний по линии на MSI — задержка прерываний (DPC) ниже и стабильнее. Современные драйверы NVIDIA и AMD обычно уже используют MSI, а этот твик это гарантирует. Очень старые видеокарты могут вести себя неправильно; отмена восстанавливает исходное значение.
 TCP games only (some MMOs, older titles): up to ≈10–200 ms less delay on small packets. UDP shooters: 0 ms.	Только игры на TCP (некоторые MMO, старые игры): до ≈10–200 мс меньше задержка мелких пакетов. Шутеры на UDP: 0 мс.
 Tasks & Services	Задачи и службы
 Tells the CPU's own hardware governor (Intel Speed Shift / AMD CPPC) to always pick performance over power saving. This is the setting that matters most on modern CPUs. P-cores and E-cores are both covered.	Указывает собственному аппаратному регулятору процессора (Intel Speed Shift / AMD CPPC) всегда выбирать производительность, а не экономию энергии. На современных процессорах это самый важный параметр. Охватываются и P-ядра, и E-ядра.
-The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans may never stop.	Видеокарта держит полные частоты буста и никогда их не снижает (DisableDynamicPstate = 1). Убирает задержку разгона частоты. Стоит намного большего потребления в простое (+20–60 Вт) и нагрева, а вентиляторы могут вообще не останавливаться.
+The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans can run all the time.	Видеокарта держит полные частоты буста и никогда их не снижает (DisableDynamicPstate = 1). Убирает задержку разгона частоты. Стоит намного большего потребления в простое (+20–60 Вт) и нагрева, а вентиляторы могут вообще не останавливаться.
 The PC stays on until you shut it down. Wake timers can't start it at night for maintenance.	ПК остаётся включённым, пока вы его не выключите. Таймеры пробуждения не могут включить его ночью для обслуживания.
 ArchTweaker calculates the cap from the primary display's current refresh rate when you apply. Apply again after you change the refresh rate.	Ограничение рассчитывается по текущей частоте основного дисплея в момент применения. Примените заново после смены частоты.
 The most effective CPU power setting on Intel 8th gen+ and Ryzen 3000+: clocks rise ≈2–10× faster from idle. +2–6 % 1 % lows in CPU-bound games, and a faster desktop. Higher idle power.	Самый эффективный параметр питания процессора на Intel 8-го поколения+ и Ryzen 3000+: частоты поднимаются из простоя в ≈2–10 раз быстрее. +2–6 % 1 % low в играх, упирающихся в процессор, отзывчивее рабочий стол. Больше потребление в простое.
@@ -1990,7 +1990,7 @@ Tweaks that can break features or lower security. Locked until you unlock it	Т�
 Danger	Опасно
 Can break:	Может сломать:
 locked	заблокировано
-Each tweak here turns off a protection or a feature Windows relies on, and says what it can break. None of them is in a preset or an automatic pick. Applying one always creates a restore point first, and asks you to confirm what it breaks.	Каждый твик здесь отключает защиту или функцию, на которую полагается Windows, и прямо говорит, что может сломать. Ни один из них не входит в пресеты и автоподбор. Перед применением всегда создаётся точка восстановления, и нужно подтвердить, что именно сломается.
+Read what a tweak can break before you apply it. Each tweak here turns off a protection or a feature that Windows relies on. None of them is in a preset or an automatic pick. Before each apply, ArchTweaker makes a restore point and asks you to confirm what the tweak breaks.	Прочитайте, что может сломать твик, прежде чем применять его. Каждый твик здесь отключает защиту или функцию, на которую опирается Windows. Ни одного из них нет в пресетах и автоматическом выборе. Перед каждым применением ArchTweaker создаёт точку восстановления и просит подтвердить, что сломает твик.
 Unlocked for this session	Разблокировано до закрытия программы
 Locked: you can read every tweak, but not switch it	Заблокировано: читать можно, переключать нельзя
 Lock again	Заблокировать снова
@@ -2025,11 +2025,11 @@ The warning before unknown downloads and apps run. Phishing and malware files op
 Real-time virus scanning. Without another antivirus, malware runs unnoticed.	Проверку на вирусы в реальном времени. Без другого антивируса вредоносные программы работают незамеченными.
 Kernel exploit protection (Memory Integrity). Some anti-cheats on Windows 11 refuse to start without it.	Защиту ядра от эксплойтов (целостность памяти). Некоторые античиты в Windows 11 без неё не запускаются.
 WSL2, Docker, Hyper-V, Windows Sandbox, Memory Integrity, and anti-cheats that need virtualization.	WSL2, Docker, Hyper-V, песочницу Windows, целостность памяти и античиты, которым нужна виртуализация.
-Data safety on power loss. A power cut or crash can corrupt files that were just written, or the whole file system.	Сохранность данных при пропадании питания. Отключение света или сбой могут повредить только что записанные файлы или всю файловую систему.
-Vendor SSD tools and some backup apps may not see the drive. A Windows update can switch it back, or fail to boot with it.	Фирменные утилиты SSD и некоторые программы резервного копирования могут не видеть диск. Обновление Windows может вернуть старый драйвер или не загрузиться с новым.
+Data safety on power loss. A power cut or crash can corrupt files that Windows wrote a moment before, or the whole file system.	Сохранность данных при пропадании питания. Отключение света или сбой могут повредить только что записанные файлы или всю файловую систему.
+Vendor SSD tools and some backup apps can fail to see the drive. A Windows update can switch it back, or fail to boot with it.	Фирменные утилиты SSD и некоторые программы резервного копирования могут не видеть диск. Обновление Windows может вернуть старый драйвер или не загрузиться с новым.
 Networks and services that need IPv6: some ISPs, Xbox networking (Teredo), DirectAccess and parts of Windows that Microsoft only tests with IPv6 on.	Сети и службы, которым нужен IPv6: некоторых провайдеров, сеть Xbox (Teredo), DirectAccess и части Windows, которые Microsoft тестирует только с включённым IPv6.
 Cooling and power. Cores never rest, so temperatures and fan noise rise, laptops drain fast, and boost clocks can drop.	Охлаждение и энергопотребление. Ядра никогда не отдыхают, поэтому растут температура и шум вентиляторов, ноутбуки быстро разряжаются, а частоты в бусте могут снизиться.
-Sleep, on PCs whose firmware has no S3 sleep: the PC may not sleep at all, or not wake properly.	Сон на ПК, чья прошивка не поддерживает S3: компьютер может вообще не засыпать или плохо просыпаться.
+Sleep, on PCs whose firmware has no S3 sleep: the PC can fail to sleep, or fail to wake properly.	Сон на ПК, чья прошивка не поддерживает S3: компьютер может вообще не засыпать или плохо просыпаться.
 The keyboard everywhere, not only in games: the Windows key and Alt+Tab stop working, media keys stop, and Esc types '='.	Клавиатуру везде, а не только в играх: перестают работать клавиша Windows и Alt+Tab, мультимедийные клавиши, а Esc печатает «=».
 A Windows 11 protection that you can't turn on again on most builds. Unticking writes the evaluation value back, but Windows can keep it off until a reset.	Защиту Windows 11, которую на большинстве сборок потом нельзя включить снова. Снятие галочки возвращает режим оценки, но Windows может оставить её выключенной до сброса.
 Protection of your files if you lose the PC or drive, or someone steals it: anyone can then read the disk. Work or school PCs can need BitLocker and lose access.	Защиту файлов при потере или краже ПК или диска: кто угодно сможет прочитать диск. Рабочие и учебные ПК могут требовать BitLocker и потерять доступ.
@@ -2122,7 +2122,7 @@ Systems with Nahimic or similar: removes a known cause of game stutter and crash
 Show exact values	Показать точные значения
 Show exact values for every change	Показать точные значения для каждого изменения
 # ---- 3.5
-On every physical Ethernet / Wi-Fi adapter: interrupt moderation, flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. The adapter handles each packet as soon as it arrives. ArchTweaker writes only settings that the driver offers. The adapter restarts after a reboot.	На каждом физическом адаптере Ethernet / Wi-Fi: модерация прерываний, управление потоком, разгрузка отправки и склейка приёма выключены, RSS включён, jumbo-кадры на минимуме драйвера, буферы приёма / передачи ограничены 1024 / 512. Каждый пакет обрабатывается сразу по прибытии. Записываются только параметры, которые есть у драйвера. Адаптер перезапустится после перезагрузки.
+On every physical Ethernet / Wi-Fi adapter: interrupt moderation, flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. The adapter handles each packet as soon as it arrives. ArchTweaker writes only settings that the driver offers. The adapter restarts when Windows restarts.	На каждом физическом адаптере Ethernet / Wi-Fi: модерация прерываний, управление потоком, разгрузка отправки и склейка приёма выключены, RSS включён, jumbo-кадры на минимуме драйвера, буферы приёма / передачи ограничены 1024 / 512. Каждый пакет обрабатывается сразу по прибытии. Записываются только параметры, которые есть у драйвера. Адаптер перезапустится после перезагрузки.
 From synez's 2026 network pack. It reads each driver's own list of settings (Ndi\Params) and skips VPN, capture and virtual adapters. Costs some CPU at very high download speeds.	Из сетевого пакета synez 2026 года. Читает собственный список параметров каждого драйвера (Ndi\Params) и пропускает VPN, адаптеры захвата и виртуальные. На очень высоких скоростях загрузки немного нагружает процессор.
 a physical network adapter	физический сетевой адаптер
 Network adapter: no power-down offloads or link slow-down	Сетевой адаптер: без разгрузок в режиме сна и снижения скорости
@@ -2268,7 +2268,7 @@ Fast Startup (hybrid boot).	Быстрый запуск (гибридная за
 Cold boots take a few seconds longer.	Холодная загрузка идёт на несколько секунд дольше.
 Uploading Windows updates to other PCs.	Раздача обновлений Windows другим ПК.
 Driver installs through Windows Update.	Установка драйверов через Центр обновления Windows.
-New devices may need their driver installed by hand.	Драйверы для новых устройств, возможно, придётся ставить вручную.
+A new device can then need a driver that you install by hand.	Драйверы для новых устройств, возможно, придётся ставить вручную.
 Forced update restarts while you're signed in.	Принудительные перезагрузки для обновлений, пока вы в системе.
 Automatic download and install of updates.	Автоматическое скачивание и установка обновлений.
 Security updates arrive only when you install them yourself.	Обновления безопасности приходят, только когда вы ставите их сами.
@@ -2299,7 +2299,7 @@ Finding PCs by name on networks without DNS (rare at home).	Поиск ПК по
 The SMBv1 file-sharing server.	Сервер общего доступа к файлам SMBv1.
 Very old devices that browse shares on this PC with SMBv1.	Очень старые устройства, открывающие общие папки этого ПК по SMBv1.
 Internet connectivity probes.	Проверки подключения к интернету.
-The network icon may show 'No internet', and captive Wi-Fi login pages may not open.	Значок сети может показывать «Нет подключения к интернету», а страницы входа в Wi-Fi могут не открываться.
+The network icon can show 'No internet', and captive Wi-Fi login pages can fail to open.	Значок сети может показывать «Нет подключения к интернету», а страницы входа в Wi-Fi могут не открываться.
 Caching failed DNS lookups.	Кэширование неудачных DNS-запросов.
 Your provider's DNS.	DNS вашего провайдера.
 Local names your router serves (some NAS and printer names), and provider parental filters.	Локальные имена, которые раздаёт роутер (некоторые NAS и принтеры), и родительские фильтры провайдера.
@@ -2436,7 +2436,7 @@ Cocreator, Image Creator and generative fill in Paint.	Cocreator, Image Creator 
 Windows Spotlight pictures, tips and fun facts on the lock screen.	Картинки, советы и интересные факты Windows: интересное на экране блокировки.
 Notifications on the lock screen.	Уведомления на экране блокировки.
 Seeing calls, alarms and messages without unlocking.	Просмотр звонков, будильников и сообщений без разблокировки.
-Device pictures in Settings → Bluetooth & devices may be generic.	Картинки устройств в «Параметры → Bluetooth и устройства» могут быть стандартными.
+Device pictures in Settings → Bluetooth & devices can be generic.	Картинки устройств в «Параметры → Bluetooth и устройства» могут быть стандартными.
 Windows Ink Workspace.	Рабочая область Windows Ink.
 The pen-button shortcuts to the sketch and sticky-note workspace.	Сочетания кнопки пера для рабочей области набросков и заметок.
 The next Windows feature update.	Следующее обновление функций Windows.
@@ -2456,7 +2456,7 @@ Distant textures can shimmer a little more.	Далёкие текстуры мо
 Ansel, driver FXAA, Smooth Motion, the CUDA P2 memory cap and the driver watermark.	Ansel, FXAA драйвера, Smooth Motion, ограничение памяти CUDA P2 и водяной знак драйвера.
 Ansel photo mode and Smooth Motion frame generation.	Фоторежим Ansel и генерация кадров Smooth Motion.
 V-Sync and G-SYNC.	V-Sync и G-SYNC.
-Tear-free play: G-SYNC users should leave this off.	Игра без разрывов: владельцам G-SYNC лучше оставить это выключенным.
+Tear-free play: with G-SYNC, leave this off.	Игра без разрывов: владельцам G-SYNC лучше оставить это выключенным.
 Texts, calls and photos from your phone on the PC.	Сообщения, звонки и фото с телефона на ПК.
 Account, backup and OneDrive reminders in Start and Settings.	Напоминания об учётной записи, резервном копировании и OneDrive в «Пуске» и «Параметрах».
 Online tips, the 'finish setting up' screen, typing insights, smart clipboard actions and most-used-app tracking.	Онлайн-советы, экран «Завершите настройку», статистика ввода, умные действия буфера обмена и учёт часто используемых приложений.
@@ -2557,7 +2557,7 @@ Some boards and older software need HPET: clock drift, audio crackle, or games a
 Usually none on modern systems; contested.	На современных системах обычно никакого; спорно.
 Experimental. Contested: measure frame times before and after.	Экспериментально. Спорно: измерьте время кадра до и после.
 No page file	Нет файла подкачки
-Games that reserve a lot of memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file.	Игры, резервирующие много памяти, падают с «недостаточно памяти», а Windows не может сохранять аварийные дампы. Исправление: обратно к файлу подкачки, которым управляет система.
+Games that reserve much memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file.	Игры, резервирующие много памяти, падают с «недостаточно памяти», а Windows не может сохранять аварийные дампы. Исправление: обратно к файлу подкачки, которым управляет система.
 Defender switched off by an old policy	Defender выключен старой политикой
 Current Defender ignores it, but the leftover policy can block Defender updates and confuse Windows Security. Fix: ArchTweaker removes the values.	Текущий Defender её игнорирует, но оставшаяся политика может блокировать обновления Defender и сбивать с толку «Безопасность Windows». Исправление: значения удаляются.
 Automatic updates blocked by policy	Автоматические обновления заблокированы политикой
@@ -2707,7 +2707,7 @@ Recall exists only on Windows 11 24H2 and newer (Copilot+ PCs).	Recall есть 
 On Windows 10 a program can raise the timer resolution only for itself, so a background service can't change it for games.	В Windows 10 программа может повысить разрешение таймера только для себя, поэтому фоновая служба не изменит его для игр.
 Diagnostic data level 0 works only on Enterprise and Education. Home and Pro keep the Required level. ArchTweaker turns off the DiagTrack service on every edition.	Уровень диагностических данных 0 работает только в Корпоративной и Для образовательных учреждений; Домашняя и Pro остаются на обязательном уровне. Служба DiagTrack отключается в любой редакции.
 Home ignores the policy. There, only the Start setting part applies.	Домашняя редакция игнорирует политику; там действует только часть с настройкой «Пуска».
-Guaranteed on Enterprise and Education. Home and Pro may ignore it.	Гарантированно работает в Корпоративной и Для образовательных учреждений. Домашняя и Pro могут её игнорировать.
+Guaranteed on Enterprise and Education. Home and Pro can ignore it.	Гарантированно работает в Корпоративной и Для образовательных учреждений. Домашняя и Pro могут её игнорировать.
 Recall policies need Pro, Enterprise or Education.	Политикам Recall нужна редакция Pro, Корпоративная или Для образовательных учреждений.
 Home ignores Windows Update policies.	В Домашней редакции политики Центра обновления игнорируются.
 Store policies are reliable only on Enterprise and Education.	Политики Store надёжно работают только в Корпоративной и Для образовательных учреждений.
@@ -2778,7 +2778,7 @@ Restart to finish the A/B test?	Перезагрузить, чтобы заве�
 The advertising ID apps use for personalised ads.	Рекламный идентификатор, по которому приложения показывают персональную рекламу.
 Suggestions in Start, Settings and the lock screen, and silent install of promoted apps.	Предложения в «Пуске», «Параметрах» и на экране блокировки, а также тихая установка продвигаемых приложений.
 Location for every app and Windows.	Определение местоположения для всех приложений и Windows.
-Microsoft and app makers no longer receive your crash reports, so fixes for them may come later.	Microsoft и разработчики приложений больше не получают ваши отчёты о сбоях, поэтому исправления могут выйти позже.
+Microsoft and app makers no longer receive your crash reports, so fixes for them can come later.	Microsoft и разработчики приложений больше не получают ваши отчёты о сбоях, поэтому исправления могут выйти позже.
 Faster app launches on hard disks (none on an SSD).	Быстрый запуск приложений на жёстких дисках (на SSD разницы нет).
 Many startup apps start at once and compete for the disk right after sign-in.	Многие приложения автозагрузки стартуют одновременно и сразу после входа конкурируют за диск.
 With 16 GB or less, more paging to disk.	При 16 ГБ памяти и меньше — больше подкачки на диск.
@@ -2788,7 +2788,7 @@ Live notifications and background sync of Store apps (Mail, Phone Link, Store-ve
 RGB control from Windows Settings: use your vendor's app.	Управление RGB из «Параметров» Windows: используйте приложение производителя.
 Store apps and Game Pass games stay on old versions until you update them.	Приложения Store и игры Game Pass остаются на старых версиях, пока вы не обновите их.
 Killer traffic shaping, analytics and the Killer app services.	Управление трафиком Killer, аналитика и службы приложения Killer.
-A controller whose driver claims MSI but handles it badly may stop working (Undo fixes it).	Контроллер, драйвер которого заявляет MSI, но плохо с ним работает, может перестать работать («Отменить» это исправляет).
+A controller whose driver claims MSI but handles it badly can stop working (Undo fixes it).	Контроллер, драйвер которого заявляет MSI, но плохо с ним работает, может перестать работать («Отменить» это исправляет).
 About 30 rarely used services: smart cards, phone / SMS relay, peer-to-peer, Wi-Fi Direct and casting, distributed transactions, performance logs.	Около 30 редко используемых служб: смарт-карты, ретрансляция телефона / SMS, одноранговые сети, Wi-Fi Direct и трансляция, распределённые транзакции, журналы производительности.
 Phone Link, resuming phone apps on the PC and cross-device features.	«Связь с телефоном», продолжение работы с приложениями телефона на ПК и функции между устройствами.
 Sharing your language list with websites.	Передача списка ваших языков сайтам.
@@ -2848,7 +2848,7 @@ ArchTweaker took the first measurement and applied the tweak. Restart now. ArchT
 ArchTweaker will open by itself after the restart.	ArchTweaker откроется сам после перезагрузки.
 Couldn't schedule ArchTweaker to open after the restart: open it yourself.	Не удалось настроить запуск ArchTweaker после перезагрузки: откройте его сами.
 Network adapter: no flow control or packet batching	Сетевой адаптер: без управления потоком и склейки пакетов
-On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts after a reboot.	На каждом физическом адаптере Ethernet / Wi-Fi: управление потоком, разгрузка большой отправки и объединение приёма выключены, RSS включён. Jumbo-кадры — минимум драйвера, буферы приёма / передачи — 1024 / 512. Модерация прерываний остаётся по умолчанию драйвера (обычно Adaptive). ArchTweaker записывает только параметры, которые есть у драйвера. Адаптер перезапускается после перезагрузки.
+On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts when Windows restarts.	На каждом физическом адаптере Ethernet / Wi-Fi: управление потоком, разгрузка большой отправки и объединение приёма выключены, RSS включён. Jumbo-кадры — минимум драйвера, буферы приёма / передачи — 1024 / 512. Модерация прерываний остаётся по умолчанию драйвера (обычно Adaptive). ArchTweaker записывает только параметры, которые есть у драйвера. Адаптер перезапускается после перезагрузки.
 Flow control, large-send offload and receive coalescing on the adapter.	Управление потоком, разгрузка большой отправки и объединение приёма на адаптере.
 No large-send or receive batching on the adapter. Small effect on ping: game traffic is UDP and light, so the change is usually within noise.	Адаптер не склеивает пакеты при отправке и приёме. Малый эффект на пинг: игровой трафик — лёгкий UDP, поэтому разница обычно в пределах шума.
 Network adapter: interrupt moderation off	Сетевой адаптер: модерация прерываний выключена
@@ -3071,7 +3071,7 @@ Before	До
 Written	Записано
 Undo this apply	Отменить это применение
 Copy as text	Копировать как текст
-Every value each apply wrote, newest first. Before comes from the registry snapshot taken just before that apply. ArchTweaker keeps the 10 newest snapshots.	Каждое значение, записанное каждым применением, новые сверху. «До» берётся из снимка реестра, сделанного прямо перед этим применением. Хранятся 10 последних снимков.
+Every value each apply wrote, newest first. Before comes from the registry snapshot taken right before that apply. ArchTweaker keeps the 10 newest snapshots.	Каждое значение, записанное каждым применением, новые сверху. «До» берётся из снимка реестра, сделанного прямо перед этим применением. Хранятся 10 последних снимков.
 No changes yet. Each time you click Apply, every value it writes shows here.	Изменений пока нет. Каждый раз, когда вы нажимаете «Применить», все записанные значения появляются здесь.
 Change history copied	История изменений скопирована
 What's new	Что нового
@@ -3289,7 +3289,7 @@ In the BIOS turn on Above 4G Decoding and Re-Size BAR Support (CSM must be off).
 Driver age: {0}	Возраст драйвера: {0}
 {0} days old	{0} дн.
 New games often get fixes in newer drivers. Update with NVCleanstall (NVIDIA) or the AMD/Intel installer.	Новые игры часто получают исправления в новых драйверах. Обновите через NVCleanstall (NVIDIA) или установщик AMD/Intel.
-The drive runs below its own link. It may sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached.	Диск работает ниже своей линии. Он может стоять в слоте M.2 от чипсета или в более медленном слоте, или делить линии. В руководстве к плате указано, какой слот M.2 подключён к процессору.
+The drive runs below its own link. It can sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached.	Диск работает ниже своей линии. Он может стоять в слоте M.2 от чипсета или в более медленном слоте, или делить линии. В руководстве к плате указано, какой слот M.2 подключён к процессору.
 Firmware: {0}	Прошивка: {0}
 Compare with the newest firmware on the maker's site. Some firmware updates fix slowdowns and drive failures (for example Samsung 980/990 Pro, Crucial P5 Plus).	Сравните с последней прошивкой на сайте производителя. Некоторые обновления прошивки исправляют замедления и отказы дисков (например, Samsung 980/990 Pro, Crucial P5 Plus).
 RAM speed	Частота ОЗУ
@@ -3412,7 +3412,7 @@ Slow at the last start	Медленное при последнем запуск
 Time	Время
 Windows measures every start. Total = from power-on to a ready desktop. Until the desktop = until you can log on and the desktop shows. After the desktop = the start-up programs and services that load afterwards. Fast Startup boots are shorter and are not always recorded.	Windows замеряет каждый запуск. Всего — от включения до готового рабочего стола. До рабочего стола — пока не появится вход и рабочий стол. После рабочего стола — программы и службы автозагрузки, которые загружаются потом. Запуски с быстрым запуском короче и записываются не всегда.
 Reading boot times…	Чтение времени загрузки…
-Windows has no boot timings yet. The Diagnostics-Performance log may be off.	В Windows пока нет замеров загрузки. Возможно, журнал Diagnostics-Performance выключен.
+Windows has no boot timings yet. The Diagnostics-Performance log can be off.	В Windows пока нет замеров загрузки. Возможно, журнал Diagnostics-Performance выключен.
 Windows reported nothing slow at the last start.	При последнем запуске Windows не нашла ничего медленного.
 Total boot time per start	Общее время загрузки по запускам
 Last start: {0} · average of {1} starts: {2}	Последний запуск: {0} · среднее за {1} запусков: {2}
@@ -3677,10 +3677,10 @@ While uploading	Во время отдачи
 {0}: min {1:0} · 25 % {2:0} · median {3:0} · 75 % {4:0} · 95 % {5:0} · max {6:0} ms	{0}: мин {1:0} · 25 % {2:0} · медиана {3:0} · 75 % {4:0} · 95 % {5:0} · макс {6:0} мс
  · {0} lost	 · потеряно {0}
  · {0:0} Mbit/s	 · {0:0} Мбит/с
-No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router may block ping.	Нет ответа на пинг в покое, поэтому ArchTweaker не может оценить канал. Пинг может блокировать брандмауэр или роутер.
+No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router can block ping.	Нет ответа на пинг в покое, поэтому ArchTweaker не может оценить канал. Пинг может блокировать брандмауэр или роутер.
 Latency stays low when the line is busy. Nothing to change.	Задержка остаётся низкой при загруженном канале. Менять ничего не нужно.
 Latency rises a little when the line is busy. Games feel it only during big downloads.	При загруженном канале задержка немного растёт. В играх это заметно только во время больших загрузок.
-Latency rises a lot when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.	При загруженном канале задержка сильно растёт: пинг в играх скачет, когда кто-то что-то скачивает или отдаёт. Включите в роутере SQM, Smart Queue или Cake либо ограничьте его скорость примерно 90 % от тарифа. Ни один твик Windows этого не исправит.
+Latency rises sharply when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.	При загруженном канале задержка сильно растёт: пинг в играх скачет, когда кто-то что-то скачивает или отдаёт. Включите в роутере SQM, Smart Queue или Cake либо ограничьте его скорость примерно 90 % от тарифа. Ни один твик Windows этого не исправит.
 Bufferbloat test	Тест bufferbloat
 Run the bufferbloat test?	Запустить тест bufferbloat?
 ArchTweaker pings 1.1.1.1 for 10 s at rest, 10 s while it downloads from speed.cloudflare.com and 10 s while it uploads there. It fills your line, so pause other downloads first. On a fast line this moves a few hundred MB.	ArchTweaker пингует 1.1.1.1 10 с в покое, 10 с во время загрузки с speed.cloudflare.com и 10 с во время отдачи туда. Тест забивает канал, поэтому сначала приостановите другие загрузки. На быстром канале передаётся несколько сотен МБ.
@@ -3775,7 +3775,7 @@ Close all	Свернуть все
 1 value	1 значение
 {0} values	значений: {0}
 Nothing matches the search.	Ничего не найдено.
-Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken just before that apply. ArchTweaker keeps the 10 newest snapshots.	Каждое значение, записанное при применении, новые сверху. Щёлкните применение, чтобы раскрыть или свернуть его. «До» берётся из снимка реестра, сделанного прямо перед применением. Хранятся 10 последних снимков.
+Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken right before that apply. ArchTweaker keeps the 10 newest snapshots.	Каждое значение, записанное при применении, новые сверху. Щёлкните применение, чтобы раскрыть или свернуть его. «До» берётся из снимка реестра, сделанного прямо перед применением. Хранятся 10 последних снимков.
 Proven here	Проверено здесь
 Proven	Проверено
 Re-test	Перепроверить
@@ -4078,7 +4078,7 @@ Turn off biometrics (policy)	Отключить биометрию (полити
 Windows stops using fingerprint and face data. A policy turns off Windows Hello fingerprint and face sign-in.	Windows перестаёт использовать отпечатки пальцев и лицо: вход Windows Hello по отпечатку и лицу отключается политикой.
 Windows Hello fingerprint and face recognition.	Распознавание отпечатков и лица Windows Hello.
 Fingerprint and face sign-in. Sign in with a PIN or password instead.	Вход по отпечатку и лицу. Входите по PIN-коду или паролю.
-Disable Windows Error Reporting (policy)	Отключить отчёты об ошибках Windows (политика)
+Turn off Windows Error Reporting (policy)	Отключить отчёты об ошибках Windows (политика)
 The policy version of the Windows Error Reporting switch. Windows and apps read it first, and Windows Update doesn't reset it.	Вариант переключателя отчётов об ошибках Windows через политику. Windows и приложения читают его первым, и Windows Update его не сбрасывает.
 Graphics: no VSync idle timeout	Графика: без тайм-аута простоя VSync
 VsyncIdleTimeout = 0: the graphics scheduler never stops the VSync interrupt when the screen is idle. Tweak guides claim steadier frame pacing. Not documented.	VsyncIdleTimeout = 0: планировщик графики никогда не останавливает прерывание VSync, когда экран простаивает. Гайды по твикам обещают более ровную подачу кадров. Не задокументировано.
@@ -4152,7 +4152,7 @@ Sign out and back in to finish the changes.	Выйдите из системы �
 When ArchTweaker opens again, it offers the second latency scan and shows the difference.	При следующем запуске ArchTweaker предложит второе сканирование задержек и покажет разницу.
 Windows AI	ИИ в Windows
 Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch	Copilot, Recall, Click to Do и ИИ в Paint, Блокноте, Проводнике и Edge. У Фотографий и части ИИ в Office переключателя нет
-Disable Click to Do	Отключить Click to Do
+Turn off Click to Do	Отключить Click to Do
 Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.	Отключает Click to Do — действия ИИ с тем, что видно на экране (Windows + щелчок, ПК Copilot+). Политика DisableClickToDo.
 Notepad: no AI features (Copilot, writing tools)	Блокнот: без функций ИИ (Copilot, инструменты письма)
 Turns off Rewrite, Summarize and the other AI writing tools in Notepad by policy (Notepad 11.2503 and newer).	Политикой отключает «Переписать», «Кратко» и другие инструменты письма с ИИ в Блокноте (Блокнот 11.2503 и новее).

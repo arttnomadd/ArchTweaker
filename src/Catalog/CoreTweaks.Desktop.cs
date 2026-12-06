@@ -22,30 +22,30 @@ namespace ArchTweaker
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications", 1, null)
                 .Service("DiagTrack", 4, 2).Service("dmwappushservice", 4, 3)
                 .In(safe, priv, game);
-            T("adid", P, "Disable advertising ID", "Stops apps from using your advertising ID for personalized ads.")
+            T("adid", P, "Turn off advertising ID", "Stops apps from using your advertising ID for personalized ads.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy", 1, null)
                 .In(safe, priv, game);
-            T("activity", P, "Disable activity history / Timeline", "Windows stops collecting and uploading the list of apps and files you used.")
+            T("activity", P, "Turn off activity history / Timeline", "Windows stops collecting and uploading the list of apps and files you used.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0, null)
                 .In(safe, priv, game);
-            T("tailored", P, "Disable tailored experiences", "No tips, ads or recommendations based on your diagnostic data.")
+            T("tailored", P, "Turn off tailored experiences", "No tips, ads or recommendations based on your diagnostic data.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, 1)
                 .In(safe, priv, game);
             T("feedback", P, "Never ask for feedback", "Disables Windows feedback pop-ups (SIUF).")
                 .Dw(CU, @"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", 0, null)
                 .In(safe, priv, game);
-            T("websearch", P, "Disable Bing / web results in Start search", "Start menu searches only your PC — faster and private.")
+            T("websearch", P, "Turn off Bing / web results in Start search", "Start menu searches only your PC — faster and private.")
                 .Dw(CU, @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "ConnectedSearchUseWeb", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "DisableWebSearch", 1, null)
                 .NeedsRelogon().In(safe, priv, game);
-            T("cortana", P, "Disable Cortana", "Turns Cortana off by policy.")
+            T("cortana", P, "Turn off Cortana", "Turns Cortana off by policy.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana", 0, null)
                 .In(safe, priv, game);
-            T("suggestions", P, "Disable ads, suggestions and silent app installs", "Stops Start/Settings/lock-screen suggestions and automatic install of promoted apps (Candy Crush etc).")
+            T("suggestions", P, "Turn off ads, suggestions and silent app installs", "Stops Start/Settings/lock-screen suggestions and automatic install of promoted apps (Candy Crush etc).")
                 .Dw(CU, CDM, "ContentDeliveryAllowed", 0, 1)
                 .Dw(CU, CDM, "SilentInstalledAppsEnabled", 0, 1)
                 .Dw(CU, CDM, "SystemPaneSuggestionsEnabled", 0, 1)
@@ -61,27 +61,27 @@ namespace ArchTweaker
                 .In(safe, priv, game);
             T("trackprogs", P, "Don't track app launches", "Disables Start menu app-launch tracking.")
                 .Dw(CU, ADV, "Start_TrackProgs", 0, 1).In(priv);
-            T("inking", P, "Disable inking & typing personalization", "Windows stops collecting typing and handwriting samples.")
+            T("inking", P, "Turn off inking & typing personalization", "Windows stops collecting typing and handwriting samples.")
                 .Dw(CU, @"Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", 1, 0)
                 .Dw(CU, @"Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", 1, 0)
                 .Dw(CU, @"Software\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts", 0, 1)
                 .Dw(CU, @"Software\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy", 0, 1)
                 .In(safe, priv);
-            T("location", P, "Disable location access", "Denies location to all apps system-wide. Leave this off if you use Find My Device or weather by location.")
+            T("location", P, "Turn off location access", "Denies location to all apps system-wide. Leave this off if you use Find My Device or weather by location.")
                 .Sz(LM, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow")
                 .Service("lfsvc", 4, 3).In(priv);
-            T("wer", P, "Disable Windows Error Reporting", "Crash reports are no longer sent to Microsoft.")
+            T("wer", P, "Turn off Windows Error Reporting", "Crash reports are no longer sent to Microsoft.")
                 .Dw(LM, @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, null)
                 .Service("WerSvc", 4, 3).In(safe, priv, game);
-            T("ceip", P, "Disable Customer Experience Improvement Program", "Turns off CEIP data collection.")
+            T("ceip", P, "Turn off Customer Experience Improvement Program", "Turns off CEIP data collection.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\SQMClient\Windows", "CEIPEnable", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\AppCompat", "AITEnable", 0, null)
                 .In(safe, priv, game);
-            T("copilot", P, "Disable Copilot", "Removes Windows Copilot by policy.")
+            T("copilot", P, "Turn off Copilot", "Removes Windows Copilot by policy.")
                 .Dw(CU, @"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, null)
                 .W11().In(safe, priv, game);
-            T("recall", P, "Disable Recall / AI snapshots", "Stops Windows from saving screen snapshots for Recall and removes the Recall component (Copilot+ PCs). It deletes saved snapshots.")
+            T("recall", P, "Turn off Recall / AI snapshots", "Stops Windows from saving screen snapshots for Recall and removes the Recall component (Copilot+ PCs). It deletes saved snapshots.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null)
                 .Dw(CU, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "AllowRecallEnablement", 0, null)   // 3.7: removes the Recall component (24H2 KB5055627+)
@@ -106,7 +106,7 @@ namespace ArchTweaker
             T("darkmode", I, "Dark mode (apps + system)", "Switches Windows and apps to the dark theme.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0, 1)
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0, 1);
-            T("transparency", I, "Disable transparency effects", "Slightly reduces GPU/DWM work.")
+            T("transparency", I, "Turn off transparency effects", "Slightly reduces GPU/DWM work.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1);
             T("animations", I, "Faster UI: reduce animations", "Disables minimize/maximize and taskbar animations.")
                 .Sz(CU, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", "1")
@@ -116,7 +116,7 @@ namespace ArchTweaker
                 .Dw(CU, ADV, "TaskbarAl", 0, 1).W11();
             T("taskview", I, "Hide Task View button", "Removes the Task View button from the taskbar.")
                 .Dw(CU, ADV, "ShowTaskViewButton", 0, 1).In(safe);
-            T("widgets", I, "Disable Widgets / News and Interests", "Removes the widgets board and its background process.")
+            T("widgets", I, "Turn off Widgets / News and Interests", "Removes the widgets board and its background process.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, null)
                 .In(safe, game, priv);
             if (!OSInfo.IsWin11) all[all.Count - 1].Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, null);   // 3.7: Windows 10 News and Interests only
@@ -130,7 +130,7 @@ namespace ArchTweaker
                 .Dw(CU, ADV, "ShowSecondsInSystemClock", 1, null);
             T("lockscreen", I, "Skip the lock screen", "Go straight to the sign-in prompt.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Personalization", "NoLockScreen", 1, null);
-            T("stickykeys", I, "Disable Sticky Keys shortcut (Shift ×5)", "No more Sticky Keys prompt mid-game.")
+            T("stickykeys", I, "Turn off Sticky Keys shortcut (Shift ×5)", "No more Sticky Keys prompt mid-game.")
                 .Sz(CU, @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510")
                 .Sz(CU, @"Control Panel\Accessibility\ToggleKeys", "Flags", "58", "62")
                 .Sz(CU, @"Control Panel\Accessibility\Keyboard Response", "Flags", "122", "126")
@@ -207,14 +207,14 @@ namespace ArchTweaker
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", 1, 0).In(safe, game);
 
             // ---------------- SYSTEM ----------------
-            T("hibernate", S, "Disable hibernation", "Deletes hiberfil.sys (frees GBs equal to ~40% of RAM). Also disables Fast Startup.")
+            T("hibernate", S, "Turn off hibernation", "Deletes hiberfil.sys (frees GBs equal to ~40% of RAM). Also disables Fast Startup.")
                 .DetectBy(() => { object o = Reg.Get(LM, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled"); return o is int && (int)o == 0; })
                 .Explains("Runs: powercfg /hibernate off   ·   undo: powercfg /hibernate on")
                 .OnApply(() => Shell.Run("powercfg.exe", "/hibernate off", true))
                 .OnRevert(() => Shell.Run("powercfg.exe", "/hibernate on", true));
-            T("faststartup", S, "Disable Fast Startup", "Gives a true cold boot every time — fixes many driver and dual-boot issues.")
+            T("faststartup", S, "Turn off Fast Startup", "Gives a true cold boot every time — fixes many driver and dual-boot issues.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, 1).In(safe, game);
-            T("dop2p", S, "Disable Delivery Optimization P2P upload", "Your PC stops seeding Windows updates to other PCs on the internet.")
+            T("dop2p", S, "Turn off Delivery Optimization P2P upload", "Your PC stops seeding Windows updates to other PCs on the internet.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0, null).In(safe, game, priv);
             T("nodrivers", S, "Don't install drivers through Windows Update", "Prevents WU from replacing your GPU/chipset drivers with older versions.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1, null)
@@ -225,9 +225,9 @@ namespace ArchTweaker
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions", 2, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", 0, null)
                 .R(Risk.Moderate);
-            T("lastaccess", S, "Disable NTFS last-access timestamps", "Fewer disk writes on every file read.")
+            T("lastaccess", S, "Turn off NTFS last-access timestamps", "Fewer disk writes on every file read.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate", unchecked((int)0x80000001), unchecked((int)0x80000002)).In(game);
-            T("8dot3", S, "Disable 8.3 short-name creation", "Speeds up folders with many files. Affects new files only.")
+            T("8dot3", S, "Turn off 8.3 short-name creation", "Speeds up folders with many files. Affects new files only.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation", 1, 2);
             T("fastshutdown", S, "Faster shutdown", "Shortens the wait for hung apps and services at shutdown.")
                 .Sz(LM, @"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", "5000")
@@ -236,13 +236,13 @@ namespace ArchTweaker
                 .In(safe, game);
             T("sysmain", S, "Disable SysMain (Superfetch)", "Mostly useless on NVMe/SSD; reduces background disk activity.")
                 .Service("SysMain", 4, 2).R(Risk.Moderate).In(game);
-            T("wsearch", S, "Disable Windows Search indexing", "Stops background indexing. Start search still works, but searching file contents is slower.")
+            T("wsearch", S, "Turn off Windows Search indexing", "Stops background indexing. Start search still works, but searching file contents is slower.")
                 .Service("WSearch", 4, 2, true).R(Risk.Moderate);
-            T("reservedstorage", S, "Disable Reserved Storage", "Frees ~7 GB that Windows keeps for updates.")
+            T("reservedstorage", S, "Turn off Reserved Storage", "Frees ~7 GB that Windows keeps for updates.")
                 .Explains("Runs: dism /Online /Set-ReservedStorageState /State:Disabled   ·   undo: /State:Enabled")
                 .OnApply(() => Shell.Run("dism.exe", "/Online /Set-ReservedStorageState /State:Disabled /NoRestart", true))
                 .OnRevert(() => Shell.Run("dism.exe", "/Online /Set-ReservedStorageState /State:Enabled /NoRestart", true));
-            T("storagesense", S, "Disable Storage Sense auto-cleanup", "Windows stops deleting Downloads/Recycle Bin content on its own.")
+            T("storagesense", S, "Turn off Storage Sense auto-cleanup", "Windows stops deleting Downloads/Recycle Bin content on its own.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", "01", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\StorageSense", "AllowStorageSenseGlobal", 0, null);
 
@@ -251,12 +251,12 @@ namespace ArchTweaker
                 .Dw(CU, @"Software\Microsoft\GameBar", "AutoGameModeEnabled", 1, null)
                 .Dw(CU, @"Software\Microsoft\GameBar", "AllowAutoGameMode", 1, null)
                 .In(game);
-            T("gamedvr", G, "Disable Game DVR background recording", "Stops Xbox Game Bar from constantly recording in the background (costs FPS and VRAM).")
+            T("gamedvr", G, "Turn off Game DVR background recording", "Stops Xbox Game Bar from constantly recording in the background (costs FPS and VRAM).")
                 .Dw(CU, GCS, "GameDVR_Enabled", 0, 1)
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, null)
                 .In(game, safe);
-            T("gamebar", G, "Disable Xbox Game Bar overlay", "Win+G does nothing; removes overlay hooks. Leave on if you use Game Bar widgets.")
+            T("gamebar", G, "Turn off Xbox Game Bar overlay", "Win+G does nothing; removes overlay hooks. Leave on if you use Game Bar widgets.")
                 .Dw(CU, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, null)
                 .Dw(CU, @"Software\Microsoft\GameBar", "ShowStartupPanel", 0, null)
                 .Dw(CU, @"Software\Microsoft\GameBar", "GamePanelStartupTipIndex", 3, null)
@@ -269,7 +269,7 @@ namespace ArchTweaker
                 .Info("Edits only the SwapEffectUpgradeEnable token in DirectXUserGlobalSettings. Your other DirectX toggles (VRR, Auto HDR) stay as they are.")
                 .Dx("SwapEffectUpgradeEnable", "1")
                 .W11().In(game);
-            T("fso", G, "Disable fullscreen optimizations globally", "Forces true exclusive fullscreen in older games. On Windows 11 FSO usually helps — test before keeping.")
+            T("fso", G, "Turn off fullscreen optimizations globally", "Forces true exclusive fullscreen in older games. On Windows 11 FSO usually helps — test before keeping.")
                 .Dw(CU, GCS, "GameDVR_FSEBehaviorMode", 2, 0)
                 .Dw(CU, GCS, "GameDVR_HonorUserFSEBehaviorMode", 1, 0)
                 .Dw(CU, GCS, "GameDVR_FSEBehavior", 2, null)
@@ -282,13 +282,13 @@ namespace ArchTweaker
                 .Sz(LM, MMSP + @"\Tasks\Games", "Scheduling Category", "High", "Medium")
                 .Sz(LM, MMSP + @"\Tasks\Games", "SFIO Priority", "High", "Normal")
                 .In(game);
-            T("netthrottle", G, "Disable network throttling", "Removes the MMCSS packet-rate limit (NetworkThrottlingIndex). It only matters while multimedia playback is active. Independent tests (djdallmann/GamingPCSetup) measured higher NDIS DPC latency with it disabled, so it is not in any preset. Test it yourself.")
+            T("netthrottle", G, "Turn off network throttling", "Removes the MMCSS packet-rate limit (NetworkThrottlingIndex). It only matters while multimedia playback is active. Independent tests (djdallmann/GamingPCSetup) measured higher NDIS DPC latency with it disabled, so it is not in any preset. Test it yourself.")
                 .Dw(LM, MMSP, "NetworkThrottlingIndex", unchecked((int)0xFFFFFFFF), 10).R(Risk.Moderate);
             T("prioritysep", G, "Foreground boost (Win32PrioritySeparation 0x26)", "Short, variable quanta with maximum foreground boost — the focused game gets more CPU time.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 0x26, 2).In(game);
-            T("powerthrottle", G, "Disable Power Throttling", "Stops Windows from parking background work on efficient/slow cores. Desktop recommended; costs battery on laptops.")
+            T("powerthrottle", G, "Turn off Power Throttling", "Stops Windows from parking background work on efficient/slow cores. Desktop recommended; costs battery on laptops.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff", 1, null).In(game);
-            T("mouseaccel", G, "Disable mouse acceleration", "Turns off 'Enhance pointer precision' for 1:1 aim. Applies immediately.")
+            T("mouseaccel", G, "Turn off mouse acceleration", "Turns off 'Enhance pointer precision' for 1:1 aim. Applies immediately.")
                 .Sz(CU, @"Control Panel\Mouse", "MouseSpeed", "0", "1")
                 .Sz(CU, @"Control Panel\Mouse", "MouseThreshold1", "0", "6")
                 .Sz(CU, @"Control Panel\Mouse", "MouseThreshold2", "0", "10")
@@ -296,10 +296,10 @@ namespace ArchTweaker
                 .OnApply(() => Native.SetMouseAccel(false))
                 .OnRevert(() => Native.SetMouseAccel(true))
                 .In(game);
-            T("mpo", G, "Disable Multiplane Overlay (MPO)", "NVIDIA's own fix for flicker or stutter on some multi-monitor and mixed-refresh-rate setups. Use it only if you have those problems. With NVIDIA R610+ drivers on Windows build 26100.7705 / 26200.7705 or newer, MPO works on most setups. Turning it off can then make things worse.")
+            T("mpo", G, "Turn off Multiplane Overlay (MPO)", "NVIDIA's own fix for flicker or stutter on some multi-monitor and mixed-refresh-rate setups. Use it only if you have those problems. With NVIDIA R610+ drivers on Windows build 26100.7705 / 26200.7705 or newer, MPO works on most setups. Turning it off can then make things worse.")
                 .Dw(LM, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", 5, null)
                 .NeedsReboot().R(Risk.Moderate);
-            T("nagle", G, "Disable Nagle's algorithm (TCP no-delay)", "Sends small TCP packets immediately. Helps some older TCP-based games. Most modern games use UDP, so it has no effect on them.")
+            T("nagle", G, "Turn off Nagle's algorithm (TCP no-delay)", "Sends small TCP packets immediately. Helps some older TCP-based games. Most modern games use UDP, so it has no effect on them.")
                 .Explains("For every active network interface under HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{id}: TcpAckFrequency = 1, TCPNoDelay = 1   ·   undo: both values deleted")
                 .DetectBy(() => Nagle.IsDisabled())
                 .OnApply(() => Nagle.Set(true))

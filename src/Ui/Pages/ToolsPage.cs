@@ -85,7 +85,7 @@ namespace ArchTweaker
                 Theme.Btn("Clear ARP cache", delegate { Tools.ClearArp(); }),
                 Theme.Btn("Rebuild icon cache", delegate { Tools.RebuildIconCache(); }),
                 Theme.Btn("Clear Store cache (wsreset)", delegate { Tools.ClearStoreCache(); }),
-                Theme.Btn("Reset network stack", delegate { if (Dlg.Confirm("Reset the network stack?", "Resets Winsock and TCP/IP to Windows defaults. A static IP or custom DNS may need to be set again. Restart Windows afterwards.", "Reset network")) AppShell.Current.Busy("Resetting network…", Tools.ResetNetwork, null); }),
+                Theme.Btn("Reset network stack", delegate { if (Dlg.Confirm("Reset the network stack?", "Resets Winsock and TCP/IP to Windows defaults. Set a static IP or custom DNS again if you had one. Restart Windows afterwards.", "Reset network")) AppShell.Current.Busy("Resetting network…", Tools.ResetNetwork, null); }),
                 Theme.Btn("Repair Windows (ChkDsk, SFC, DISM, SFC)", delegate { RepairChain(); }),   // 3.30
                 Theme.Btn("Repair WMI", delegate { string r = null; AppShell.Current.Busy("Checking the WMI repository…", () => { r = Repairs.RepairWmi(); }, () => Log.Say(r)); }),   // 3.30
                 Theme.Btn("Install game runtimes (Visual C++, DirectX, .NET)", delegate { InstallRuntimes(); }),   // 3.30
@@ -217,7 +217,7 @@ namespace ArchTweaker
                 try
                 {
                     string hw = File.ReadAllLines(d.FileName).Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith("#hw:"));
-                    if (hw != null) { string diff = HwFingerprint.Diff(hw.Substring(4).Trim()); if (diff != null) Dlg.Info("This profile comes from different hardware", "Some tweaks may not apply or may not suit this PC. Review them before you apply.", diff); }
+                    if (hw != null) { string diff = HwFingerprint.Diff(hw.Substring(4).Trim()); if (diff != null) Dlg.Info("This profile comes from different hardware", "Some tweaks can fail to apply or not suit this PC. Review them before you apply.", diff); }
                 }
                 catch { }
                 AppShell.Current.SelectIds(Profile.Read(d.FileName));

@@ -17,11 +17,11 @@ namespace ArchTweaker
             string safe = PRESET_SAFE, game = PRESET_GAMING, priv = PRESET_PRIVACY;
 
             // ---------------- NETWORK ----------------
-            T("llmnr", N, "Disable LLMNR", "Closes a common LAN credential-sniffing vector.")
+            T("llmnr", N, "Turn off LLMNR", "Closes a common LAN credential-sniffing vector.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast", 0, null).In(safe, priv);
-            T("smb1", N, "Disable SMBv1 server", "Legacy, insecure file-sharing protocol (WannaCry).")
+            T("smb1", N, "Turn off SMBv1 server", "Legacy, insecure file-sharing protocol (WannaCry).")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters", "SMB1", 0, null).NeedsReboot().In(safe, priv);
-            T("ncsi", N, "Disable active connectivity probes (NCSI)", "Stops pinging msftconnecttest.com. Side effect: the network icon may show 'No internet' even though you're online.")
+            T("ncsi", N, "Turn off active connectivity probes (NCSI)", "Stops pinging msftconnecttest.com. Side effect: the network icon can show 'No internet' even though you're online.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator", "NoActiveProbe", 1, null)
                 .R(Risk.Moderate);
 
@@ -59,12 +59,12 @@ namespace ArchTweaker
                 .PS("Get-NetAdapter -Physical | ForEach-Object { Disable-NetAdapterPowerManagement -Name $_.Name -ErrorAction SilentlyContinue }")
                 .UndoPS("Get-NetAdapter -Physical | ForEach-Object { Enable-NetAdapterPowerManagement -Name $_.Name -ErrorAction SilentlyContinue }")
                 .In(game);
-            T("netbios", N, "Disable NetBIOS over TCP/IP", "Legacy name-resolution protocol and a LAN attack surface. Keep it on if you browse very old NAS/SMB1 shares by name.")
+            T("netbios", N, "Turn off NetBIOS over TCP/IP", "Legacy name-resolution protocol and a LAN attack surface. Keep it on if you browse very old NAS/SMB1 shares by name.")
                 .Explains("For every adapter under HKLM\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces: NetbiosOptions = 2 (disabled)   ·   undo: 0 (DHCP default)")
                 .DetectBy(() => NetBios.IsDisabled())
                 .OnApply(() => NetBios.Set(true)).OnRevert(() => NetBios.Set(false))
                 .In(priv);
-            T("mdnsoff", N, "Disable multicast DNS (mDNS) responder", "Your PC stops announcing itself on the LAN. Breaks discovery of some printers and Chromecasts.")
+            T("mdnsoff", N, "Turn off multicast DNS (mDNS) responder", "Your PC stops announcing itself on the LAN. Breaks discovery of some printers and Chromecasts.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", "EnableMDNS", 0, null)
                 .R(Risk.Moderate);
 
@@ -83,7 +83,7 @@ namespace ArchTweaker
                 .Sz(CU, @"Control Panel\Keyboard", "KeyboardDelay", "0", "1")
                 .Sz(CU, @"Control Panel\Keyboard", "KeyboardSpeed", "31", "31")
                 .NeedsRelogon().In(game);
-            T("folderdisc", RS, "Disable automatic folder-type discovery", "Explorer stops scanning folder contents to pick a view. Big folders like Downloads open much faster.")
+            T("folderdisc", RS, "Turn off automatic folder-type discovery", "Explorer stops scanning folder contents to pick a view. Big folders like Downloads open much faster.")
                 .Sz(CU, @"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType", "NotSpecified", null)
                 .NeedsRelogon().In(safe, game);
             T("sepprocess", RS, "Open folder windows in a separate process", "A crashing folder window or shell extension no longer takes down the taskbar and desktop.")
@@ -99,18 +99,18 @@ namespace ArchTweaker
             T("pagingexec", RS, "Keep kernel & drivers in RAM", "DisablePagingExecutive: kernel code is never paged to disk. Only for 16 GB+ RAM.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingExecutive", 1, 0)
                 .NeedsReboot().R(Risk.Moderate).In(game);
-            T("fth", RS, "Disable Fault Tolerant Heap", "Windows stops silently 'shimming' apps that crashed before. Those shims can slow the app down for good.")
+            T("fth", RS, "Turn off Fault Tolerant Heap", "Windows stops silently 'shimming' apps that crashed before. Those shims can slow the app down for good.")
                 .Dw(LM, @"SOFTWARE\Microsoft\FTH", "Enabled", 0, 1).R(Risk.Moderate);
-            T("aeroshake", RS, "Disable Aero Shake", "Shaking a window no longer minimises all the others.")
+            T("aeroshake", RS, "Turn off Aero Shake", "Shaking a window no longer minimises all the others.")
                 .Dw(CU, ADV, "DisallowShaking", 1, null).In(safe);
-            T("searchhl", RS, "Disable search highlights", "Removes the animated doodles and trending content in Start search.")
+            T("searchhl", RS, "Turn off search highlights", "Removes the animated doodles and trending content in Start search.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "EnableDynamicContentInWSB", 0, null)
                 .In(safe, priv, game);
             T("ntfsmem", RS, "Larger NTFS memory cache (fsutil memoryusage 2)", "More paged pool for NTFS metadata, which helps with lots of small files. Only for 16 GB+ RAM.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsMemoryUsage", 2, null)
                 .NeedsReboot().R(Risk.Moderate);
-            T("memcompress", RS, "Disable memory compression", "Saves CPU work on systems with plenty of RAM (32 GB+). Leave it on with 16 GB or less.")
+            T("memcompress", RS, "Turn off memory compression", "Saves CPU work on systems with plenty of RAM (32 GB+). Leave it on with 16 GB or less.")
                 .PS("Disable-MMAgent -MemoryCompression").UndoPS("Enable-MMAgent -MemoryCompression")
                 .NeedsReboot().R(Risk.Moderate);
 

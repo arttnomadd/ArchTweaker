@@ -48,7 +48,7 @@ namespace ArchTweaker
             { "XblGameSave", new[] { "Situational", "Xbox cloud saves" } },
             { "XboxNetApiSvc", new[] { "Situational", "Xbox Live networking" } },
             { "XboxGipSvc", new[] { "Situational", "Xbox accessory management" } },
-            { "DoSvc", new[] { "Situational", "Delivery Optimization — Store downloads may slow" } },
+            { "DoSvc", new[] { "Situational", "Delivery Optimization — Store downloads can slow" } },
             { "CscService", new[] { "Safe", "Offline Files" } },
             { "AJRouter", new[] { "Safe", "AllJoyn IoT router" } },
             { "WpcMonSvc", new[] { "Situational", "Parental controls" } },

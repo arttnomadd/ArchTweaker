@@ -57,7 +57,7 @@ namespace ArchTweaker
             const string MOUSE = @".DEFAULT\Control Panel\Mouse";
 
             // ---------------- NETWORK ADAPTER ----------------
-            var nic = T("net_nicadv", N, "Network adapter: no flow control or packet batching", "On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts after a reboot.")
+            var nic = T("net_nicadv", N, "Network adapter: no flow control or packet batching", "On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts when Windows restarts.")
                 .Info("From synez's 2026 network pack. It reads each driver's own list of settings (Ndi\\Params) and skips VPN, capture and virtual adapters. Costs some CPU at very high download speeds.")
                 .Requires(() => Devices.PhysicalNicKeys().Any(), "a physical network adapter")
                 .R(Risk.Moderate).NeedsReboot();

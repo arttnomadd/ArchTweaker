@@ -33,7 +33,7 @@ namespace ArchTweaker
             {
                 new PackLeftover { Title = "No page file", Harmful = true, Path = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", Names = new[] { "PagingFiles" }, Bad = v => v.Trim().Length == 0,
                     FixValue = new[] { @"?:\pagefile.sys" }, FixKind = RegistryValueKind.MultiString,
-                    Why = "Games that reserve a lot of memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file." },
+                    Why = "Games that reserve much memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file." },
                 new PackLeftover { Title = "Defender switched off by an old policy", Harmful = true, Path = @"SOFTWARE\Policies\Microsoft\Windows Defender", Names = new[] { "DisableAntiSpyware", "DisableAntiVirus" }, Bad = One,
                     Why = "Current Defender ignores it, but the leftover policy can block Defender updates and confuse Windows Security. Fix: ArchTweaker removes the values." },
                 new PackLeftover { Title = "Automatic updates blocked by policy", Harmful = true, Path = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", Names = new[] { "NoAutoUpdate" }, Bad = One,

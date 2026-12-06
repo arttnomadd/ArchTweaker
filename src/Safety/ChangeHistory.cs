@@ -193,7 +193,7 @@ namespace ArchTweaker
             bar.Controls.Add(Theme.Btn("Refresh", delegate { Load2(); }));
             bar.Controls.Add(Theme.Btn("Copy as text", delegate { Copy(); }));
             var note = new Label { Dock = DockStyle.Top, AutoSize = false, Height = 40, ForeColor = Theme.Muted, Font = Theme.FS, Padding = new Padding(2, 4, 2, 0), UseMnemonic = false,
-                Text = "Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken just before that apply. ArchTweaker keeps the 10 newest snapshots." };
+                Text = "Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken right before that apply. ArchTweaker keeps the 10 newest snapshots." };
             lv.SelectedIndexChanged += delegate { undo.Enabled = SelectedSession() != null; };
             lv.MouseClick += (s2, e2) => { var it = lv.GetItemAt(e2.X, e2.Y); var h = it == null ? null : it.Tag as HistEntry; if (h != null) Toggle(h); };
             lv.KeyDown += (s2, e2) => { if (e2.KeyCode == Keys.Space && lv.SelectedItems.Count > 0) { var h = lv.SelectedItems[0].Tag as HistEntry; if (h != null) { Toggle(h); e2.Handled = true; } } };

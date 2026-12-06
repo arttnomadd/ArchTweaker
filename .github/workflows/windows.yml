@@ -60,7 +60,9 @@ jobs:
           python-version: "3.12"
 
       - name: Writing rules (ASD-STE100 subset) for English UI text
-        run: python tools/ste_check.py --list --max 0
+        run: |
+          python tools/ste_check.py --list --max 0
+          python tools/ste_check.py --docs README.md docs/CHANGELOG.md --list --max 0
 
       - name: UI smoke tests (pywinauto)
         env:

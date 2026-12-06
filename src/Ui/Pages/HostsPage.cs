@@ -21,7 +21,7 @@ namespace ArchTweaker
         }
         public static string Verdict(int n)
         {
-            return n <= Comfortable ? "Comfortable size for Windows" : n <= Heavy ? "Large: watch for slow first lookups after boot" : "Very large: Windows' DNS Client may use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.";
+            return n <= Comfortable ? "Comfortable size for Windows" : n <= Heavy ? "Large: watch for slow first lookups after boot" : "Very large: Windows' DNS Client can use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.";
         }
         public void Set(int n, bool exact) { Count = n; Exact = exact; AccessibleName = (exact ? "" : "About ") + n.ToString("N0") + " domains. " + Verdict(n); Invalidate(); }
         protected override void OnPaint(PaintEventArgs e)
@@ -178,7 +178,7 @@ namespace ArchTweaker
             custom = Box(cfg.Custom); flow.Controls.Add(custom);
             flow.Controls.Add(head("Always allowed"));
             flow.Controls.Add(note("So the blocker can't break Windows Update, the network-status icon, Microsoft sign-in or its own list downloads: " + string.Join(", ", HostsEngine.Safety) + "."));
-            flow.Controls.Add(note("Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser may be using its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'."));
+            flow.Controls.Add(note("Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser probably uses its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'."));
             right.Controls.Add(flow);
 
             var body = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };

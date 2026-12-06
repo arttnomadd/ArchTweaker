@@ -73,8 +73,8 @@ namespace ArchTweaker
             {
                 case "A+": case "A": return "Latency stays low when the line is busy. Nothing to change.";
                 case "B": return "Latency rises a little when the line is busy. Games feel it only during big downloads.";
-                case "?": return "No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router may block ping.";
-                default: return "Latency rises a lot when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.";
+                case "?": return "No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router can block ping.";
+                default: return "Latency rises sharply when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.";
             }
         }
 

@@ -24,7 +24,7 @@ namespace ArchTweaker
             string PP = Cat.PowerPlan, GD = Cat.Gpu;
             string game = PRESET_GAMING;
 
-            T("pp_nvme_apst", PP, "NVMe: no idle power states (APST latency tolerance 0)", "Sets both NVMe power-state transition latency tolerances to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.")
+            T("pp_nvme_apst", PP, "NVMe: no idle power states (APST latency tolerance 0)", "Sets both latency tolerances for NVMe power-state changes to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.")
                 .Info("From Microsoft's StorNVMe power documentation: after the idle timeout, the driver picks the deepest state whose entry + exit latency fits within the tolerance. A tolerance of 0 means no state fits.")
                 .Pow(SUBDISK, NVME_PRI_TOL, 0, "Primary NVMe power state transition latency tolerance", "0 ms")
                 .Pow(SUBDISK, NVME_SEC_TOL, 0, "Secondary NVMe power state transition latency tolerance", "0 ms")

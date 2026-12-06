@@ -86,17 +86,17 @@ namespace ArchTweaker
             // ---------------- DANGER ZONE (3.4; was "Security (advanced)") ----------------
             T("uacdim", S, "UAC: don't dim the desktop", "UAC still asks, but without the secure-desktop dimming (faster prompts). Slightly lowers protection.")
                 .Dw(LM, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "PromptOnSecureDesktop", 0, 1).R(Risk.Moderate);
-            T("smartscreen", X, "Disable SmartScreen for apps & files", "No more 'Windows protected your PC' for unknown downloads. Removes a real safety net.")
+            T("smartscreen", X, "Turn off SmartScreen for apps & files", "No more 'Windows protected your PC' for unknown downloads. Removes a real safety net.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableSmartScreen", 0, null)
                 .Sz(LM, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "SmartScreenEnabled", "Off", "Warn")
                 .R(Risk.Advanced);
-            T("defender", X, "Disable Defender real-time protection (policy)", "Only takes effect if Tamper Protection is OFF in Windows Security first. Use it only if you run another antivirus.")
+            T("defender", X, "Turn off Defender real-time protection (policy)", "Only takes effect if Tamper Protection is OFF in Windows Security first. Use it only if you run another antivirus.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection", "DisableBehaviorMonitoring", 1, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet", "SpynetReporting", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet", "SubmitSamplesConsent", 2, null)
                 .R(Risk.Advanced).NeedsReboot();
-            T("vbs", X, "Disable Memory Integrity / VBS", "Can add a few % FPS on some CPUs, but turns off kernel exploit protection. Some anti-cheats (for example Valorant or FACEIT on Windows 11) can need it on.")
+            T("vbs", X, "Turn off Memory Integrity / VBS", "Can add a few % FPS on some CPUs, but turns off kernel exploit protection. Some anti-cheats (for example Valorant or FACEIT on Windows 11) can need it on.")
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 0, 1)
                 .Dw(LM, @"SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, null)
                 .R(Risk.Advanced).NeedsReboot();

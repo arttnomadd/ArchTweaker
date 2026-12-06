@@ -378,4 +378,13 @@ static class CatalogTests
             T.True(t.Requirement != null, id + " needs the browser");
         }
     }
+
+    // 3.49 (docs/GLOSSARY.md): "Disable" only for services, scheduled tasks and devices; a feature or setting is "Turn off"
+    [Test] public static void TweakTitles_DisableOnlyForServicesTasksDevices()
+    {
+        var bad = Catalog.All.Where(t => t.Title.StartsWith("Disable ", StringComparison.Ordinal)
+            && !t.Ops.Any(o => o is SvcOp || o is SvcPrevOp || o is TaskOp || o is DevDisableOp || o is PlmSvcOp))
+            .Select(t => t.Id + ": " + t.Title).ToList();
+        T.True(bad.Count == 0, "titles that should say 'Turn off': " + string.Join(" | ", bad.ToArray()));
+    }
 }

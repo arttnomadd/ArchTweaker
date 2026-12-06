@@ -55,23 +55,23 @@ namespace ArchTweaker
                 Home = "https://github.com/StevenBlack/hosts", License = "MIT" },
             new HostSource { Id = "hagezi_light", Group = G_ADS, Name = "HaGeZi Multi Light", Approx = 164000,
                 Desc = "Ads, tracking, metrics and some badware, curated to avoid breaking sites (\"should not lead to any restrictions\").",
-                Caution = "Very large (≈164k with subdomains): Windows' DNS Client may use high CPU and lookups can stall. Pick this OR StevenBlack, not both.",
+                Caution = "Very large (≈164k with subdomains): Windows' DNS Client can use high CPU and lookups can stall. Pick this OR StevenBlack, not both.",
                 Urls = new[] { HZ + "light.txt", HZJ + "light.txt" },
                 Home = "https://github.com/hagezi/dns-blocklists", License = "GPL-3.0" },
 
             // ---- Windows / Office
             new HostSource { Id = "telemetry_starter", Group = G_WIN, Name = "ArchTweaker telemetry starter", Approx = 20,
                 Desc = "The 20 core Windows telemetry endpoints from earlier versions. Built in, no download.",
-                Caution = "Contains Microsoft domains: Defender may report 'HostsFileHijack'.",
+                Caution = "Contains Microsoft domains: Defender can report 'HostsFileHijack'.",
                 Builtin = HostsModule.Default },
             new HostSource { Id = "wsb_spy", Group = G_WIN, Name = "WindowsSpyBlocker: spy", Approx = 350,
                 Desc = "Windows telemetry hosts found by capturing real Windows traffic. Leaves Windows Update alone. It last changed in May 2022. HaGeZi Windows/Office below gets updates every day.",
-                Caution = "Contains Microsoft domains: Defender may report 'HostsFileHijack'.",
+                Caution = "Contains Microsoft domains: Defender can report 'HostsFileHijack'.",
                 Urls = new[] { "https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/spy.txt" },
                 Home = "https://github.com/crazy-max/WindowsSpyBlocker", License = "MIT" },
             new HostSource { Id = "hagezi_winoffice", Group = G_WIN, Name = "HaGeZi Windows/Office tracker", Approx = 780,
                 Desc = "Actively maintained list of Windows and Office telemetry (Application Insights, Office telemetry, Bing APIs…).",
-                Caution = "Contains Microsoft domains: Defender may report 'HostsFileHijack'. Some Office/Store features may stop reporting status.",
+                Caution = "Contains Microsoft domains: Defender can report 'HostsFileHijack'. Some Office/Store features can stop reporting status.",
                 Urls = new[] { HZ + "native.winoffice.txt", HZJ + "native.winoffice.txt" },
                 Home = "https://github.com/hagezi/dns-blocklists", License = "GPL-3.0" },
 
@@ -385,7 +385,7 @@ namespace ArchTweaker
             HostsModule.ApplyBlock(r.Domains, head, cfg.Compact);
             cfg.LastUpdate = DateTime.Now; cfg.Save();
             Log.W("Hosts blocker: {0:N0} domains written{1}. {2:N0} skipped by allowlists.{3}", r.Total, cfg.Compact ? " (9 per line)" : "", r.Allowed,
-                r.Microsoft > 0 ? " " + r.Microsoft + " Microsoft domain(s) included, so Defender may report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file." : "");
+                r.Microsoft > 0 ? " " + r.Microsoft + " Microsoft domain(s) included, so Defender can report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file." : "");
             return r;
         }
 

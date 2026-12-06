@@ -6,6 +6,22 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.49.0: One word for one meaning (ASD-STE100)
+
+The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.
+
+### Design
+- **"Turn off" for features, "Disable" for devices, services and tasks.** 59 tweak titles changed, for example "Turn off Copilot" and "Turn off hibernation". "Disable" stays only where a tweak stops a service, a scheduled task or a device.
+- **Clearer words in 33 texts.** "May" became "can", and "reboot" became "restart". "Should", "just" and "a lot" changed to a clear instruction or a fact.
+- **Danger zone warning:** the banner now starts with what to do ("Read what a tweak can break before you apply it"), then says why.
+- **README:** shorter sentences, active voice and the current category count (15).
+
+### Under the hood
+- **docs/GLOSSARY.md** lists the words the app uses and the words it avoids.
+- **tools/ste_check.py** has a TERM rule for the words in `tools/ste_terms.tsv`. `--nouns` lists possible noun clusters. `--docs` checks README.md and the newest changelog section. CI runs both checks.
+- **A unit test** makes sure a tweak title starts with "Disable" only for a service, a task or a device.
+- **Checked:** 0 findings in 4,193 app texts and in the README. All unit tests pass.
+
 ## 3.48.0: BitLocker-safe boot changes, safer ghost cleanup, two more virtual devices
 
 Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs. ArchTweaker already had their scheduler values (0x24, 0x26, 0x28), core parking for both core types, energy preference, boost mode, the Intel hybrid policy, dynamic tick, the HPET overrides, the hypervisor, VBS and ghost device removal. These are the parts it did not have.

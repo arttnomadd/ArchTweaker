@@ -1,6 +1,11 @@
-# ArchTweaker 3.48.0
+# ArchTweaker 3.49.0
 
-**Why ArchTweaker:** measured, not promised (A/B test any tweak on this PC and keep only the measured wins); exactly undoable; works offline with no account; one small program of about 6 MB (with five interface languages); open about every tweak's risk and evidence.
+**Why ArchTweaker:**
+- Measured, not promised. A/B test any tweak on this PC and keep only the measured wins.
+- Exactly undoable.
+- Works offline, with no account.
+- One small program of about 6 MB, in five languages.
+- Open about the risk and the evidence of every tweak.
 
 An original Windows 10/11 tweaker for maximum performance and the lowest latency. It measures what each change does on your PC and undoes every change exactly. Black & red dark theme and a light theme, in English, Russian, German, Spanish and Italian.
 
@@ -16,7 +21,7 @@ Get `ArchTweaker.exe` from the [latest release](https://github.com/arttnomadd/Ar
 certutil -hashfile ArchTweaker.exe SHA256
 ```
 
-**Run:** `ArchTweaker.exe`. It asks for administrator rights and needs .NET Framework 4.x, which is built into Windows 10/11. Single file, no install.
+**Run:** `ArchTweaker.exe`. It asks for administrator rights and needs .NET Framework 4.x, which Windows 10/11 already has. Single file, no install.
 Data, backups and reports are in `C:\ProgramData\ArchTweaker\`.
 
 **Requirements:** Windows 10 or 11 (x64), an administrator account, .NET Framework 4.5 or later (in the box on every supported Windows). No internet needed, except for update checks, hosts list downloads and the optional PresentMon download.
@@ -28,18 +33,18 @@ SmartScreen can warn about a new, unsigned program. Click **More info → Run an
 - **Design rules:** [docs/DESIGN.md](docs/DESIGN.md). **Architecture decisions:** [docs/adr/](docs/adr/).
 
 ## Features
-- **293 tweaks in 14 categories.** Each one reads its real state live, shows its risk, what it can break and its expected gain, and is undone exactly.
-- **Measured verdicts on every row.** After an A/B test a tweak shows "Proven", "No gain here" or "Worse here" for this PC, and "Optimize safely" undoes the ones that did not help.
-- **Measure before you keep.** Latency (DPC/ISR), Benchmark with 1 % lows (PresentMon), A/B test and the Tuning assistant, which keeps a tweak only when a Welch's t-test shows at least a 1 % gain on your PC.
-- **Stutter finder.** While a game runs it records every frame, every long driver delay, every program that starts and the CPU and disk load on one clock, then shows each slow frame with what caused it ("NVIDIA graphics driver held a CPU for 2.1 ms").
-- **Why is my PC slow right now?** One click on Home: a 2-second check of CPU, memory, disk, Windows Update, Defender scans, power plan and CPU speed, answered in up to five plain sentences with the page that fixes each.
+- **293 tweaks in 15 categories.** Each one reads its real state live, shows its risk, what it can break and its expected gain, and is undone exactly.
+- **Measured verdicts on every row.** After an A/B test, a tweak shows "Proven", "No gain here" or "Worse here" for this PC. "Optimize safely" undoes the ones that did not help.
+- **Measure before you keep.** Use Latency (DPC/ISR), Benchmark with 1 % lows (PresentMon), the A/B test and the Tuning assistant. The Tuning assistant keeps a tweak only when a Welch's t-test shows at least a 1 % gain on your PC.
+- **Stutter finder.** While a game runs, it records every frame, every long driver delay, every program that starts and the CPU and disk load on one clock. Then it shows each slow frame with its cause ("NVIDIA graphics driver held a CPU for 2.1 ms").
+- **Why is my PC slow right now?** One click on Home starts a 2-second check of CPU, memory, disk, Windows Update, Defender scans, power plan and CPU speed. The answer is up to five plain sentences, each with the page that fixes it.
 - **Live overlay.** FPS, 1 % low, DPC/ISR time, interrupts per second and timer resolution in a click-through corner box (Ctrl+Shift+F10).
 - **Tuners (Pro).** Interrupt tuner (MSI mode, affinity, priority), Power tuner (A/B tests power-plan values), Tune everything.
 - **PC advisor and Hardware audit.** Finds what holds this PC back: RAM below its rated speed, PCIe link, BIOS settings, drivers, overlays.
-- **Cleanup and apps.** Cleanup with an allowlist of safe paths, Deep clean, Disk space, Uninstaller, Store apps with risk badges (Safe, Caution, Keep), Startup, Scheduled tasks (exactly undoable, never deleted), Services.
-- **Windows tools.** Customize (taskbar, File Explorer, menu and key settings, all undoable), Hosts blocker with maintained block lists (StevenBlack, HaGeZi, AdAway and more) and their dates, Context menu, Drivers, Power settings, Bake into ISO (puts registry tweaks into a Windows image offline).
+- **Cleanup and apps.** Cleanup (only an allowlist of safe paths), Deep clean, Disk space and Uninstaller. Store apps with risk badges (Safe, Caution, Keep), Startup, Scheduled tasks (exactly undoable, never deleted) and Services.
+- **Windows tools.** Customize: taskbar, File Explorer, menu and key settings, all undoable. Hosts blocker with maintained block lists (StevenBlack, HaGeZi, AdAway and more) and their dates. Context menu, Drivers and Power settings. Bake into ISO puts registry tweaks into a Windows image offline.
 - **Drift guard.** When Windows Update or a driver sets an applied tweak back, a bar says so and re-applies it on your click.
-- **English, Russian, German, Spanish and Italian**, dark and light themes, keyboard navigation (Ctrl+K finds any page, Alt+Left / Alt+Right or the mouse back button move between pages).
+- **English, Russian, German, Spanish and Italian**, with dark and light themes. Ctrl+K finds any page. Alt+Left, Alt+Right or the mouse back button move between pages.
 
 ![A tweak page: each row shows what it changes, what it can break and the expected gain](docs/screenshots/tweaks.png)
 
@@ -71,12 +76,14 @@ Most single tweaks give 0–3%. The biggest, most reliable wins for 1440p/240 Hz
 5. Fewer background services and tasks.
 
 Tweaks marked **moderate** or **advanced** trade something away (heat, security, features). The details panel says exactly what.
-*Disable CPU idle states* can **lower** boost clocks on modern CPUs, so benchmark it before keeping it.
+*Turn off CPU idle states* can **lower** boost clocks on modern CPUs, so benchmark it before keeping it.
 
 ## How it works
 - **Checkbox on = applied**: each row reads its current state live from the registry, services, tasks or power plan.
-- Flip the toggles, then click **Apply** (Ctrl+Enter) and confirm in the review dialog. Reverts run first, then applies in catalog order, so the power plan is created before its settings.
-- A restore point is created before the first apply. Every original registry value is journaled. **Undo everything** first reverts ArchTweaker's non-registry changes (power plan, commands, tasks, timer service, hosts block), then restores each registry value exactly. **Undo last apply** reverts just the most recent batch.
+- Flip the toggles, then click **Apply** (Ctrl+Enter) and confirm in the review dialog. ArchTweaker reverts first, then applies in catalog order, so it makes the power plan before its settings.
+- ArchTweaker makes a restore point before the first apply, and records every original registry value in its journal.
+- **Undo everything** first reverts the changes outside the registry (power plan, commands, tasks, timer service, hosts block). Then it restores each registry value exactly.
+- **Undo last apply** reverts only the most recent batch.
 - Per-device and power-plan tweaks store each device's or setting's own previous value and restore it when unticked.
 - Drift guard: if a Windows update, a driver or another program sets an applied tweak back, a bar says so and "Re-apply them" fixes it.
 
@@ -91,9 +98,9 @@ ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.at
 **Tools & backup → Check for updates** reads [`latest.json`](latest.json) from this repository. The file is signed with RSA-3072 (SHA-256). The app holds only the public key, and it refuses a manifest with a bad signature, an older serial, or a download address outside GitHub. It then checks the SHA-256 of the downloaded exe before it replaces itself. Details: [ADR-0005](docs/adr/0005-self-update-trust-model.md) and [ADR-0008](docs/adr/0008-signed-update-manifest.md).
 
 ## Safety
-- Every registry change is journaled with its original value; **Undo everything** restores it exactly ([ADR-0002](docs/adr/0002-journal-based-exact-undo.md)).
-- A Windows restore point is made before the first apply.
-- Deleted registry keys are exported to a `.reg` file first. If the export fails, nothing is deleted.
+- The journal keeps the original value of every registry change. **Undo everything** restores it exactly ([ADR-0002](docs/adr/0002-journal-based-exact-undo.md)).
+- ArchTweaker makes a Windows restore point before the first apply.
+- Before it deletes a registry key, ArchTweaker exports it to a `.reg` file. If the export fails, it deletes nothing.
 - The cleaner deletes only files on an allowlist of known-safe paths ([ADR-0003](docs/adr/0003-winapp2-allowlist-file-only-cleaner.md)).
 - Lite mode hides every tweak above "safe". Pro shows a disclaimer first and can have a PIN.
 
@@ -102,7 +109,7 @@ ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.at
 
 **On Linux (Mono):**
 ```sh
-bash tools/build-win.sh 3.48.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
+bash tools/build-win.sh 3.49.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
 sh tools/run-tests.sh                                   # unit tests, must end "N passed, 0 failed"
 ```
 The code is C# 5 so that the compiler in the box on Windows can build it ([ADR-0001](docs/adr/0001-mono-build-against-dotnet45-refs.md)). CI builds and tests on Windows Server 2022 and 2025 ([.github/workflows/windows.yml](.github/workflows/windows.yml)).
@@ -123,14 +130,14 @@ The code is C# 5 so that the compiler in the box on Windows can build it ([ADR-0
 | `tools` | Build, tests, signer, generators |
 
 ## Translations
-English, Russian (Русский), German (Deutsch), Spanish (Español) and Italian (Italiano) are built in. Windows starts ArchTweaker in your display language when it has a table, and Settings → Language switches it. To add your language, see [docs/TRANSLATING.md](docs/TRANSLATING.md): one table file, no code change.
+The app has English, Russian (Русский), German (Deutsch), Spanish (Español) and Italian (Italiano). Windows starts ArchTweaker in your display language when it has a table, and Settings → Language switches it. To add your language, see [docs/TRANSLATING.md](docs/TRANSLATING.md): one table file, no code change.
 
 ## Credits
-Several device, power-plan and registry tweaks are adapted from the WinSux scripts by FR33THY (MIT License). Each was re-implemented with live detection and an exact undo. Research sources: Microsoft power-settings and StorNVMe power documentation, Intel Wi-Fi roaming guidance, djdallmann/GamingPCSetup, valleyofdoom/PC-Tuning, Blur Busters forums, heise/Neowin (native NVMe).
+Several device, power-plan and registry tweaks come from the WinSux scripts by FR33THY (MIT License). ArchTweaker implements each again, with live detection and an exact undo. Research sources: Microsoft power-settings and StorNVMe power documentation, Intel Wi-Fi roaming guidance, djdallmann/GamingPCSetup, valleyofdoom/PC-Tuning, Blur Busters forums, heise/Neowin (native NVMe).
 
 ## Notes
 - Command tweaks run once when applied. Their checkbox shows what ArchTweaker applied.
-- Defender may flag the hosts blocker (HostsFileHijack). That's expected for any hosts file that blocks Microsoft domains.
-- 'Disable Defender real-time' needs Tamper Protection off first.
-- Removed apps and cleaned files can't be restored by Undo.
+- Defender can flag the hosts blocker (HostsFileHijack). That's expected for any hosts file that blocks Microsoft domains.
+- 'Turn off Defender real-time protection' needs Tamper Protection off first.
+- Undo can't bring back removed apps or cleaned files.
 - Log: `C:\ProgramData\ArchTweaker\archtweaker.log`

@@ -201,7 +201,7 @@ namespace ArchTweaker
                     var ln = Link(S(c, "DeviceID"));
                     if (ln[0] <= 0) continue;
                     var it = new AuditItem { Area = "Storage", Check = L.F("PCIe link: {0}", name), Value = L.F("{0} x{1} (drive supports {2} x{3})", LinkGen(ln[0]), ln[1], LinkGen(ln[2]), ln[3]) };
-                    if ((ln[3] > 0 && ln[1] < ln[3]) || (ln[2] > 0 && ln[0] < ln[2])) { it.Level = Level.Tip; it.Fix = L.T("The drive runs below its own link. It may sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached."); }
+                    if ((ln[3] > 0 && ln[1] < ln[3]) || (ln[2] > 0 && ln[0] < ln[2])) { it.Level = Level.Tip; it.Fix = L.T("The drive runs below its own link. It can sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached."); }
                     else it.Level = Level.Good;
                     o.Add(it);
                 }

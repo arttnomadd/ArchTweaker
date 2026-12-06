@@ -26,11 +26,11 @@ namespace ArchTweaker
             { "defender", "Real-time virus scanning. Without another antivirus, malware runs unnoticed." },
             { "vbs", "Kernel exploit protection (Memory Integrity). Some anti-cheats on Windows 11 refuse to start without it." },
             { "cmd_hypervisor", "WSL2, Docker, Hyper-V, Windows Sandbox, Memory Integrity, and anti-cheats that need virtualization." },
-            { "gd_writecache", "Data safety on power loss. A power cut or crash can corrupt files that were just written, or the whole file system." },
-            { "gd_nvme", "Vendor SSD tools and some backup apps may not see the drive. A Windows update can switch it back, or fail to boot with it." },
+            { "gd_writecache", "Data safety on power loss. A power cut or crash can corrupt files that Windows wrote a moment before, or the whole file system." },
+            { "gd_nvme", "Vendor SSD tools and some backup apps can fail to see the drive. A Windows update can switch it back, or fail to boot with it." },
             { "net_ipv6off", "Networks and services that need IPv6: some ISPs, Xbox networking (Teredo), DirectAccess and parts of Windows that Microsoft only tests with IPv6 on." },
             { "pp_idle", "Cooling and power. Cores never rest, so temperatures and fan noise rise, laptops drain fast, and boost clocks can drop." },
-            { "pp_modernstandby", "Sleep, on PCs whose firmware has no S3 sleep: the PC may not sleep at all, or not wake properly." },
+            { "pp_modernstandby", "Sleep, on PCs whose firmware has no S3 sleep: the PC can fail to sleep, or fail to wake properly." },
             { "il_keyboard_lockout", "The keyboard everywhere, not only in games: the Windows key and Alt+Tab stop working, media keys stop, and Esc types '='." },
         };
 

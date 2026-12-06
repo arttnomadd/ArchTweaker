@@ -84,7 +84,7 @@ static class L10nTests
         T.Eq(L.T("5 changes applied"), "5 изменений применено", "plural pattern");
         T.Eq(L.T("2 changes applied · 1 needs a restart"), "2 изменения применены · 1 требует перезагрузки", "nested patterns");
         T.Eq(L.T("Freed 94.4 MB."), "Освобождено 94.4 МБ.", "pattern keeps the number, unit translated");
-        T.Eq(L.T("• Enable Game Mode\n• Disable hibernation"), "• Включить игровой режим\n• Отключить гибернацию", "list lines");
+        T.Eq(L.T("• Enable Game Mode\n• Turn off hibernation"), "• Включить игровой режим\n• Отключить гибернацию", "list lines");
         T.Eq(L.T("Background recording: On (Game DVR)"), "Фоновая запись: Вкл. (Game DVR)", "label: value");
         T.Eq(L.T("C:\\Windows\\Temp"), "C:\\Windows\\Temp", "data stays");
     }); }

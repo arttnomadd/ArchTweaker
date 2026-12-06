@@ -89,14 +89,14 @@ StevenBlack unified (adware + malware)	StevenBlack unificada (adware + malware)
 Merges AdAway, Peter Lowe, Dan Pollock, URLhaus and more into one de-duplicated list. The most complete single hosts file. Already includes the three lists above.	Une AdAway, Peter Lowe, Dan Pollock, URLhaus y más en una lista sin duplicados. El archivo hosts individual más completo. Ya incluye las tres listas de arriba.
 Large list. Fine on most PCs. If the first lookups after boot are slow, use the three small lists above.	Lista grande. Bien en la mayoría de los PC. Si las primeras consultas tras el arranque son lentas, usa las tres listas pequeñas de arriba.
 Ads, tracking, metrics and some badware, curated to avoid breaking sites (""should not lead to any restrictions"").	Anuncios, rastreo, métricas y algo de badware, seleccionados para no romper sitios (""should not lead to any restrictions"").
-Very large (≈164k with subdomains): Windows' DNS Client may use high CPU and lookups can stall. Pick this OR StevenBlack, not both.	Muy grande (≈164k con subdominios): el cliente DNS de Windows puede usar mucha CPU y las consultas pueden bloquearse. Elige esta O StevenBlack, no ambas.
+Very large (≈164k with subdomains): Windows' DNS Client can use high CPU and lookups can stall. Pick this OR StevenBlack, not both.	Muy grande (≈164k con subdominios): el cliente DNS de Windows puede usar mucha CPU y las consultas pueden bloquearse. Elige esta O StevenBlack, no ambas.
 ArchTweaker telemetry starter	Lista básica de telemetría de ArchTweaker
 The 20 core Windows telemetry endpoints from earlier versions. Built in, no download.	Los 20 puntos de telemetría principales de Windows de versiones anteriores. Integrada, sin descarga.
-Contains Microsoft domains: Defender may report 'HostsFileHijack'.	Contiene dominios de Microsoft: Defender puede avisar de 'HostsFileHijack'.
+Contains Microsoft domains: Defender can report 'HostsFileHijack'.	Contiene dominios de Microsoft: Defender puede avisar de 'HostsFileHijack'.
 Windows telemetry hosts found by capturing real Windows traffic. Leaves Windows Update alone. It last changed in May 2022. HaGeZi Windows/Office below gets updates every day.	Hosts de telemetría de Windows encontrados capturando tráfico real de Windows. No toca Windows Update. Cambió por última vez en mayo de 2022. HaGeZi Windows/Office, abajo, se actualiza cada día.
 HaGeZi Windows/Office tracker	Rastreadores de Windows/Office de HaGeZi
 Actively maintained list of Windows and Office telemetry (Application Insights, Office telemetry, Bing APIs…).	Lista mantenida activamente de la telemetría de Windows y Office (Application Insights, telemetría de Office, API de Bing…).
-Contains Microsoft domains: Defender may report 'HostsFileHijack'. Some Office/Store features may stop reporting status.	Contiene dominios de Microsoft: Defender puede avisar de 'HostsFileHijack'. Algunas funciones de Office/Store pueden dejar de informar su estado.
+Contains Microsoft domains: Defender can report 'HostsFileHijack'. Some Office/Store features can stop reporting status.	Contiene dominios de Microsoft: Defender puede avisar de 'HostsFileHijack'. Algunas funciones de Office/Store pueden dejar de informar su estado.
 URLhaus malware domains (online only)	Dominios de malware de URLhaus (solo en línea)
 Domains that serve malware now, from abuse.ch URLhaus. The list has only active entries, so it stays small.	Dominios que sirven malware ahora, de abuse.ch URLhaus. La lista solo tiene entradas activas, así que se mantiene pequeña.
 Phishing domains	Dominios de phishing
@@ -128,7 +128,7 @@ not blocked by your hosts file.	no bloqueado por tu archivo hosts.
  Allowed by your allowlist (	 Permitido por tu lista de permitidos (
  Skipped because 'leave out Microsoft domains' is on.	 Omitido porque 'omitir dominios de Microsoft' está activado.
  domains	 dominios
- Microsoft domain(s) included, so Defender may report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file.	 Incluye dominio(s) de Microsoft, así que Defender puede avisar de 'HostsFileHijack': elige 'Permitir en el dispositivo', porque 'Quitar' restablece todo el archivo hosts.
+ Microsoft domain(s) included, so Defender can report 'HostsFileHijack': choose 'Allow on device', because 'Remove' resets the whole hosts file.	 Incluye dominio(s) de Microsoft, así que Defender puede avisar de 'HostsFileHijack': elige 'Permitir en el dispositivo', porque 'Quitar' restablece todo el archivo hosts.
 Tasks	Tareas
 Graphics	Gráficos
 Network	Red
@@ -206,7 +206,7 @@ Xbox Live auth — needed for Game Pass / Xbox app	Autenticación de Xbox Live �
 Xbox cloud saves	Partidas guardadas en la nube de Xbox
 Xbox Live networking	Red de Xbox Live
 Xbox accessory management	Gestión de accesorios Xbox
-Delivery Optimization — Store downloads may slow	Optimización de distribución — las descargas de la Store pueden ir más lentas
+Delivery Optimization — Store downloads can slow	Optimización de distribución — las descargas de la Store pueden ir más lentas
 Offline Files	Archivos sin conexión
 AllJoyn IoT router	Enrutador IoT AllJoyn
 Parental controls	Control parental
@@ -365,7 +365,7 @@ Game DVR records constantly in the background and windowed-game optimizations gi
 Recording is off and windowed games use the flip model.	La grabación está desactivada y los juegos en ventana usan el modelo flip.
 This PC (auto)	Este PC (automático)
 NVMe: no idle power states (APST latency tolerance 0)	NVMe: sin estados de energía en reposo (tolerancia de latencia APST 0)
-Sets both NVMe power-state transition latency tolerances to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.	Pone a 0 ms las dos tolerancias de latencia de transición de estado de energía de NVMe y a 0 el tiempo de espera secundario. Así StorNVMe nunca elige un estado de energía no operativo. 'Los discos nunca se apagan' solo cubre el tiempo de espera principal; este ajuste cubre el resto. También desactiva el modo permisivo no operativo.
+Sets both latency tolerances for NVMe power-state changes to 0 ms and the secondary idle timeout to 0. Then StorNVMe never picks a non-operational power state. 'Disks never power down' only covers the primary idle timeout, and this tweak covers the rest. It also turns off non-operational permissive mode.	Pone a 0 ms las dos tolerancias de latencia de transición de estado de energía de NVMe y a 0 el tiempo de espera secundario. Así StorNVMe nunca elige un estado de energía no operativo. 'Los discos nunca se apagan' solo cubre el tiempo de espera principal; este ajuste cubre el resto. También desactiva el modo permisivo no operativo.
 From Microsoft's StorNVMe power documentation: after the idle timeout, the driver picks the deepest state whose entry + exit latency fits within the tolerance. A tolerance of 0 means no state fits.	De la documentación de energía de StorNVMe de Microsoft: tras el tiempo de espera, el controlador elige el estado más profundo cuya latencia de entrada + salida cabe en la tolerancia. Una tolerancia de 0 significa que no cabe ningún estado.
 No away mode, no networking in standby	Sin modo ausente ni red en espera
 Turns off Away Mode (a fake 'sleep' that keeps the PC running with the screen off). Also turns off network connectivity during standby, so the PC can't wake for updates or sync.	Desactiva el modo ausente (un falso 'reposo' que mantiene el PC funcionando con la pantalla apagada). También desactiva la conectividad de red en espera, así el PC no puede despertar para actualizaciones o sincronización.
@@ -884,7 +884,7 @@ Leftovers — 	Restos —
 Remove checked	Quitar marcados
 Comfortable size for Windows	Tamaño cómodo para Windows
 Large: watch for slow first lookups after boot	Grande: atento a consultas iniciales lentas tras el arranque
-Very large: Windows' DNS Client may use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.	Muy grande: el cliente DNS de Windows puede usar mucha CPU y las consultas pueden bloquearse. Para listas tan grandes, el ajuste DNS de AdGuard (Internet y red) bloquea en el servidor DNS.
+Very large: Windows' DNS Client can use high CPU and lookups can stall. For lists this big, the AdGuard DNS tweak (Internet & Network) blocks at the DNS server instead.	Muy grande: el cliente DNS de Windows puede usar mucha CPU y las consultas pueden bloquearse. Para listas tan grandes, el ajuste DNS de AdGuard (Internet y red) bloquea en el servidor DNS.
 About 	Unos 
  domains. 	 dominios. 
  domains, built in	 dominios, integrados
@@ -910,7 +910,7 @@ My blocked domains	Mis dominios bloqueados
 Always blocked, even if they're on an allowlist. One per line.	Siempre bloqueados, aunque estén en una lista de permitidos. Uno por línea.
 Always allowed	Siempre permitidos
 So the blocker can't break Windows Update, the network-status icon, Microsoft sign-in or its own list downloads: 	Para que el bloqueador no rompa Windows Update, el icono de estado de red, el inicio de sesión de Microsoft ni sus propias descargas de listas: 
-Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser may be using its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'.	Consejo: si un sitio bloqueado aún carga en Chrome, Edge o Firefox, el navegador puede usar su propio DNS seguro. Desactívalo en el navegador o marca 'Bloquear el DNS cifrado de los navegadores'.
+Tip: if a blocked site still loads in Chrome, Edge or Firefox, the browser probably uses its own secure DNS. Turn it off in the browser, or tick 'Block browsers' encrypted DNS'.	Consejo: si un sitio bloqueado aún carga en Chrome, Edge o Firefox, el navegador puede usar su propio DNS seguro. Desactívalo en el navegador o marca 'Bloquear el DNS cifrado de los navegadores'.
 Creating the weekly update task…	Creando la tarea de actualización semanal…
 Removing the weekly update task…	Quitando la tarea de actualización semanal…
 Checking 	Comprobando 
@@ -1023,7 +1023,7 @@ Rebuild icon cache	Reconstruir caché de iconos
 Clear Store cache (wsreset)	Vaciar caché de la Store (wsreset)
 Reset network stack	Restablecer la pila de red
 Reset the network stack?	¿Restablecer la pila de red?
-Resets Winsock and TCP/IP to Windows defaults. A static IP or custom DNS may need to be set again. Restart Windows afterwards.	Restablece Winsock y TCP/IP a los valores de Windows. Puede que tengas que volver a configurar una IP estática o un DNS propio. Reinicia Windows después.
+Resets Winsock and TCP/IP to Windows defaults. Set a static IP or custom DNS again if you had one. Restart Windows afterwards.	Restablece Winsock y TCP/IP a los valores de Windows. Puede que tengas que volver a configurar una IP estática o un DNS propio. Reinicia Windows después.
 Reset network	Restablecer red
 Resetting network…	Restableciendo la red…
 Rebuild performance counters	Reconstruir contadores de rendimiento
@@ -1039,7 +1039,7 @@ Exporting power plan…	Exportando plan de energía…
 Power plan|*.pow|All files|*.*	Plan de energía|*.pow|Todos los archivos|*.*
 Importing power plan…	Importando plan de energía…
 This profile comes from different hardware	Este perfil viene de otro hardware
-Some tweaks may not apply or may not suit this PC. Review them before you apply.	Algunos ajustes pueden no aplicarse o no ser adecuados para este PC. Revísalos antes de aplicar.
+Some tweaks can fail to apply or not suit this PC. Review them before you apply.	Algunos ajustes pueden no aplicarse o no ser adecuados para este PC. Revísalos antes de aplicar.
 Copy to clipboard	Copiar al portapapeles
 Reading hardware…	Leyendo el hardware…
 State	Estado
@@ -1174,7 +1174,7 @@ A few fewer filter drivers on every packet (µs per packet). Mostly theoretical;
 A site that briefly failed works again instantly instead of after up to 15 min.	Un sitio que falló brevemente vuelve a funcionar al instante en vez de tras hasta 15 min.
 A site that was briefly down works again immediately, instead of staying 'not found' for up to 15 minutes.	Un sitio que estuvo caído brevemente vuelve a funcionar enseguida, en lugar de seguir como 'no encontrado' hasta 15 minutos.
 AMD GPU	GPU AMD
-AMD: disable ULPS (Ultra Low Power State)	AMD: desactivar ULPS (Ultra Low Power State)
+AMD: turn off ULPS (Ultra Low Power State)	AMD: desactivar ULPS (Ultra Low Power State)
 Add 'End task' to taskbar right-click	Añadir 'Finalizar tarea' al clic derecho de la barra de tareas
 Add 'Kill not-responding apps' to desktop right-click	Añadir 'Cerrar apps que no responden' al clic derecho del escritorio
 Add 'Reboot to BIOS/UEFI' to desktop right-click	Añadir 'Reiniciar en BIOS/UEFI' al clic derecho del escritorio
@@ -1238,75 +1238,75 @@ Devices can't wake the PC	Los dispositivos no pueden despertar el PC
 Diagnostic Policy and host services. Windows troubleshooters and 'Network diagnostics' stop working.	Directiva de diagnóstico y servicios de host. Los solucionadores de problemas de Windows y el 'Diagnóstico de red' dejan de funcionar.
 Diagnostic info only.	Solo información de diagnóstico.
 Diagnostics only.	Solo diagnóstico.
-Disable 8.3 short-name creation	Desactivar la creación de nombres cortos 8.3
-Disable Aero Shake	Desactivar Aero Shake
-Disable Bing / web results in Start search	Desactivar Bing / resultados web en la búsqueda de Inicio
+Turn off 8.3 short-name creation	Desactivar la creación de nombres cortos 8.3
+Turn off Aero Shake	Desactivar Aero Shake
+Turn off Bing / web results in Start search	Desactivar Bing / resultados web en la búsqueda de Inicio
 Disable Bluetooth services	Desactivar los servicios Bluetooth
-Disable CPU core parking	Desactivar el aparcamiento de núcleos de la CPU
-Disable CPU idle states (C-states) — EXTREME	Desactivar los estados de reposo de la CPU (C-states) — EXTREMO
+Turn off CPU core parking	Desactivar el aparcamiento de núcleos de la CPU
+Turn off CPU idle states (C-states) — EXTREME	Desactivar los estados de reposo de la CPU (C-states) — EXTREMO
 Disable Connected Devices Platform	Desactivar la Plataforma de dispositivos conectados
-Disable Copilot	Desactivar Copilot
-Disable Cortana	Desactivar Cortana
-Disable Customer Experience Improvement Program	Desactivar el Programa para la mejora de la experiencia del usuario
-Disable Data Execution Prevention (DEP)	Desactivar la Prevención de ejecución de datos (DEP)
-Disable Defender real-time protection (policy)	Desactivar la protección en tiempo real de Defender (directiva)
-Disable Delivery Optimization P2P upload	Desactivar la subida P2P de Optimización de distribución
-Disable Fast Startup	Desactivar el Inicio rápido
-Disable Fault Tolerant Heap	Desactivar Fault Tolerant Heap
-Disable Game DVR background recording	Desactivar la grabación en segundo plano de Game DVR
+Turn off Copilot	Desactivar Copilot
+Turn off Cortana	Desactivar Cortana
+Turn off Customer Experience Improvement Program	Desactivar el Programa para la mejora de la experiencia del usuario
+Turn off Data Execution Prevention (DEP)	Desactivar la Prevención de ejecución de datos (DEP)
+Turn off Defender real-time protection (policy)	Desactivar la protección en tiempo real de Defender (directiva)
+Turn off Delivery Optimization P2P upload	Desactivar la subida P2P de Optimización de distribución
+Turn off Fast Startup	Desactivar el Inicio rápido
+Turn off Fault Tolerant Heap	Desactivar Fault Tolerant Heap
+Turn off Game DVR background recording	Desactivar la grabación en segundo plano de Game DVR
 Disable Hyper-V guest integration services	Desactivar los servicios de integración de invitado de Hyper-V
-Disable IPv6 on all adapters	Desactivar IPv6 en todos los adaptadores
-Disable LLMNR	Desactivar LLMNR
-Disable Memory Integrity / VBS	Desactivar Integridad de memoria / VBS
-Disable Modern Standby (S0) → classic S3 sleep	Desactivar Modern Standby (S0) → suspensión S3 clásica
-Disable Multiplane Overlay (MPO)	Desactivar Multiplane Overlay (MPO)
-Disable NTFS last-access timestamps	Desactivar las marcas de último acceso de NTFS
-Disable Nagle's algorithm (TCP no-delay)	Desactivar el algoritmo de Nagle (TCP no-delay)
-Disable NetBIOS over TCP/IP	Desactivar NetBIOS sobre TCP/IP
-Disable Power Throttling	Desactivar la limitación de energía
-Disable Recall / AI snapshots	Desactivar Recall / instantáneas de IA
-Disable Remote Assistance	Desactivar Asistencia remota
+Turn off IPv6 on all adapters	Desactivar IPv6 en todos los adaptadores
+Turn off LLMNR	Desactivar LLMNR
+Turn off Memory Integrity / VBS	Desactivar Integridad de memoria / VBS
+Turn off Modern Standby (S0) → classic S3 sleep	Desactivar Modern Standby (S0) → suspensión S3 clásica
+Turn off Multiplane Overlay (MPO)	Desactivar Multiplane Overlay (MPO)
+Turn off NTFS last-access timestamps	Desactivar las marcas de último acceso de NTFS
+Turn off Nagle's algorithm (TCP no-delay)	Desactivar el algoritmo de Nagle (TCP no-delay)
+Turn off NetBIOS over TCP/IP	Desactivar NetBIOS sobre TCP/IP
+Turn off Power Throttling	Desactivar la limitación de energía
+Turn off Recall / AI snapshots	Desactivar Recall / instantáneas de IA
+Turn off Remote Assistance	Desactivar Asistencia remota
 Disable Remote Desktop & remote access services	Desactivar Escritorio remoto y servicios de acceso remoto
-Disable Reserved Storage	Desactivar el almacenamiento reservado
-Disable SMBv1 server	Desactivar el servidor SMBv1
-Disable SmartScreen for apps & files	Desactivar SmartScreen para apps y archivos
-Disable Spectre / Meltdown OS mitigations	Desactivar las mitigaciones de Spectre / Meltdown del SO
-Disable Sticky Keys shortcut (Shift ×5)	Desactivar el atajo de Teclas especiales (Mayús ×5)
-Disable Storage Sense auto-cleanup	Desactivar la limpieza automática del Sensor de almacenamiento
+Turn off Reserved Storage	Desactivar el almacenamiento reservado
+Turn off SMBv1 server	Desactivar el servidor SMBv1
+Turn off SmartScreen for apps & files	Desactivar SmartScreen para apps y archivos
+Turn off Spectre / Meltdown OS mitigations	Desactivar las mitigaciones de Spectre / Meltdown del SO
+Turn off Sticky Keys shortcut (Shift ×5)	Desactivar el atajo de Teclas especiales (Mayús ×5)
+Turn off Storage Sense auto-cleanup	Desactivar la limpieza automática del Sensor de almacenamiento
 Disable SysMain (Superfetch)	Desactivar SysMain (Superfetch)
-Disable User Account Control (UAC) entirely	Desactivar por completo el Control de cuentas de usuario (UAC)
-Disable Widgets / News and Interests	Desactivar Widgets / Noticias e intereses
-Disable Windows Error Reporting	Desactivar el Informe de errores de Windows
-Disable Windows Firewall	Desactivar el Firewall de Windows
-Disable Windows Search indexing	Desactivar la indexación de Windows Search
-Disable Xbox Game Bar overlay	Desactivar la superposición de Xbox Game Bar
+Turn off User Account Control (UAC) entirely	Desactivar por completo el Control de cuentas de usuario (UAC)
+Turn off Widgets / News and Interests	Desactivar Widgets / Noticias e intereses
+Turn off Windows Error Reporting	Desactivar el Informe de errores de Windows
+Turn off Windows Firewall	Desactivar el Firewall de Windows
+Turn off Windows Search indexing	Desactivar la indexación de Windows Search
+Turn off Xbox Game Bar overlay	Desactivar la superposición de Xbox Game Bar
 Disable Xbox cloud-save task	Desactivar la tarea de guardado en la nube de Xbox
 Disable Xbox services	Desactivar los servicios de Xbox
-Disable active connectivity probes (NCSI)	Desactivar las sondas activas de conectividad (NCSI)
-Disable activity history / Timeline	Desactivar el historial de actividad / Escala de tiempo
-Disable ads, suggestions and silent app installs	Desactivar anuncios, sugerencias e instalaciones silenciosas de apps
-Disable advertising ID	Desactivar el ID de publicidad
-Disable automatic folder-type discovery	Desactivar la detección automática del tipo de carpeta
-Disable automatic maintenance	Desactivar el mantenimiento automático
+Turn off active connectivity probes (NCSI)	Desactivar las sondas activas de conectividad (NCSI)
+Turn off activity history / Timeline	Desactivar el historial de actividad / Escala de tiempo
+Turn off ads, suggestions and silent app installs	Desactivar anuncios, sugerencias e instalaciones silenciosas de apps
+Turn off advertising ID	Desactivar el ID de publicidad
+Turn off automatic folder-type discovery	Desactivar la detección automática del tipo de carpeta
+Turn off automatic maintenance	Desactivar el mantenimiento automático
 Disable background apps	Desactivar las apps en segundo plano
 Disable diagnostic services	Desactivar los servicios de diagnóstico
-Disable fullscreen optimizations globally	Desactivar las optimizaciones de pantalla completa globalmente
-Disable hibernation	Desactivar la hibernación
-Disable inking & typing personalization	Desactivar la personalización de entrada manuscrita y escritura
-Disable location access	Desactivar el acceso a la ubicación
-Disable memory compression	Desactivar la compresión de memoria
-Disable mouse acceleration	Desactivar la aceleración del ratón
-Disable multicast DNS (mDNS) responder	Desactivar el respondedor DNS multicast (mDNS)
-Disable network throttling	Desactivar la limitación de red
+Turn off fullscreen optimizations globally	Desactivar las optimizaciones de pantalla completa globalmente
+Turn off hibernation	Desactivar la hibernación
+Turn off inking & typing personalization	Desactivar la personalización de entrada manuscrita y escritura
+Turn off location access	Desactivar el acceso a la ubicación
+Turn off memory compression	Desactivar la compresión de memoria
+Turn off mouse acceleration	Desactivar la aceleración del ratón
+Turn off multicast DNS (mDNS) responder	Desactivar el respondedor DNS multicast (mDNS)
+Turn off network throttling	Desactivar la limitación de red
 Disable non-essential scheduled tasks	Desactivar tareas programadas no esenciales
 Disable non-essential services	Desactivar servicios no esenciales
-Disable prefetch & app pre-launch (SuperFetch features)	Desactivar prefetch y preinicio de apps (funciones de SuperFetch)
+Turn off prefetch & app pre-launch (SuperFetch features)	Desactivar prefetch y preinicio de apps (funciones de SuperFetch)
 Disable printing services	Desactivar los servicios de impresión
-Disable search highlights	Desactivar los resaltados de búsqueda
-Disable tailored experiences	Desactivar las experiencias personalizadas
+Turn off search highlights	Desactivar los resaltados de búsqueda
+Turn off tailored experiences	Desactivar las experiencias personalizadas
 Disable telemetry scheduled tasks	Desactivar las tareas programadas de telemetría
 Disable touch keyboard & handwriting service	Desactivar el servicio de teclado táctil y escritura a mano
-Disable transparency effects	Desactivar los efectos de transparencia
+Turn off transparency effects	Desactivar los efectos de transparencia
 DisablePagingExecutive: kernel code is never paged to disk. Only for 16 GB+ RAM.	DisablePagingExecutive: el código del kernel nunca se pagina a disco. Solo para 16 GB+ de RAM.
 Disables NVIDIA's telemetry and crash-report scheduled tasks (NvTmRep, NvTmMon), its daily driver-update and profile-updater checks, and the old NvTelemetryContainer service. Game profiles and the driver itself stay the same. Check for driver updates yourself.	Desactiva las tareas programadas de telemetría e informes de bloqueo de NVIDIA (NvTmRep, NvTmMon), sus comprobaciones diarias de actualizaciones de controlador y perfiles, y el antiguo servicio NvTelemetryContainer. Los perfiles de juegos y el propio controlador no cambian. Busca tú las actualizaciones del controlador.
 Disables Start menu app-launch tracking.	Desactiva el seguimiento de inicios de apps del menú Inicio.
@@ -1453,7 +1453,7 @@ NVIDIA GPU with NVIDIA's scheduled tasks	GPU NVIDIA con las tareas programadas d
 NVIDIA driver	Controlador NVIDIA
 NVIDIA: PhysX on GPU, no tray icon, developer settings	NVIDIA: PhysX en la GPU, sin icono en la bandeja, ajustes de desarrollador
 NVIDIA: cap frame rate 3 below refresh (G-Sync / VRR)	NVIDIA: limitar los fotogramas a 3 por debajo de la frecuencia (G-Sync / VRR)
-NVIDIA: disable HDCP	NVIDIA: desactivar HDCP
+NVIDIA: turn off HDCP	NVIDIA: desactivar HDCP
 NVIDIA: lock highest performance state (P0)	NVIDIA: fijar el estado de máximo rendimiento (P0)
 NVIDIA: low latency mode = On	NVIDIA: modo de baja latencia = Activado
 NVIDIA: power management mode = Prefer maximum performance	NVIDIA: modo de control de energía = Preferir rendimiento máximo
@@ -1610,7 +1610,7 @@ Sets FontSmoothingType = 1 (standard). Revert puts it back to 2 (ClearType). Sig
 Sets LinkResolveIgnoreLinkInfo, NoResolveSearch and NoResolveTrack. Shortcuts that still point at a valid target work as before.	Define LinkResolveIgnoreLinkInfo, NoResolveSearch y NoResolveTrack. Los accesos directos que aún apuntan a un destino válido funcionan como antes.
 Sets diagnostic data to the lowest level allowed by your edition and disables the Connected User Experiences (DiagTrack) and WAP push services.	Pone los datos de diagnóstico en el nivel más bajo que permite tu edición y desactiva los servicios de Experiencias del usuario conectadas (DiagTrack) y push WAP.
 Sets the boot flag nx = AlwaysOff. A few very old 32-bit games run slightly faster without DEP checks. Modern 64-bit games see no difference. It removes a real exploit mitigation. It only applies if Secure Boot is off in the BIOS.	Pone el indicador de arranque nx = AlwaysOff. Algunos juegos de 32 bits muy antiguos van un poco más rápido sin comprobaciones DEP. Los juegos modernos de 64 bits no notan diferencia. Quita una mitigación real contra exploits. Solo se aplica si Secure Boot está desactivado en la BIOS.
-Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. Competitive players who want uncapped fps should leave this off.	Pone la frecuencia máxima de fotogramas del controlador en tu frecuencia menos 3 (por ejemplo 237 FPS a 240 Hz). Así la GPU se mantiene dentro del rango G-Sync / FreeSync y nunca cae en el retraso de V-Sync. Solo útil en una pantalla de frecuencia variable. Los jugadores competitivos que quieren FPS sin límite deberían dejarlo desactivado.
+Sets the driver's Max frame rate to your refresh rate minus 3 (for example 237 fps at 240 Hz). Then the GPU stays inside the G-Sync / FreeSync range and never hits V-Sync lag. Only useful on a variable-refresh display. For uncapped fps in competitive play, leave this off.	Pone la frecuencia máxima de fotogramas del controlador en tu frecuencia menos 3 (por ejemplo 237 FPS a 240 Hz). Así la GPU se mantiene dentro del rango G-Sync / FreeSync y nunca cae en el retraso de V-Sync. Solo útil en una pantalla de frecuencia variable. Los jugadores competitivos que quieren FPS sin límite deberían dejarlo desactivado.
 Sets the driver's global 3D profile so games hold high GPU clocks. The default 'Normal' (optimal power) can drop clocks between frames in light or CPU-bound games. Desktop and video still downclock. Same as NVIDIA Control Panel → Manage 3D settings → Power management mode.	Configura el perfil 3D global del controlador para que los juegos mantengan relojes altos de GPU. El valor predeterminado 'Normal' (energía óptima) puede bajar los relojes entre fotogramas en juegos ligeros o limitados por CPU. El escritorio y el vídeo siguen bajando el reloj. Igual que Panel de control de NVIDIA → Administrar configuración 3D → Modo de control de energía.
 Sets the svchost split threshold to your RAM size, cutting about 80 svchost.exe processes down to about 30. Lowers overhead. Needs a restart.	Pone el umbral de división de svchost en el tamaño de tu RAM, lo que reduce unos 80 procesos svchost.exe a unos 30. Reduce la sobrecarga. Necesita reinicio.
 Shaking a window no longer minimises all the others.	Agitar una ventana ya no minimiza todas las demás.
@@ -1662,7 +1662,7 @@ Stops a frozen app with a keyboard/mouse hook from freezing your input for up to
 Stops apps from using your advertising ID for personalized ads.	Impide que las apps usen tu ID de publicidad para anuncios personalizados.
 Stops background indexing. Start search still works, but searching file contents is slower.	Detiene la indexación en segundo plano. La búsqueda de Inicio sigue funcionando, pero buscar en el contenido de los archivos es más lento.
 Stops mouse, keyboard and headset dropouts after idle (≈5–50 ms wake on suspend). Consistency fix, not FPS.	Evita cortes de ratón, teclado y auriculares tras la inactividad (≈5–50 ms al despertar de la suspensión). Arreglo de consistencia, no de FPS.
-Stops pinging msftconnecttest.com. Side effect: the network icon may show 'No internet' even though you're online.	Deja de hacer ping a msftconnecttest.com. Efecto secundario: el icono de red puede mostrar 'Sin internet' aunque estés conectado.
+Stops pinging msftconnecttest.com. Side effect: the network icon can show 'No internet' even though you're online.	Deja de hacer ping a msftconnecttest.com. Efecto secundario: el icono de red puede mostrar 'Sin internet' aunque estés conectado.
 Stops prefetch/pre-launch background disk and CPU work and frees a little RAM. You notice it mostly on HDDs. Near zero on NVMe like yours.	Detiene el trabajo de disco y CPU en segundo plano de prefetch/preinicio y libera algo de RAM. Se nota sobre todo en HDD. Casi cero en NVMe como el tuyo.
 Stops hidden slow-down shims on apps that crashed before. Can restore a few % in those apps. 0 % in other apps.	Detiene los shims ocultos que ralentizan apps que se bloquearon antes. Puede devolver algún % en esas apps. 0 % en las demás.
 Stops the AMD GPU (or the secondary GPU in multi-GPU setups) from dropping into its deepest sleep state. That state can cause wake-up stutter, black screens and overclock-tool problems.	Impide que la GPU AMD (o la GPU secundaria en configuraciones multi-GPU) entre en su estado de suspensión más profundo. Ese estado puede causar tirones al despertar, pantallas negras y problemas con herramientas de overclock.
@@ -1671,14 +1671,14 @@ Stops the driver from deleting compiled shaders when the cache reaches its size 
 Stops the motherboard firmware from making Windows auto-run vendor software (Armoury Crate / driver installers and the like) on every boot.	Impide que el firmware de la placa base haga que Windows ejecute automáticamente software del fabricante (Armoury Crate / instaladores de controladores y similares) en cada arranque.
 Stops unwanted wake-ups from sleep. No speed effect.	Evita activaciones no deseadas desde la suspensión. Sin efecto en la velocidad.
 Store/UWP apps can no longer run or update themselves in the background. Less background CPU, disk and RAM, and fewer surprise stutters. Doesn't affect normal desktop programs.	Las apps de la Store/UWP ya no pueden ejecutarse ni actualizarse en segundo plano. Menos CPU, disco y RAM en segundo plano, y menos tirones sorpresa. No afecta a los programas de escritorio normales.
-Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it just stops the nag. Reverting deletes the value.	Suprime la notificación que Windows muestra cuando a una unidad le queda poco espacio libre. No cambia ninguna limpieza — solo quita el aviso. Revertir elimina el valor.
+Suppresses the balloon/notification Windows shows when a drive gets low on free space. Doesn't change any cleanup behaviour — it only stops the nag. Reverting deletes the value.	Suprime la notificación que Windows muestra cuando a una unidad le queda poco espacio libre. No cambia ninguna limpieza — solo quita el aviso. Revertir elimina el valor.
 Switches Windows and apps to the dark theme.	Cambia Windows y las apps al tema oscuro.
 Switches text anti-aliasing from ClearType (sub-pixel, coloured edges) to standard grayscale smoothing. Useful on OLED or BGR/odd sub-pixel panels where ClearType shows colour fringing. Smoothing stays on.	Cambia el suavizado de texto de ClearType (subpíxel, bordes de color) al suavizado en escala de grises estándar. Útil en paneles OLED o BGR/con subpíxeles raros donde ClearType muestra bordes de color. El suavizado sigue activado.
 Switches the graphics card from shared line-based interrupts to MSI. MSI gives lower and steadier interrupt latency (DPC). Modern NVIDIA and AMD drivers usually use MSI already, and this makes sure of it. Very old GPUs can misbehave. Undo restores the original value.	Cambia la tarjeta gráfica de interrupciones compartidas por línea a MSI. MSI da una latencia de interrupción (DPC) más baja y estable. Los controladores modernos de NVIDIA y AMD suelen usar ya MSI, y esto lo garantiza. Las GPU muy antiguas pueden fallar. Deshacer restaura el valor original.
 TCP games only (some MMOs, older titles): up to ≈10–200 ms less delay on small packets. UDP shooters: 0 ms.	Solo juegos TCP (algunos MMO, títulos antiguos): hasta ≈10–200 ms menos de retraso en paquetes pequeños. Shooters UDP: 0 ms.
 Tasks & Services	Tareas y servicios
 Tells the CPU's own hardware governor (Intel Speed Shift / AMD CPPC) to always pick performance over power saving. This is the setting that matters most on modern CPUs. P-cores and E-cores are both covered.	Indica al regulador por hardware de la CPU (Intel Speed Shift / AMD CPPC) que elija siempre rendimiento sobre ahorro de energía. Es el ajuste que más importa en CPU modernas. Cubre tanto núcleos P como E.
-The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans may never stop.	La GPU se mantiene a reloj de boost completo y nunca lo baja (DisableDynamicPstate = 1). Elimina la latencia de subida de reloj. Cuesta mucho más consumo en reposo (+20–60 W) y calor, y puede que los ventiladores nunca se paren.
+The GPU stays at full boost clocks and never downclocks (DisableDynamicPstate = 1). Removes clock ramp-up latency. Costs much higher idle power (+20–60 W) and heat, and the fans can run all the time.	La GPU se mantiene a reloj de boost completo y nunca lo baja (DisableDynamicPstate = 1). Elimina la latencia de subida de reloj. Cuesta mucho más consumo en reposo (+20–60 W) y calor, y puede que los ventiladores nunca se paren.
 The PC stays on until you shut it down. Wake timers can't start it at night for maintenance.	El PC sigue encendido hasta que lo apagas. Los temporizadores de activación no pueden encenderlo de noche para mantenimiento.
 ArchTweaker calculates the cap from the primary display's current refresh rate when you apply. Apply again after you change the refresh rate.	ArchTweaker calcula el límite a partir de la frecuencia actual de la pantalla principal al aplicar. Vuelve a aplicarlo tras cambiar la frecuencia.
 The most effective CPU power setting on Intel 8th gen+ and Ryzen 3000+: clocks rise ≈2–10× faster from idle. +2–6 % 1 % lows in CPU-bound games, and a faster desktop. Higher idle power.	El ajuste de energía de CPU más eficaz en Intel de 8.ª gen+ y Ryzen 3000+: los relojes suben ≈2–10× más rápido desde el reposo. +2–6 % en 1 % lows en juegos limitados por CPU, y un escritorio más rápido. Más consumo en reposo.
@@ -1990,7 +1990,7 @@ Tweaks that can break features or lower security. Locked until you unlock it	Aju
 Danger	Peligro
 Can break:	Puede romper:
 locked	bloqueado
-Each tweak here turns off a protection or a feature Windows relies on, and says what it can break. None of them is in a preset or an automatic pick. Applying one always creates a restore point first, and asks you to confirm what it breaks.	Cada ajuste de aquí desactiva una protección o una función de la que depende Windows, y dice qué puede romper. Ninguno está en un preajuste ni en una selección automática. Aplicar uno siempre crea antes un punto de restauración y te pide confirmar lo que rompe.
+Read what a tweak can break before you apply it. Each tweak here turns off a protection or a feature that Windows relies on. None of them is in a preset or an automatic pick. Before each apply, ArchTweaker makes a restore point and asks you to confirm what the tweak breaks.	Lee lo que un ajuste puede romper antes de aplicarlo. Cada ajuste de aquí desactiva una protección o una función de la que depende Windows. Ninguno está en un perfil ni en una selección automática. Antes de cada aplicación, ArchTweaker crea un punto de restauración y te pide confirmar lo que rompe el ajuste.
 Unlocked for this session	Desbloqueado para esta sesión
 Locked: you can read every tweak, but not switch it	Bloqueado: puedes leer cada ajuste, pero no cambiarlo
 Lock again	Bloquear de nuevo
@@ -2025,11 +2025,11 @@ The warning before unknown downloads and apps run. Phishing and malware files op
 Real-time virus scanning. Without another antivirus, malware runs unnoticed.	Análisis antivirus en tiempo real. Sin otro antivirus, el malware se ejecuta sin que te des cuenta.
 Kernel exploit protection (Memory Integrity). Some anti-cheats on Windows 11 refuse to start without it.	Protección contra exploits del kernel (Integridad de memoria). Algunos anti-cheat en Windows 11 no se inician sin ella.
 WSL2, Docker, Hyper-V, Windows Sandbox, Memory Integrity, and anti-cheats that need virtualization.	WSL2, Docker, Hyper-V, Windows Sandbox, Integridad de memoria y los anti-cheat que necesitan virtualización.
-Data safety on power loss. A power cut or crash can corrupt files that were just written, or the whole file system.	Seguridad de los datos ante cortes de luz. Un corte o un bloqueo puede corromper archivos recién escritos, o todo el sistema de archivos.
-Vendor SSD tools and some backup apps may not see the drive. A Windows update can switch it back, or fail to boot with it.	Las herramientas de SSD del fabricante y algunas apps de copia de seguridad pueden no ver la unidad. Una actualización de Windows puede revertirlo, o no arrancar con él.
+Data safety on power loss. A power cut or crash can corrupt files that Windows wrote a moment before, or the whole file system.	Seguridad de los datos ante cortes de luz. Un corte o un bloqueo puede corromper archivos recién escritos, o todo el sistema de archivos.
+Vendor SSD tools and some backup apps can fail to see the drive. A Windows update can switch it back, or fail to boot with it.	Las herramientas de SSD del fabricante y algunas apps de copia de seguridad pueden no ver la unidad. Una actualización de Windows puede revertirlo, o no arrancar con él.
 Networks and services that need IPv6: some ISPs, Xbox networking (Teredo), DirectAccess and parts of Windows that Microsoft only tests with IPv6 on.	Redes y servicios que necesitan IPv6: algunos proveedores, la red de Xbox (Teredo), DirectAccess y partes de Windows que Microsoft solo prueba con IPv6 activado.
 Cooling and power. Cores never rest, so temperatures and fan noise rise, laptops drain fast, and boost clocks can drop.	Refrigeración y energía. Los núcleos nunca descansan, así que suben la temperatura y el ruido de los ventiladores, los portátiles se descargan rápido y los relojes de boost pueden bajar.
-Sleep, on PCs whose firmware has no S3 sleep: the PC may not sleep at all, or not wake properly.	La suspensión, en PC cuyo firmware no tiene suspensión S3: el PC puede no suspenderse nunca, o no despertar bien.
+Sleep, on PCs whose firmware has no S3 sleep: the PC can fail to sleep, or fail to wake properly.	La suspensión, en PC cuyo firmware no tiene suspensión S3: el PC puede no suspenderse nunca, o no despertar bien.
 The keyboard everywhere, not only in games: the Windows key and Alt+Tab stop working, media keys stop, and Esc types '='.	El teclado en todas partes, no solo en juegos: la tecla Windows y Alt+Tab dejan de funcionar, las teclas multimedia también, y Esc escribe '='.
 A Windows 11 protection that you can't turn on again on most builds. Unticking writes the evaluation value back, but Windows can keep it off until a reset.	Una protección de Windows 11 que no puedes volver a activar en la mayoría de las compilaciones. Desmarcar vuelve a escribir el valor de evaluación, pero Windows puede mantenerla desactivada hasta un restablecimiento.
 Protection of your files if you lose the PC or drive, or someone steals it: anyone can then read the disk. Work or school PCs can need BitLocker and lose access.	La protección de tus archivos si pierdes el PC o la unidad, o te los roban: cualquiera podrá leer el disco. Los PC del trabajo o la escuela pueden necesitar BitLocker y perder el acceso.
@@ -2122,7 +2122,7 @@ Systems with Nahimic or similar: removes a known cause of game stutter and crash
 Show exact values	Mostrar los valores exactos
 Show exact values for every change	Mostrar los valores exactos de cada cambio
 # ---- 3.5
-On every physical Ethernet / Wi-Fi adapter: interrupt moderation, flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. The adapter handles each packet as soon as it arrives. ArchTweaker writes only settings that the driver offers. The adapter restarts after a reboot.	En cada adaptador Ethernet / Wi-Fi físico: moderación de interrupciones, control de flujo, large-send y receive coalescing desactivados, RSS activado. Las tramas jumbo van al mínimo del controlador, y los búferes de recepción / envío a 1024 / 512. El adaptador gestiona cada paquete en cuanto llega. ArchTweaker solo escribe ajustes que ofrece el controlador. El adaptador se reinicia tras un reinicio del PC.
+On every physical Ethernet / Wi-Fi adapter: interrupt moderation, flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. The adapter handles each packet as soon as it arrives. ArchTweaker writes only settings that the driver offers. The adapter restarts when Windows restarts.	En cada adaptador Ethernet / Wi-Fi físico: moderación de interrupciones, control de flujo, large-send y receive coalescing desactivados, RSS activado. Las tramas jumbo van al mínimo del controlador, y los búferes de recepción / envío a 1024 / 512. El adaptador gestiona cada paquete en cuanto llega. ArchTweaker solo escribe ajustes que ofrece el controlador. El adaptador se reinicia tras un reinicio del PC.
 From synez's 2026 network pack. It reads each driver's own list of settings (Ndi\Params) and skips VPN, capture and virtual adapters. Costs some CPU at very high download speeds.	Del paquete de red 2026 de synez. Lee la propia lista de ajustes de cada controlador (Ndi\Params) y omite los adaptadores VPN, de captura y virtuales. Cuesta algo de CPU a velocidades de descarga muy altas.
 a physical network adapter	un adaptador de red físico
 Network adapter: no power-down offloads or link slow-down	Adaptador de red: sin descargas de apagado ni reducción del enlace
@@ -2268,7 +2268,7 @@ Fast Startup (hybrid boot).	El Inicio rápido (arranque híbrido).
 Cold boots take a few seconds longer.	Los arranques en frío tardan unos segundos más.
 Uploading Windows updates to other PCs.	La subida de actualizaciones de Windows a otros PC.
 Driver installs through Windows Update.	La instalación de controladores mediante Windows Update.
-New devices may need their driver installed by hand.	Los dispositivos nuevos pueden necesitar que instales su controlador a mano.
+A new device can then need a driver that you install by hand.	Los dispositivos nuevos pueden necesitar que instales su controlador a mano.
 Forced update restarts while you're signed in.	Los reinicios forzados por actualizaciones con la sesión iniciada.
 Automatic download and install of updates.	La descarga e instalación automática de actualizaciones.
 Security updates arrive only when you install them yourself.	Las actualizaciones de seguridad solo llegan cuando las instalas tú.
@@ -2299,7 +2299,7 @@ Finding PCs by name on networks without DNS (rare at home).	Encontrar PC por nom
 The SMBv1 file-sharing server.	El servidor de uso compartido de archivos SMBv1.
 Very old devices that browse shares on this PC with SMBv1.	Dispositivos muy antiguos que exploran los recursos compartidos de este PC con SMBv1.
 Internet connectivity probes.	Las sondas de conectividad a internet.
-The network icon may show 'No internet', and captive Wi-Fi login pages may not open.	El icono de red puede mostrar 'Sin internet', y puede que no se abran las páginas de inicio de sesión de redes Wi-Fi cautivas.
+The network icon can show 'No internet', and captive Wi-Fi login pages can fail to open.	El icono de red puede mostrar 'Sin internet', y puede que no se abran las páginas de inicio de sesión de redes Wi-Fi cautivas.
 Caching failed DNS lookups.	El almacenamiento en caché de búsquedas DNS fallidas.
 Your provider's DNS.	El DNS de tu proveedor.
 Local names your router serves (some NAS and printer names), and provider parental filters.	Los nombres locales que sirve tu router (algunos nombres de NAS e impresoras), y los filtros parentales del proveedor.
@@ -2436,7 +2436,7 @@ Cocreator, Image Creator and generative fill in Paint.	Cocreator, Image Creator 
 Windows Spotlight pictures, tips and fun facts on the lock screen.	Las imágenes, consejos y curiosidades de Windows Spotlight en la pantalla de bloqueo.
 Notifications on the lock screen.	Las notificaciones en la pantalla de bloqueo.
 Seeing calls, alarms and messages without unlocking.	Ver llamadas, alarmas y mensajes sin desbloquear.
-Device pictures in Settings → Bluetooth & devices may be generic.	Las imágenes de dispositivos en Configuración → Bluetooth y dispositivos pueden ser genéricas.
+Device pictures in Settings → Bluetooth & devices can be generic.	Las imágenes de dispositivos en Configuración → Bluetooth y dispositivos pueden ser genéricas.
 Windows Ink Workspace.	El área de trabajo de Windows Ink.
 The pen-button shortcuts to the sketch and sticky-note workspace.	Los accesos directos del botón del lápiz al área de bocetos y notas rápidas.
 The next Windows feature update.	La próxima actualización de características de Windows.
@@ -2456,7 +2456,7 @@ Distant textures can shimmer a little more.	Las texturas lejanas pueden parpadea
 Ansel, driver FXAA, Smooth Motion, the CUDA P2 memory cap and the driver watermark.	Ansel, el FXAA del controlador, Smooth Motion, el límite de memoria CUDA P2 y la marca de agua del controlador.
 Ansel photo mode and Smooth Motion frame generation.	El modo foto Ansel y la generación de fotogramas Smooth Motion.
 V-Sync and G-SYNC.	V-Sync y G-SYNC.
-Tear-free play: G-SYNC users should leave this off.	Juego sin tearing: los usuarios de G-SYNC deberían dejarlo desactivado.
+Tear-free play: with G-SYNC, leave this off.	Juego sin tearing: los usuarios de G-SYNC deberían dejarlo desactivado.
 Texts, calls and photos from your phone on the PC.	Mensajes, llamadas y fotos de tu teléfono en el PC.
 Account, backup and OneDrive reminders in Start and Settings.	Los recordatorios de cuenta, copia de seguridad y OneDrive en Inicio y Configuración.
 Online tips, the 'finish setting up' screen, typing insights, smart clipboard actions and most-used-app tracking.	Los consejos en línea, la pantalla 'termina de configurar', la información de escritura, las acciones inteligentes del portapapeles y el seguimiento de apps más usadas.
@@ -2557,7 +2557,7 @@ Some boards and older software need HPET: clock drift, audio crackle, or games a
 Usually none on modern systems; contested.	Normalmente ninguno en sistemas modernos; discutido.
 Experimental. Contested: measure frame times before and after.	Experimental. Discutido: mide los tiempos de fotograma antes y después.
 No page file	Sin archivo de paginación
-Games that reserve a lot of memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file.	Los juegos que reservan mucha memoria se cierran con 'memoria insuficiente', y Windows no puede guardar volcados de bloqueo. Solución: volver a un archivo de paginación administrado por el sistema.
+Games that reserve much memory crash with 'out of memory', and Windows can't save crash dumps. Fix: back to a system-managed page file.	Los juegos que reservan mucha memoria se cierran con 'memoria insuficiente', y Windows no puede guardar volcados de bloqueo. Solución: volver a un archivo de paginación administrado por el sistema.
 Defender switched off by an old policy	Defender desactivado por una directiva antigua
 Current Defender ignores it, but the leftover policy can block Defender updates and confuse Windows Security. Fix: ArchTweaker removes the values.	El Defender actual la ignora, pero la directiva sobrante puede bloquear las actualizaciones de Defender y confundir a Seguridad de Windows. Solución: ArchTweaker quita los valores.
 Automatic updates blocked by policy	Actualizaciones automáticas bloqueadas por directiva
@@ -2707,7 +2707,7 @@ Recall exists only on Windows 11 24H2 and newer (Copilot+ PCs).	Recall solo exis
 On Windows 10 a program can raise the timer resolution only for itself, so a background service can't change it for games.	En Windows 10 un programa solo puede subir la resolución del temporizador para sí mismo, así que un servicio en segundo plano no puede cambiarla para los juegos.
 Diagnostic data level 0 works only on Enterprise and Education. Home and Pro keep the Required level. ArchTweaker turns off the DiagTrack service on every edition.	El nivel 0 de datos de diagnóstico solo funciona en Enterprise y Education. Home y Pro mantienen el nivel Obligatorio. ArchTweaker desactiva el servicio DiagTrack en todas las ediciones.
 Home ignores the policy. There, only the Start setting part applies.	Home ignora la directiva. Allí solo se aplica la parte del ajuste de Inicio.
-Guaranteed on Enterprise and Education. Home and Pro may ignore it.	Garantizado en Enterprise y Education. Home y Pro pueden ignorarlo.
+Guaranteed on Enterprise and Education. Home and Pro can ignore it.	Garantizado en Enterprise y Education. Home y Pro pueden ignorarlo.
 Recall policies need Pro, Enterprise or Education.	Las directivas de Recall necesitan Pro, Enterprise o Education.
 Home ignores Windows Update policies.	Home ignora las directivas de Windows Update.
 Store policies are reliable only on Enterprise and Education.	Las directivas de la Store solo son fiables en Enterprise y Education.
@@ -2778,7 +2778,7 @@ Restart to finish the A/B test?	¿Reiniciar para terminar la prueba A/B?
 The advertising ID apps use for personalised ads.	El ID de publicidad que usan las apps para anuncios personalizados.
 Suggestions in Start, Settings and the lock screen, and silent install of promoted apps.	Las sugerencias en Inicio, Configuración y la pantalla de bloqueo, y la instalación silenciosa de apps promocionadas.
 Location for every app and Windows.	La ubicación para todas las apps y Windows.
-Microsoft and app makers no longer receive your crash reports, so fixes for them may come later.	Microsoft y los fabricantes de apps dejan de recibir tus informes de bloqueo, así que sus correcciones pueden tardar más.
+Microsoft and app makers no longer receive your crash reports, so fixes for them can come later.	Microsoft y los fabricantes de apps dejan de recibir tus informes de bloqueo, así que sus correcciones pueden tardar más.
 Faster app launches on hard disks (none on an SSD).	Inicios de apps más rápidos en discos duros (ninguno en un SSD).
 Many startup apps start at once and compete for the disk right after sign-in.	Muchas apps de inicio arrancan a la vez y compiten por el disco justo después de iniciar sesión.
 With 16 GB or less, more paging to disk.	Con 16 GB o menos, más paginación a disco.
@@ -2788,7 +2788,7 @@ Live notifications and background sync of Store apps (Mail, Phone Link, Store-ve
 RGB control from Windows Settings: use your vendor's app.	El control RGB desde Configuración de Windows: usa la app de tu fabricante.
 Store apps and Game Pass games stay on old versions until you update them.	Las apps de la Store y los juegos de Game Pass siguen en versiones antiguas hasta que los actualices.
 Killer traffic shaping, analytics and the Killer app services.	La priorización de tráfico, los análisis y los servicios de la app Killer.
-A controller whose driver claims MSI but handles it badly may stop working (Undo fixes it).	Una controladora cuyo controlador dice admitir MSI pero lo gestiona mal puede dejar de funcionar (Deshacer lo arregla).
+A controller whose driver claims MSI but handles it badly can stop working (Undo fixes it).	Una controladora cuyo controlador dice admitir MSI pero lo gestiona mal puede dejar de funcionar (Deshacer lo arregla).
 About 30 rarely used services: smart cards, phone / SMS relay, peer-to-peer, Wi-Fi Direct and casting, distributed transactions, performance logs.	Unos 30 servicios poco usados: tarjetas inteligentes, retransmisión de teléfono / SMS, punto a punto, Wi-Fi Direct y transmisión, transacciones distribuidas, registros de rendimiento.
 Phone Link, resuming phone apps on the PC and cross-device features.	Enlace Móvil, reanudar apps del teléfono en el PC y las funciones entre dispositivos.
 Sharing your language list with websites.	Compartir tu lista de idiomas con los sitios web.
@@ -2848,7 +2848,7 @@ ArchTweaker took the first measurement and applied the tweak. Restart now. ArchT
 ArchTweaker will open by itself after the restart.	ArchTweaker se abrirá solo después del reinicio.
 Couldn't schedule ArchTweaker to open after the restart: open it yourself.	No se pudo programar que ArchTweaker se abra tras el reinicio: ábrelo tú.
 Network adapter: no flow control or packet batching	Adaptador de red: sin control de flujo ni agrupación de paquetes
-On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts after a reboot.	En cada adaptador Ethernet / Wi-Fi físico: control de flujo, large-send y receive coalescing desactivados, RSS activado. Las tramas jumbo van al mínimo del controlador, y los búferes de recepción / envío a 1024 / 512. La moderación de interrupciones queda en el valor del controlador (normalmente Adaptativa). ArchTweaker solo escribe ajustes que ofrece el controlador. El adaptador se reinicia tras un reinicio del PC.
+On every physical Ethernet / Wi-Fi adapter: flow control, large-send and receive coalescing off, RSS on. Jumbo frames go to the driver minimum, and receive / transmit buffers go to 1024 / 512. Interrupt moderation stays at the driver default (usually Adaptive). ArchTweaker writes only settings that the driver offers. The adapter restarts when Windows restarts.	En cada adaptador Ethernet / Wi-Fi físico: control de flujo, large-send y receive coalescing desactivados, RSS activado. Las tramas jumbo van al mínimo del controlador, y los búferes de recepción / envío a 1024 / 512. La moderación de interrupciones queda en el valor del controlador (normalmente Adaptativa). ArchTweaker solo escribe ajustes que ofrece el controlador. El adaptador se reinicia tras un reinicio del PC.
 Flow control, large-send offload and receive coalescing on the adapter.	El control de flujo, la descarga large-send y el receive coalescing del adaptador.
 No large-send or receive batching on the adapter. Small effect on ping: game traffic is UDP and light, so the change is usually within noise.	Sin agrupación large-send ni de recepción en el adaptador. Poco efecto en el ping: el tráfico de juego es UDP y ligero, así que el cambio suele quedar dentro del ruido.
 Network adapter: interrupt moderation off	Adaptador de red: moderación de interrupciones desactivada
@@ -3071,7 +3071,7 @@ Before	Antes
 Written	Escrito
 Undo this apply	Deshacer esta aplicación
 Copy as text	Copiar como texto
-Every value each apply wrote, newest first. Before comes from the registry snapshot taken just before that apply. ArchTweaker keeps the 10 newest snapshots.	Cada valor que escribió cada aplicación, el más reciente primero. Antes viene de la instantánea del registro tomada justo antes de esa aplicación. ArchTweaker conserva las 10 instantáneas más recientes.
+Every value each apply wrote, newest first. Before comes from the registry snapshot taken right before that apply. ArchTweaker keeps the 10 newest snapshots.	Cada valor que escribió cada aplicación, el más reciente primero. Antes viene de la instantánea del registro tomada justo antes de esa aplicación. ArchTweaker conserva las 10 instantáneas más recientes.
 No changes yet. Each time you click Apply, every value it writes shows here.	Aún no hay cambios. Cada vez que hagas clic en Aplicar, aquí aparecerá cada valor que escriba.
 Change history copied	Historial de cambios copiado
 What's new	Novedades
@@ -3289,7 +3289,7 @@ In the BIOS turn on Above 4G Decoding and Re-Size BAR Support (CSM must be off).
 Driver age: {0}	Antigüedad del controlador: {0}
 {0} days old	{0} días
 New games often get fixes in newer drivers. Update with NVCleanstall (NVIDIA) or the AMD/Intel installer.	Los juegos nuevos suelen recibir correcciones en controladores más nuevos. Actualiza con NVCleanstall (NVIDIA) o el instalador de AMD/Intel.
-The drive runs below its own link. It may sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached.	La unidad funciona por debajo de su propio enlace. Puede estar en una ranura M.2 del chipset o más lenta, o compartir líneas. El manual de la placa indica qué ranura M.2 está conectada a la CPU.
+The drive runs below its own link. It can sit in a chipset or slower M.2 slot, or share lanes. The motherboard manual lists which M.2 slot is CPU-attached.	La unidad funciona por debajo de su propio enlace. Puede estar en una ranura M.2 del chipset o más lenta, o compartir líneas. El manual de la placa indica qué ranura M.2 está conectada a la CPU.
 Firmware: {0}	Firmware: {0}
 Compare with the newest firmware on the maker's site. Some firmware updates fix slowdowns and drive failures (for example Samsung 980/990 Pro, Crucial P5 Plus).	Compáralo con el firmware más reciente en la web del fabricante. Algunas actualizaciones de firmware corrigen ralentizaciones y fallos de la unidad (por ejemplo Samsung 980/990 Pro, Crucial P5 Plus).
 RAM speed	Velocidad de la RAM
@@ -3412,7 +3412,7 @@ Slow at the last start	Lento en el último arranque
 Time	Tiempo
 Windows measures every start. Total = from power-on to a ready desktop. Until the desktop = until you can log on and the desktop shows. After the desktop = the start-up programs and services that load afterwards. Fast Startup boots are shorter and are not always recorded.	Windows mide cada arranque. Total = desde el encendido hasta un escritorio listo. Hasta el escritorio = hasta que puedes iniciar sesión y aparece el escritorio. Tras el escritorio = los programas y servicios de inicio que se cargan después. Los arranques con Inicio rápido son más cortos y no siempre se registran.
 Reading boot times…	Leyendo los tiempos de arranque…
-Windows has no boot timings yet. The Diagnostics-Performance log may be off.	Windows aún no tiene tiempos de arranque. El registro Diagnostics-Performance puede estar desactivado.
+Windows has no boot timings yet. The Diagnostics-Performance log can be off.	Windows aún no tiene tiempos de arranque. El registro Diagnostics-Performance puede estar desactivado.
 Windows reported nothing slow at the last start.	Windows no informó de nada lento en el último arranque.
 Total boot time per start	Tiempo total de arranque por arranque
 Last start: {0} · average of {1} starts: {2}	Último arranque: {0} · media de {1} arranques: {2}
@@ -3677,10 +3677,10 @@ While uploading	Al subir
 {0}: min {1:0} · 25 % {2:0} · median {3:0} · 75 % {4:0} · 95 % {5:0} · max {6:0} ms	{0}: mín {1:0} · 25 % {2:0} · mediana {3:0} · 75 % {4:0} · 95 % {5:0} · máx {6:0} ms
  · {0} lost	 · {0} perdidos
  · {0:0} Mbit/s	 · {0:0} Mbit/s
-No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router may block ping.	Sin respuesta al ping en reposo, así que ArchTweaker no puede calificar la línea. Un firewall o el router pueden bloquear el ping.
+No reply to ping at rest, so ArchTweaker can't grade the line. A firewall or the router can block ping.	Sin respuesta al ping en reposo, así que ArchTweaker no puede calificar la línea. Un firewall o el router pueden bloquear el ping.
 Latency stays low when the line is busy. Nothing to change.	La latencia se mantiene baja cuando la línea está ocupada. Nada que cambiar.
 Latency rises a little when the line is busy. Games feel it only during big downloads.	La latencia sube un poco cuando la línea está ocupada. Los juegos lo notan solo durante descargas grandes.
-Latency rises a lot when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.	La latencia sube mucho cuando la línea está ocupada: picos de ping en los juegos cada vez que alguien descarga o sube algo. Activa SQM, Smart Queue o Cake en el router, o limita su velocidad a un 90 % de tu línea. Ningún ajuste de Windows puede arreglarlo.
+Latency rises sharply when the line is busy: ping spikes in games whenever someone downloads or uploads. Turn on SQM, Smart Queue or Cake in the router, or limit its speed to about 90 % of your line. No Windows tweak can fix this.	La latencia sube mucho cuando la línea está ocupada: picos de ping en los juegos cada vez que alguien descarga o sube algo. Activa SQM, Smart Queue o Cake en el router, o limita su velocidad a un 90 % de tu línea. Ningún ajuste de Windows puede arreglarlo.
 Bufferbloat test	Prueba de bufferbloat
 Run the bufferbloat test?	¿Ejecutar la prueba de bufferbloat?
 ArchTweaker pings 1.1.1.1 for 10 s at rest, 10 s while it downloads from speed.cloudflare.com and 10 s while it uploads there. It fills your line, so pause other downloads first. On a fast line this moves a few hundred MB.	ArchTweaker hace ping a 1.1.1.1 durante 10 s en reposo, 10 s mientras descarga de speed.cloudflare.com y 10 s mientras sube allí. Llena tu línea, así que pausa antes otras descargas. En una línea rápida mueve unos cientos de MB.
@@ -3775,7 +3775,7 @@ Close all	Cerrar todo
 1 value	1 valor
 {0} values	{0} valores
 Nothing matches the search.	Nada coincide con la búsqueda.
-Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken just before that apply. ArchTweaker keeps the 10 newest snapshots.	Cada valor que escribió cada aplicación, el más reciente primero. Haz clic en una aplicación para abrirla o cerrarla. Antes viene de la instantánea del registro tomada justo antes de esa aplicación. ArchTweaker conserva las 10 instantáneas más recientes.
+Every value each apply wrote, newest first. Click an apply to open or close it. Before comes from the registry snapshot taken right before that apply. ArchTweaker keeps the 10 newest snapshots.	Cada valor que escribió cada aplicación, el más reciente primero. Haz clic en una aplicación para abrirla o cerrarla. Antes viene de la instantánea del registro tomada justo antes de esa aplicación. ArchTweaker conserva las 10 instantáneas más recientes.
 Proven here	Demostrado aquí
 Proven	Demostrado
 Re-test	Volver a probar
@@ -4078,7 +4078,7 @@ Turn off biometrics (policy)	Desactivar la biometría (directiva)
 Windows stops using fingerprint and face data. A policy turns off Windows Hello fingerprint and face sign-in.	Windows deja de usar los datos de huella y rostro: el inicio de sesión de Windows Hello con huella y rostro se desactiva por directiva.
 Windows Hello fingerprint and face recognition.	El reconocimiento de huella y rostro de Windows Hello.
 Fingerprint and face sign-in. Sign in with a PIN or password instead.	El inicio de sesión con huella y rostro. Inicia sesión con un PIN o una contraseña.
-Disable Windows Error Reporting (policy)	Desactivar Informe de errores de Windows (directiva)
+Turn off Windows Error Reporting (policy)	Desactivar Informe de errores de Windows (directiva)
 The policy version of the Windows Error Reporting switch. Windows and apps read it first, and Windows Update doesn't reset it.	La versión por directiva del interruptor de Informe de errores de Windows. Windows y las apps la leen primero, y Windows Update no la restablece.
 Graphics: no VSync idle timeout	Gráficos: sin tiempo de espera de inactividad de VSync
 VsyncIdleTimeout = 0: the graphics scheduler never stops the VSync interrupt when the screen is idle. Tweak guides claim steadier frame pacing. Not documented.	VsyncIdleTimeout = 0: el programador de gráficos nunca detiene la interrupción de VSync cuando la pantalla está inactiva. Las guías de ajustes prometen un ritmo de fotogramas más estable. No documentado.
@@ -4152,7 +4152,7 @@ Sign out and back in to finish the changes.	Cierra sesión y vuelve a entrar par
 When ArchTweaker opens again, it offers the second latency scan and shows the difference.	Cuando ArchTweaker se abra de nuevo, ofrecerá el segundo análisis de latencia y mostrará la diferencia.
 Windows AI	IA de Windows
 Copilot, Recall, Click to Do and the AI in Paint, Notepad, Explorer and Edge. Photos and some Office AI have no switch	Copilot, Recall, Click to Do y la IA de Paint, Bloc de notas, Explorador y Edge. Fotos y parte de la IA de Office no tienen interruptor
-Disable Click to Do	Desactivar Click to Do
+Turn off Click to Do	Desactivar Click to Do
 Turns off Click to Do, the AI actions on whatever is on the screen (Windows key + click, Copilot+ PCs). Policy DisableClickToDo.	Desactiva Click to Do, las acciones de IA sobre lo que hay en la pantalla (tecla Windows + clic, PC Copilot+). Directiva DisableClickToDo.
 Notepad: no AI features (Copilot, writing tools)	Bloc de notas: sin funciones de IA (Copilot, herramientas de escritura)
 Turns off Rewrite, Summarize and the other AI writing tools in Notepad by policy (Notepad 11.2503 and newer).	Desactiva por directiva Reescribir, Resumir y las demás herramientas de escritura con IA del Bloc de notas (Bloc de notas 11.2503 y posterior).

@@ -43,9 +43,9 @@ namespace ArchTweaker
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Biometrics", "Enabled", 0, null)
                 .R(Risk.Moderate);
 
-            T("wer_policy", P, "Disable Windows Error Reporting (policy)", "The policy version of the Windows Error Reporting switch. Windows and apps read it first, and Windows Update doesn't reset it.")
+            T("wer_policy", P, "Turn off Windows Error Reporting (policy)", "The policy version of the Windows Error Reporting switch. Windows and apps read it first, and Windows Update doesn't reset it.")
                 .TurnsOff("Windows Error Reporting.")
-                .Breaking("Microsoft and app makers no longer receive your crash reports, so fixes for them may come later.")
+                .Breaking("Microsoft and app makers no longer receive your crash reports, so fixes for them can come later.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, null)
                 .In(PRESET_PRIVACY);
 

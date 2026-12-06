@@ -165,7 +165,7 @@ namespace ArchTweaker
             lv.BeginUpdate(); lv.Items.Clear();
             foreach (var r in l) lv.Items.Add(new ListViewItem(new[] { r.When.ToString("dd MMM HH:mm"), S(r.BootMs), S(r.MainPathMs), S(r.PostBootMs) }));
             lv.EndUpdate();
-            Skin.Loaded(lv, err != null ? L.T("Could not read the Diagnostics-Performance log:") + " " + err : L.T("Windows has no boot timings yet. The Diagnostics-Performance log may be off."));
+            Skin.Loaded(lv, err != null ? L.T("Could not read the Diagnostics-Performance log:") + " " + err : L.T("Windows has no boot timings yet. The Diagnostics-Performance log can be off."));
             slow.BeginUpdate(); slow.Items.Clear();
             if (l.Count > 0) foreach (var s in l[0].Slow.OrderByDescending(x => x.Value).Take(15)) slow.Items.Add(new ListViewItem(new[] { s.Key, S(s.Value) }));
             slow.EndUpdate();
