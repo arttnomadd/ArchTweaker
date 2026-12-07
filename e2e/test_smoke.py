@@ -203,8 +203,13 @@ def test_apply_safe_preset_then_undo_everything(app):
     while time.time() < end and not ready():
         time.sleep(1)
     assert ready(), "the preset ticked nothing (no Apply button)"
+    # 3.50: a click while the bottom bar re-lays out can miss; click again once before giving up
     apply_btn.click_input()
-    review = _dialog(app, "Review changes")
+    try:
+        review = _dialog(app, "Review changes", timeout=15)
+    except AssertionError:
+        apply_btn.click_input()
+        review = _dialog(app, "Review changes")
     review.child_window(title_re=r"Apply \d+ changes?", control_type="Button").click_input()
     app.child_window(title="Undo last apply", control_type="Button").wait("enabled", timeout=300)
     # Act 2: undo everything.

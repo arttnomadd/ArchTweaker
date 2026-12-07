@@ -11,6 +11,7 @@ namespace ArchTweaker
 ### Fixes
 - **The system check starts with the app.** It reads the network, memory and VBS settings through PowerShell (about 2.5 seconds). It started after the start-up backup, and now it starts while the window opens. On the test PC it ends at 2.6 seconds instead of 3.1 to 3.6 seconds.
 - **Boot settings no longer wait for PowerShell.** The bcdedit check (about 45 ms) and the PowerShell check had one lock. A boot-setting check waited the full 2.5 seconds. Each check has its own lock now, and both run at the same time.
+- **Long status text fits the bottom bar.** In Russian, ""Backing up service configuration…"" ran past the right edge of the bar. The status text now ends with ""…"" when the bar is too narrow.
 
 ### Under the hood
 - **Checked:** 4,227 unit tests pass. The window still opens in about 0.65 seconds.
@@ -96,6 +97,7 @@ Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs.
 ### Fixes
 - **The system check starts with the app.** It reads the network, memory and VBS settings through PowerShell (about 2.5 seconds). It started after the start-up backup, and now it starts while the window opens. On the test PC it ends at 2.6 seconds instead of 3.1 to 3.6 seconds.
 - **Boot settings no longer wait for PowerShell.** The bcdedit check (about 45 ms) and the PowerShell check had one lock. A boot-setting check waited the full 2.5 seconds. Each check has its own lock now, and both run at the same time.
+- **Long status text fits the bottom bar.** In Russian, ""Backing up service configuration…"" ran past the right edge of the bar. The status text now ends with ""…"" when the bar is too narrow.
 
 ### Under the hood
 - **Checked:** 4,227 unit tests pass. The window still opens in about 0.65 seconds.

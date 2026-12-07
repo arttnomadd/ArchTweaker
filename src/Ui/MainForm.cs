@@ -300,7 +300,10 @@ namespace ArchTweaker
             tips.SetToolTip(rpCheck, L.T("Create a restore point before the first apply (recommended)"));
             if (Mode.Lite) { rpCheck.Checked = true; rpCheck.Enabled = false; }   // 3.23: always on in Lite
             rpCheck.AccessibleName = L.T("Restore point first");
-            status = new Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(16, 9, 0, 0) };
+            // 3.50: a fixed-height label sized to its text in the Layout handler below, cut with "…" when the bar is too
+            // narrow (the Russian start-up backup text ran past the bar's right edge)
+            status = new Label { AutoSize = false, Width = 0, Height = 22, ForeColor = Theme.Muted, Margin = new Padding(16, 9, 0, 0), AutoEllipsis = true, UseMnemonic = false };
+            status.TextChanged += delegate { if (!actions.IsDisposed) actions.PerformLayout(); };
             actions.Controls.AddRange(new Control[] { applyBtn, discardBtn, undoLastBtn, undoAll, logToggle, rpCheck, status, tailLine });
             // 3.33: the status line takes the rest of the bar, so its text is cut only when the window is really narrow
             // 3.42: on a narrow window the restore-point box keeps its box and drops its label (the tooltip and the
@@ -312,6 +315,13 @@ namespace ArchTweaker
                 bool room = rpCheck.Left + need <= actions.ClientSize.Width - actions.Padding.Right;
                 string want = room ? full : "";
                 if (rpCheck.Text != want) rpCheck.Text = want;
+            };
+            actions.Layout += delegate
+            {
+                int want = string.IsNullOrEmpty(status.Text) ? 0 : TextRenderer.MeasureText(status.Text, status.Font).Width + Theme.S(4);
+                int room = Math.Max(0, actions.ClientSize.Width - actions.Padding.Right - status.Left - Theme.S(12));
+                int w = Math.Min(want, room);
+                if (status.Width != w) status.Width = w;
             };
             actions.Layout += delegate { if (tailLine.Visible) { int w = actions.ClientSize.Width - tailLine.Left - Theme.S(12); if (w > Theme.S(120) && w != tailLine.Width) tailLine.Width = w; } };
             logBox = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Theme.LogBg, ForeColor = Theme.LogFg, BorderStyle = BorderStyle.None, Font = Theme.Mono, AccessibleName = "Activity log" };
@@ -483,7 +493,6 @@ namespace ArchTweaker
                     StartDriftWatch();
                 });
                 backupDone = true;
-                ThreadPool.QueueUserWorkItem(delegate { Probe.Warm(); });
                 // 3.9: after network tweaks, check the network drivers for DPC spikes
                 NetDpcCheck.RunLater(msg => { try { BeginInvoke((Action)(() => Notify(msg, Toast.Kind.Warn))); } catch (InvalidOperationException) { } });
                 // 3.7: a restart A/B test continues after the restart
