@@ -3,21 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 
 namespace ArchTweaker
 {
     public static class Probe
     {
         static Dictionary<string, string> bcd, ps;
-        static readonly object sync = new object();
+        // 3.50: one lock per probe. With one shared lock, a bcdedit check (45 ms) waited behind the PowerShell probe (2.5 s).
+        static readonly object syncBcd = new object(), syncPs = new object();
 
-        public static void Invalidate() { lock (sync) { bcd = null; ps = null; } StateCache.Clear(); }
+        public static void Invalidate() { lock (syncBcd) bcd = null; lock (syncPs) ps = null; StateCache.Clear(); }
 
         // ---- boot configuration: element names are never translated, so this works on any Windows language
         static readonly string[] No = { "no", "нет", "nein", "non", "nee", "não", "nie", "否", "いいえ", "아니요", "off" };
         static Dictionary<string, string> Bcd()
         {
-            lock (sync)
+            lock (syncBcd)
             {
                 if (bcd != null) return bcd;
                 var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -62,7 +64,7 @@ namespace ArchTweaker
 
         static Dictionary<string, string> Ps()
         {
-            lock (sync)
+            lock (syncPs)
             {
                 if (ps != null) return ps;
                 var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -86,7 +88,12 @@ namespace ArchTweaker
         }
         public static IEnumerable<KeyValuePair<string, string>> All() { return Ps(); }
 
-        public static void Warm() { try { Bcd(); Ps(); } catch { } }
+        // 3.50: both at once (bcdedit no longer waits for PowerShell to finish)
+        public static void Warm()
+        {
+            ThreadPool.QueueUserWorkItem(delegate { try { Bcd(); } catch (Exception ex) { Log.W("Probe bcdedit: {0}", ex.Message); } });
+            try { Ps(); } catch (Exception ex) { Log.W("Probe PowerShell: {0}", ex.Message); }
+        }
     }
 
     public static partial class Catalog

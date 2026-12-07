@@ -6,6 +6,18 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.50.0: Tweak states appear sooner
+
+### Design
+- **Tweak pages show most states at once.** A page waited until ArchTweaker had read every row, also the few rows that need the slow PowerShell check. Now the fast rows show their state at once. Only the rows that need the check say "checking" a moment longer.
+
+### Fixes
+- **The system check starts with the app.** It reads the network, memory and VBS settings through PowerShell (about 2.5 seconds). It started after the start-up backup, and now it starts while the window opens. On the test PC it ends at 2.6 seconds instead of 3.1 to 3.6 seconds.
+- **Boot settings no longer wait for PowerShell.** The bcdedit check (about 45 ms) and the PowerShell check had one lock. A boot-setting check waited the full 2.5 seconds. Each check has its own lock now, and both run at the same time.
+
+### Under the hood
+- **Checked:** 4,227 unit tests pass. The window still opens in about 0.65 seconds.
+
 ## 3.49.0: One word for one meaning (ASD-STE100)
 
 The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.

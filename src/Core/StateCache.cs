@@ -98,7 +98,10 @@ namespace ArchTweaker
         static int progDone, progTotal;
         public static void Progress(out int done, out int total) { lock (sync) { done = progDone; total = progTotal; } }
 
-        public static void ReadAsync(IEnumerable<Tweak> tweaks, Control ui, Action done)
+        public static void ReadAsync(IEnumerable<Tweak> tweaks, Control ui, Action done) { ReadAsync(tweaks, ui, done, null); }
+        // 3.50: partial runs on the UI thread once the fast states are read and slow ones are left, so a page shows most of
+        // its rows at once instead of waiting seconds for the PowerShell probe
+        public static void ReadAsync(IEnumerable<Tweak> tweaks, Control ui, Action done, Action partial)
         {
             // 3.40: fast registry checks first; the slow ones last, so the shared PowerShell probe (warming up in the
             // background since start) is ready when they need it, instead of the reader waiting on it early
@@ -111,9 +114,15 @@ namespace ArchTweaker
                 {
                     int g = Generation;
                     lock (sync) { progDone = 0; progTotal = all.Count; }
+                    bool told = attempt > 0 || partial == null;
                     foreach (var t in all)
                     {
                         if (Generation != g) break;
+                        if (!told && Slow(t) && !Get(t).HasValue)
+                        {   // the fast part is done: show it while the slow checks run
+                            told = true;
+                            Post(ctx, ui, partial);
+                        }
                         if (!Get(t).HasValue) Put(t, Read(t), g);
                         lock (sync) progDone++;
                     }
@@ -121,14 +130,18 @@ namespace ArchTweaker
                     Thread.Sleep(150);
                 }
                 if (done == null) return;
-                SendOrPostCallback run = delegate { if (!ui.IsDisposed) done(); };
-                try
-                {
-                    if (ctx != null) ctx.Post(run, null);
-                    else if (ui.IsHandleCreated && !ui.IsDisposed) ui.BeginInvoke((Action)(() => run(null)));
-                }
-                catch (InvalidOperationException) { }        // window closed while reading
+                Post(ctx, ui, done);
             });
+        }
+        static void Post(SynchronizationContext ctx, Control ui, Action a)
+        {
+            SendOrPostCallback run = delegate { if (!ui.IsDisposed) a(); };
+            try
+            {
+                if (ctx != null) ctx.Post(run, null);
+                else if (ui.IsHandleCreated && !ui.IsDisposed) ui.BeginInvoke((Action)(() => run(null)));
+            }
+            catch (InvalidOperationException) { }        // window closed while reading
         }
     }
 }

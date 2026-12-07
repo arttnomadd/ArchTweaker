@@ -492,7 +492,8 @@ namespace ArchTweaker
             Filter(lastQ);
             // states not cached yet are read in the background; rows show "checking" until then
             if (rows.Any(r => r.T.Applicable && !StateCache.Get(r.T).HasValue))
-                StateCache.ReadAsync(rows.Select(r => r.T).Where(t => t.Applicable), this, () => { LoadRows(); Filter(lastQ); MainForm.Instance.PageStatesReady(cat); });
+                StateCache.ReadAsync(rows.Select(r => r.T).Where(t => t.Applicable), this, () => { LoadRows(); Filter(lastQ); MainForm.Instance.PageStatesReady(cat); },
+                    () => { LoadRows(); Filter(lastQ); });   // 3.50: fast states first; probe rows keep "checking" a moment longer
         }
         public string Category { get { return cat; } }
         public void Resort() { if (built) Filter(lastQ); }

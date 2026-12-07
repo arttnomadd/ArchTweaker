@@ -9,14 +9,14 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("ArchTweaker")]
 [assembly: System.Reflection.AssemblyProduct("ArchTweaker")]
 [assembly: System.Reflection.AssemblyDescription("Windows 10/11 tweaking, cleanup and gaming optimization utility")]
-[assembly: System.Reflection.AssemblyVersion("3.49.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("3.49.0.0")]
+[assembly: System.Reflection.AssemblyVersion("3.50.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("3.50.0.0")]
 
 namespace ArchTweaker
 {
     public static class Program
     {
-        public const string Version = "3.49.0";
+        public const string Version = "3.50.0";
 
         public static ApplicationContext Ctx;
 
@@ -66,6 +66,9 @@ namespace ArchTweaker
             // 3.42: the tweak catalog builds on a second thread while the UI thread compiles the main window (both ~150 ms);
             // Catalog.All holds its lock until the list is complete, so the window just waits if it gets there first
             new System.Threading.Thread(() => { try { var n = Catalog.All.Count; } catch (Exception ex) { Log.W("Catalog warm-up: {0}", ex.Message); } }) { IsBackground = true, Name = "ArchTweaker catalog" }.Start();
+            // 3.50: the system probes (PowerShell ~2.5 s, bcdedit) start now, while the window is built, instead of after the
+            // start-up backup; the network, command and system pages then have their states about a second sooner
+            new System.Threading.Thread(() => Probe.Warm()) { IsBackground = true, Name = "ArchTweaker probes" }.Start();
             try { form = new MainForm(); StartupTrace.Mark("main window built"); }
             catch (Exception ex)
             {

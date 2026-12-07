@@ -3,7 +3,19 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.49.0: One word for one meaning (ASD-STE100)
+        public const string Text = @"## 3.50.0: Tweak states appear sooner
+
+### Design
+- **Tweak pages show most states at once.** A page waited until ArchTweaker had read every row, also the few rows that need the slow PowerShell check. Now the fast rows show their state at once. Only the rows that need the check say ""checking"" a moment longer.
+
+### Fixes
+- **The system check starts with the app.** It reads the network, memory and VBS settings through PowerShell (about 2.5 seconds). It started after the start-up backup, and now it starts while the window opens. On the test PC it ends at 2.6 seconds instead of 3.1 to 3.6 seconds.
+- **Boot settings no longer wait for PowerShell.** The bcdedit check (about 45 ms) and the PowerShell check had one lock. A boot-setting check waited the full 2.5 seconds. Each check has its own lock now, and both run at the same time.
+
+### Under the hood
+- **Checked:** 4,227 unit tests pass. The window still opens in about 0.65 seconds.
+
+## 3.49.0: One word for one meaning (ASD-STE100)
 
 The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.
 
@@ -75,21 +87,20 @@ Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs.
 ### Under the hood
 - **The overlay format has an `<issue>` entry:** tweak id, Windows build and revision, optional KB number, note and alternative. Plain text only, at most 400 characters.
 - **Checked:** no cut-off text and no unnamed controls in any language; 4,206 unit tests pass.
+";
+        public const string All = @"## 3.50.0: Tweak states appear sooner
 
-## 3.46.1: Fixes for the before/after check and the setup guide
+### Design
+- **Tweak pages show most states at once.** A page waited until ArchTweaker had read every row, also the few rows that need the slow PowerShell check. Now the fast rows show their state at once. Only the rows that need the check say ""checking"" a moment longer.
 
 ### Fixes
-- **The setup guide window no longer resizes.** 3.46.0 lost its fixed border.
-- **Changes that need only a sign-out get their second scan.** The offer used to wait for a full restart. Now it comes after you sign out and back in (or restart Explorer).
-- **A missed offer comes back.** If the ""measure now"" message after a restart closed before you clicked it, the second scan was lost. Now ArchTweaker offers it again at the next start, for up to 3 days.
-- **Fix my PC says what comes next** when its changes need a restart or a sign-out.
-- **Only one message at a time when ArchTweaker opens.** The second-scan offer and the overnight tune result no longer replace each other.
-- **Restart check after a long uptime:** after 25 days without a restart, ArchTweaker could get the time of the last restart wrong.
+- **The system check starts with the app.** It reads the network, memory and VBS settings through PowerShell (about 2.5 seconds). It started after the start-up backup, and now it starts while the window opens. On the test PC it ends at 2.6 seconds instead of 3.1 to 3.6 seconds.
+- **Boot settings no longer wait for PowerShell.** The bcdedit check (about 45 ms) and the PowerShell check had one lock. A boot-setting check waited the full 2.5 seconds. Each check has its own lock now, and both run at the same time.
 
 ### Under the hood
-- **Checked:** no cut-off text and no unnamed controls in any language; 4,168 unit tests pass.
-";
-        public const string All = @"## 3.49.0: One word for one meaning (ASD-STE100)
+- **Checked:** 4,227 unit tests pass. The window still opens in about 0.65 seconds.
+
+## 3.49.0: One word for one meaning (ASD-STE100)
 
 The English text now follows a project glossary in the style of ASD-STE100 (Simplified Technical English). The same thing always has the same name, so the text and its translations are easier to read.
 
