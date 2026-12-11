@@ -532,7 +532,7 @@ Some changes take effect after sign-out or Explorer restart (Tools → Restart E
 Page	Seite
 Action	Aktion
 Switch dark / light	Dunkel / hell umschalten
-Colour scheme: 	Farbschema: 
+Theme preset: 	Design-Vorlage: 
 Language: 	Sprache: 
 Apply pending changes	Ausstehende Änderungen anwenden
 Select the picks for this PC	Die Empfehlungen für diesen PC auswählen

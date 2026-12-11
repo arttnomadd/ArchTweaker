@@ -3,7 +3,17 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.51.0: Theme presets
+        public const string Text = @"## 3.51.1: Theme presets in Ctrl+K
+
+### Fixes
+- **Ctrl+K offers the theme presets.** The command palette still listed the old colour schemes (Carbon dark, Carbon light, OLED black). Now it lists the eight presets and Custom….
+- **The Theme presets card has its icon again.** 3.51.0 renamed the card, and the icon stayed with the old name.
+- **README:** the Tweaks row names the ""Explorer & Context Menu"" category like the app does.
+
+### Under the hood
+- **The Windows UI test looks for ""Theme presets"" on Settings.** It looked for ""Colour scheme"" and failed on 3.51.0.
+
+## 3.51.0: Theme presets
 
 ### Design
 - **Theme presets replace the colour schemes.** The Appearance flyout, the View menu and Settings show eight presets. They are Teal (the default look), Carbon classic, OLED neon, Graphite, Midnight blue, Royal amethyst, Arctic light and Rose light. One click sets the background, the accent colour and the progress bar colour. The Carbon dark, Carbon light and OLED black cards are gone, because a preset gives the same background with matching colours. Custom… is the last tile and uses any background colour you pick.
@@ -92,20 +102,18 @@ Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs.
 ### Under the hood
 - **README screenshots come from real Windows** (a screenshot job in GitHub Actions).
 - **Checked:** 4,206 unit tests pass.
-
-## 3.47.1: Fixes for the share card and tweak updates
+";
+        public const string All = @"## 3.51.1: Theme presets in Ctrl+K
 
 ### Fixes
-- **The share card shows the same health score as Home.** It ignored a restart that was still needed.
-- **""Download tweak updates"" says when there is nothing new.** It said ""downloaded"" even when this PC already had the newest file.
-- **One download per update check.** ""Check for updates"" downloaded and checked the update manifest twice.
-- **Edge sidebar tweak:** the gain text no longer claims a background process that was not measured.
+- **Ctrl+K offers the theme presets.** The command palette still listed the old colour schemes (Carbon dark, Carbon light, OLED black). Now it lists the eight presets and Custom….
+- **The Theme presets card has its icon again.** 3.51.0 renamed the card, and the icon stayed with the old name.
+- **README:** the Tweaks row names the ""Explorer & Context Menu"" category like the app does.
 
 ### Under the hood
-- **One helper for ArchTweaker's own settings** (Reg.Setting) replaces 16 copies of the same registry code.
-- **Checked:** 4,206 unit tests pass.
-";
-        public const string All = @"## 3.51.0: Theme presets
+- **The Windows UI test looks for ""Theme presets"" on Settings.** It looked for ""Colour scheme"" and failed on 3.51.0.
+
+## 3.51.0: Theme presets
 
 ### Design
 - **Theme presets replace the colour schemes.** The Appearance flyout, the View menu and Settings show eight presets. They are Teal (the default look), Carbon classic, OLED neon, Graphite, Midnight blue, Royal amethyst, Arctic light and Rose light. One click sets the background, the accent colour and the progress bar colour. The Carbon dark, Carbon light and OLED black cards are gone, because a preset gives the same background with matching colours. Custom… is the last tile and uses any background colour you pick.

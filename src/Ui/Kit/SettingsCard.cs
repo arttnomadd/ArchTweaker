@@ -19,7 +19,7 @@ namespace ArchTweaker
         // Shared code points of Segoe Fluent Icons (Win 11) and Segoe MDL2 Assets (Win 10), keyed by the English title
         static readonly Dictionary<string, char> Glyph = new Dictionary<string, char>
         {
-            { "Language", '\uE774' }, { "Colour scheme", '\uE790' }, { "Progress bars", '\uE9D2' },
+            { "Language", '\uE774' }, { "Theme presets", '\uE790' }, { "Progress bars", '\uE9D2' },
             { "Updates", '\uE895' }, { "Keep tweaks applied", '\uE72C' }, { "Scheduled maintenance", '\uE787' }, { "Support and tweak updates", '\uE896' }, { "Reports", '\uE8A5' },
             { "Safety and cleanup", '\uEA18' }, { "Help", '\uE897' }, { "Apply history", '\uE7A7' }, { "Restore points and profiles", '\uE81C' }, { "Drivers", '\uE964' }, { "NVIDIA profile (.nip)", '\uE7F4' },
             { "Leftovers", '\uE74D' }, { "Recovery kit", '\uE777' }, { "Self-test", '\uE9D9' }, { "Fixes", '\uE90F' }, { "Performance", '\uEC4A' },

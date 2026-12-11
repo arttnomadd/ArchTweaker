@@ -532,7 +532,7 @@ Some changes take effect after sign-out or Explorer restart (Tools → Restart E
 Page	Página
 Action	Acción
 Switch dark / light	Cambiar oscuro / claro
-Colour scheme: 	Esquema de color: 
+Theme preset: 	Tema predefinido: 
 Language: 	Idioma: 
 Apply pending changes	Aplicar cambios pendientes
 Select the picks for this PC	Seleccionar lo recomendado para este PC

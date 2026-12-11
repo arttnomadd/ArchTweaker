@@ -354,7 +354,9 @@ namespace ArchTweaker
             }
             Action<string, Action> act = (text, run) => cmds.Add(new CommandPalette.Cmd { Kind = "Action", Text = L.T(text), Search = text + " " + L.T(text), Run = run });
             act("Switch dark / light", () => SwitchTheme());
-            for (int i = 0; i < Theme.SchemeNames.Length; i++) { int si = i; act("Colour scheme: " + Theme.SchemeNames[i], () => { if (si == Theme.CustomScheme) PickCustomScheme(); else SetScheme(si); }); }
+            // 3.51.1: the palette offers the theme presets (3.51 removed the Carbon dark, Carbon light and OLED black cards)
+            for (int i = 0; i < Theme.Presets.Length; i++) { int pi = i; act("Theme preset: " + Theme.Presets[i].Name, () => SetPreset(pi)); }
+            act("Theme preset: Custom…", () => PickCustomScheme());
             for (int i = 0; i < L.Codes.Length; i++) { string c = L.Codes[i]; act("Language: " + L.Names[i], () => SetLanguage(c)); }
             act("Go back (Alt+Left)", () => GoBack());          // 3.40
             act("Go forward (Alt+Right)", () => GoForward());

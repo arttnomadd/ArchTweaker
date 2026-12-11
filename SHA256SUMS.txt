@@ -1,1 +1,1 @@
-91a4a897f8609867ca0bc71dfc1a0ab116e8ec604a07cfedf745bff69c433219  ArchTweaker.exe
+b0a29d1f0e2eeca73413a1fad421eba0b63b6f80ee03dd37b3cf6b42497bfac5  ArchTweaker.exe

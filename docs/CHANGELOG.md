@@ -6,6 +6,16 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.51.1: Theme presets in Ctrl+K
+
+### Fixes
+- **Ctrl+K offers the theme presets.** The command palette still listed the old colour schemes (Carbon dark, Carbon light, OLED black). Now it lists the eight presets and Custom….
+- **The Theme presets card has its icon again.** 3.51.0 renamed the card, and the icon stayed with the old name.
+- **README:** the Tweaks row names the "Explorer & Context Menu" category like the app does.
+
+### Under the hood
+- **The Windows UI test looks for "Theme presets" on Settings.** It looked for "Colour scheme" and failed on 3.51.0.
+
 ## 3.51.0: Theme presets
 
 ### Design
