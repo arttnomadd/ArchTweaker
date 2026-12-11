@@ -76,6 +76,7 @@ namespace ArchTweaker
             object ls = Reg.Get(Hive.HKCU, @"Software\ArchTweaker", "LightScheme");   // 3.10: the light choice survives a dark period
             int lsi = ls == null ? -1 : SchemeFromKey(ls.ToString());
             if (lsi >= 0 && !IsDarkScheme(lsi)) lastLight = lsi;
+            LoadPresetMemory();   // 3.51
             SetScheme(FollowWindows ? FollowScheme(si) : si);
         }
 
@@ -149,14 +150,21 @@ namespace ArchTweaker
         // 3.29: the Windows accent colour (Settings → Personalization → Colors), or Windows blue
         public static Color SystemAccent()
         {
-            try { object v = Reg.Get(Hive.HKCU, @"Software\Microsoft\Windows\DWM", "AccentColor"); if (v is int) { uint u = unchecked((uint)(int)v); return Color.FromArgb((int)(u & 0xFF), (int)((u >> 8) & 0xFF), (int)((u >> 16) & 0xFF)); } }   // ABGR
-            catch { }
+            try
+            {
+                object v = Reg.Get(Hive.HKCU, @"Software\Microsoft\Windows\DWM", "AccentColor");
+                // ABGR. 3.51: alpha 0 (the value 0 on a PC where the accent was never set) means "not set", not black
+                if (v is int) { uint u = unchecked((uint)(int)v); if ((u >> 24) != 0) return Color.FromArgb((int)(u & 0xFF), (int)((u >> 8) & 0xFF), (int)((u >> 16) & 0xFF)); }
+            }
+            catch (Exception ex) { Log.W("Couldn't read the Windows accent colour, Windows blue is used: {0}", ex.Message); }
             return Color.FromArgb(0x00, 0x78, 0xD4);
         }
+        // 3.51: the Windows accent as ArchTweaker shows it (made readable on these surfaces), for its swatch
+        static Color WindowsSwatch() { return C(AccentMaker.Make(SystemAccent(), Dark, Bg, Panel, Side, Text)[0]); }
         // 3.29: Lite mode shows a red accent as Carbon blue; red is for Pro, where the expert tweaks are
         public static bool LiteNeutral = true;
         public static int EffectiveAccent(int chosen, bool pro) { return LiteNeutral && !pro && (chosen == 0 || chosen == CarbonRed) ? CarbonBlue : chosen; }
-        public static Color AccentSwatch(int i) { return i == WindowsAccent ? SystemAccent() : i >= AccentSets.Length ? CustomColor : C(AccentSets[i][Dark ? 0 : 6]); }
+        public static Color AccentSwatch(int i) { return i == WindowsAccent ? WindowsSwatch() : i >= AccentSets.Length ? CustomColor : C(AccentSets[i][Dark ? 0 : 6]); }
         public static Color On, OnHover, OnInk;   // switched-on toggles, applied rows, fully tuned categories
 
         // ---- 3.10: progress bars (sidebar page tracks, Home category cards) get their own colour.
@@ -197,6 +205,8 @@ namespace ArchTweaker
                 k.SetValue("FollowWindows", FollowWindows ? "1" : "0");
                 k.SetValue("TextSize", TextSize.ToString());
                 k.SetValue("DarkScheme", SchemeKeys[lastDark]);
+                k.SetValue("DarkPreset", LastDarkPreset.ToString());   // 3.51
+                k.SetValue("LightPreset", LastLightPreset.ToString());
             }
         }
 
@@ -466,16 +476,45 @@ namespace ArchTweaker
             };
             paint(b, EventArgs.Empty); b.EnabledChanged += paint; return b;
         }
-        // 3.14: the main action of a tool page. An accent outline, not a fill: the filled accent button is kept for
-        // Apply and for the confirm button of a dialog, so a view never shows two of them.
+        // 3.14: the main action of a tool page. Not the full accent fill: that is kept for Apply and for the confirm
+        // button of a dialog, so a view never shows two of them.
+        // 3.51: an accent tint with an accent edge (was an outline only, which looked like every other button)
         public static Button Lead(string text, EventHandler click)
         {
             var b = Btn(text, click); b.Font = FB;
             EventHandler paint = delegate
             {
                 b.ForeColor = b.Enabled ? Strong : Muted;
+                b.BackColor = b.Enabled ? LeadFill : Raised;
                 b.FlatAppearance.BorderColor = b.Enabled ? Accent : Line;
-                b.FlatAppearance.BorderSize = b.Enabled ? Math.Max(2, S(2)) : 1;
+                b.FlatAppearance.BorderSize = b.Enabled ? Math.Max(1, (int)Math.Round(S(1.5f))) : 1;
+                b.FlatAppearance.MouseOverBackColor = b.Enabled ? Gfx.Mix(LeadFill, Accent, 0.14) : Raised;
+                b.FlatAppearance.MouseDownBackColor = b.Enabled ? Gfx.Mix(LeadFill, Accent, 0.24) : Raised;
+            };
+            paint(b, EventArgs.Empty); b.EnabledChanged += paint; return b;
+        }
+        // 3.51: the fill of a Lead button: the accent tint, a step stronger than a selected row (Strong stays ≥ 7:1 on it)
+        public static Color LeadFill { get { return Gfx.Mix(Panel, Accent, Dark ? 0.24 : 0.14); } }
+
+        // 3.51: the risk colour as text on a button: moved toward Strong until it reads (4.5:1) on the button fill
+        public static Color RiskInk
+        {
+            get
+            {
+                var c = Risk;
+                for (int i = 0; i < 20 && AccentMaker.Contrast(c, Raised) < 4.5; i++) c = Gfx.Mix(c, Strong, 0.1);
+                return c;
+            }
+        }
+        // 3.51: an action that undoes a lot at once (Undo everything). Quiet like a secondary button, but its text and
+        // edge use the risk colour, so it never looks like the next harmless step.
+        public static Button Danger(string text, EventHandler click)
+        {
+            var b = Btn(text, click);
+            EventHandler paint = delegate
+            {
+                b.ForeColor = b.Enabled ? RiskInk : Muted;
+                b.FlatAppearance.BorderColor = b.Enabled ? Gfx.Mix(Risk, Raised, 0.45) : Line;
             };
             paint(b, EventArgs.Empty); b.EnabledChanged += paint; return b;
         }

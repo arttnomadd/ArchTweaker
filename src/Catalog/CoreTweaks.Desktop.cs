@@ -17,7 +17,7 @@ namespace ArchTweaker
             string safe = PRESET_SAFE, game = PRESET_GAMING, priv = PRESET_PRIVACY;
 
             // ---------------- PRIVACY ----------------
-            T("telemetry", P, "Minimize telemetry", "Sets diagnostic data to the lowest level allowed by your edition and disables the Connected User Experiences (DiagTrack) and WAP push services.")
+            T("telemetry", P, "Minimise telemetry", "Sets diagnostic data to the lowest level allowed by your edition and disables the Connected User Experiences (DiagTrack) and WAP push services.")
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications", 1, null)
                 .Service("DiagTrack", 4, 2).Service("dmwappushservice", 4, 3)
@@ -108,7 +108,7 @@ namespace ArchTweaker
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0, 1);
             T("transparency", I, "Turn off transparency effects", "Slightly reduces GPU/DWM work.")
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1);
-            T("animations", I, "Faster UI: reduce animations", "Disables minimize/maximize and taskbar animations.")
+            T("animations", I, "Faster UI: reduce animations", "Turns off minimise/maximise and taskbar animations.")
                 .Sz(CU, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", "1")
                 .Dw(CU, ADV, "TaskbarAnimations", 0, 1)
                 .NeedsRelogon().In(game);
@@ -256,7 +256,7 @@ namespace ArchTweaker
                 .Dw(CU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, null)
                 .Dw(LM, @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, null)
                 .In(game, safe);
-            T("gamebar", G, "Turn off Xbox Game Bar overlay", "Win+G does nothing; removes overlay hooks. Leave on if you use Game Bar widgets.")
+            T("gamebar", G, "Turn off Xbox Game Bar overlay", "Win+G no longer opens Game Bar, and ArchTweaker removes its overlay hooks. Do not apply this if you use Game Bar widgets.")
                 .Dw(CU, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, null)
                 .Dw(CU, @"Software\Microsoft\GameBar", "ShowStartupPanel", 0, null)
                 .Dw(CU, @"Software\Microsoft\GameBar", "GamePanelStartupTipIndex", 3, null)

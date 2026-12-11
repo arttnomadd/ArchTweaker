@@ -51,8 +51,10 @@ namespace ArchTweaker
             q = q.Trim();
             return page.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 || L.T(page).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
         }
+        string navFilter = "";   // 3.51: while the sidebar is filtered, opening a page closes no section
         void FilterNav(string q)
         {
+            navFilter = q ?? "";
             bool all = string.IsNullOrEmpty(q) || q.Trim().Length == 0;
             foreach (var i in navItems) if (!itemSection.ContainsKey(i)) i.Visible = NavMatch(i.Page, q);   // Home
             foreach (var kv in headers)
@@ -124,11 +126,12 @@ namespace ArchTweaker
         void FitHeader()
         {
             if (headerRight == null || headerSearch == null) return;
-            preset.Visible = selectPreset.Visible = presetsWanted;
+            preset.Visible = selectPreset.Visible = presetLabel.Visible = presetsWanted;
             headerSearch.Width = Theme.S(260);
             int titleNeeds = pageTitle.Right + Theme.S(16);
             Func<bool> fits = () => headerRight.GetPreferredSize(Size.Empty).Width + titleNeeds <= headerRight.Parent.ClientSize.Width - headerRight.Parent.Padding.Horizontal;
             if (!fits()) headerSearch.Width = Theme.S(170);
+            if (!fits() && presetsWanted) presetLabel.Visible = false;   // 3.51: the label goes first, the tooltips still explain
             if (!fits() && presetsWanted) preset.Visible = selectPreset.Visible = false;
             if (!fits()) headerSearch.Width = Theme.S(120);
         }
@@ -297,11 +300,16 @@ namespace ArchTweaker
         void ShowPageCore(string name, bool keepSearch)
         {
             foreach (var kv in pages) kv.Value.Visible = kv.Key == name;
+            string activeSec = null;
             foreach (var b in navItems)
             {
                 b.Active = b.Page == name;
-                string sec; if (b.Active && itemSection.TryGetValue(b, out sec)) { NavHeader h; if (headers.TryGetValue(sec, out h) && !h.Open) SetSectionOpen(sec, true); }
+                string sec; if (b.Active && itemSection.TryGetValue(b, out sec)) { activeSec = sec; NavHeader h; if (headers.TryGetValue(sec, out h) && !h.Open) SetSectionOpen(sec, true); }
             }
+            // 3.51: only the section of the open page stays open (Pinned always); a header click still opens any
+            // section. The saved open/closed state is not changed, so the Home page shows your own layout.
+            if (activeSec != null && activeSec != "Pinned" && string.IsNullOrEmpty(navFilter))
+                foreach (var kv in headers) if (kv.Key != activeSec && kv.Key != "Pinned" && kv.Value.Open) SetSectionOpen(kv.Key, false);
             pageTitle.Text = name; SetPageGlyph(name); UpdateSubtitle();
             pages[name].AccessibleName = name; A11y.Fill(pages[name], name); Theme.NativeTheme(pages[name]);
             bool tweaky = pages[name] is TweakPage || pages[name] is SearchPage;

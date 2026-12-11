@@ -51,6 +51,12 @@ namespace ArchTweaker
             }
             return b;
         }
+        public static Bitmap Preset(int i, int w, int h)
+        {
+            Graphics g; var b = New(w, h, out g);
+            using (g) DrawScheme(g, new RectangleF(0.5f, 0.5f, w - 1.5f, h - 1.5f), Theme.PresetLook(i));
+            return b;
+        }
         public static Bitmap Dot(Color c, int s)
         {
             Graphics g; var b = New(s, s, out g);
@@ -129,13 +135,16 @@ namespace ArchTweaker
             if (hc) m.Items.Add(new ToolStripLabel("High-contrast theme is on: Windows colours are used") { ForeColor = Theme.Muted, Font = Theme.FS });
             m.Items.Add(new ToolStripSeparator());
 
-            var sc = Sub("Colour scheme", Theme.SchemeNames[Theme.Scheme]); sc.Enabled = !hc;
-            for (int i = 0; i < Theme.SchemeNames.Length; i++)
+            // 3.51: presets replace the scheme list; Custom… stays for any background colour
+            int cp = Theme.CurrentPreset();
+            bool ownBg = cp < 0 && Theme.Scheme == Theme.CustomScheme;
+            var sc = Sub("Theme presets", cp >= 0 ? Theme.Presets[cp].Name : ownBg ? "Custom" : "Mixed"); sc.Enabled = !hc;
+            for (int i = 0; i < Theme.Presets.Length; i++)
             {
-                int si = i; bool custom = si == Theme.CustomScheme;
-                sc.DropDownItems.Add(Item(custom ? "Custom…" : Theme.SchemeNames[si], Swatches.Scheme(si, sw, sw), Theme.Scheme == si,
-                    () => { if (custom) f.PickCustomScheme(); else f.SetScheme(si); }, si == 0 ? "default" : null));
+                int pi = i;
+                sc.DropDownItems.Add(Item(Theme.Presets[pi].Name, Swatches.Preset(pi, sw, sw), cp == pi, () => f.SetPreset(pi), pi == 0 ? "default" : null));
             }
+            sc.DropDownItems.Add(Item("Custom…", Swatches.Scheme(Theme.CustomScheme, sw, sw), ownBg, f.PickCustomScheme));
             m.Items.Add(sc);
 
             var ac = Sub("Accent colour", Theme.AccentNames[Theme.AccentIndex]); ac.Enabled = !hc;
@@ -192,15 +201,17 @@ namespace ArchTweaker
         // set before a choice that rebuilds the window; the new window opens the flyout again (only right after the choice)
         public static DateTime ReopenUntil;
         public static bool Reopen { get { return DateTime.UtcNow < ReopenUntil; } set { ReopenUntil = value ? DateTime.UtcNow.AddSeconds(5) : DateTime.MinValue; } }
-        readonly AppearancePanel panel;
+        readonly AppearancePanel panel; readonly ToolStripControlHost host;
         public AppearanceFlyout(MainForm f)
         {
             panel = new AppearancePanel(f, this);
-            var host = new ToolStripControlHost(panel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = panel.Size };
+            host = new ToolStripControlHost(panel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = panel.Size };
             Padding = new Padding(1); Margin = Padding.Empty; BackColor = Theme.Border; AutoSize = true; DropShadowEnabled = true;
             Items.Add(host);
         }
         protected override void OnOpened(EventArgs e) { base.OnOpened(e); panel.Focus(); }
+        // 3.51: the panel changed height (Fine-tune colours opened or closed): the drop-down follows
+        public void FitPanel() { host.Size = panel.Size; PerformLayout(); }
     }
 
     public class AppearancePanel : Control
@@ -220,34 +231,73 @@ namespace ArchTweaker
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
             TabStop = true; AccessibleName = "Appearance"; AccessibleRole = AccessibleRole.Pane;
             Font = Theme.F; BackColor = Theme.Panel;
-            DoLayout();
+            Relayout();
+        }
+
+        // 3.51: the accent and progress rows are fine-tuning after a preset: closed by default, kept open while the app runs
+        public static bool FineTune;
+
+        void Relayout()
+        {
+            DoLayout(Theme.S(92));
+            // 3.51: the flyout must fit the screen (150 % scaling on a 1080p screen): first a lower preview, then none
+            int room = 0;
+            try { room = Screen.FromPoint(Cursor.Position).WorkingArea.Height - Theme.S(72); }
+            catch (Exception ex) { Log.W("Appearance: couldn't read the screen size, the full layout is used: {0}", ex.Message); }
+            if (room > 0 && Height > room)
+            {
+                int ph = Theme.S(92) - (Height - room);
+                DoLayout(ph >= Theme.S(56) ? ph : 0);
+            }
+        }
+
+        void ToggleFineTune()
+        {
+            FineTune = !FineTune;
+            Relayout();
+            focus = hits.FindIndex(x => x.Kind == "finetune"); hover = -1;
+            if (owner != null) owner.FitPanel();
+            Invalidate(); Announce();
         }
 
         void Add(string kind, int index, string name, Rectangle r) { hits.Add(new Hit { Kind = kind, Index = index, Name = name, R = r }); }
 
-        void DoLayout()
+        // previewHeight 0: no preview (a small screen); the swatches still show each choice
+        void DoLayout(int previewHeight)
         {
             hits.Clear(); heads.Clear();
             int y = Pad, inner = W - 2 * Pad, gap = Theme.S(8), head = Theme.S(24), sect = Theme.S(14);
-            preview = new Rectangle(Pad, y, inner, Theme.S(92)); y = preview.Bottom + sect;
+            preview = new Rectangle(Pad, y, inner, previewHeight);
+            if (previewHeight > 0) y = preview.Bottom + sect;
 
-            heads.Add(new KeyValuePair<string, int>("Colour scheme", y)); y += head;
-            int cols = 4, cw = (inner - (cols - 1) * gap) / cols, ch = Theme.S(62);
-            for (int i = 0; i < Theme.SchemeNames.Length; i++)
-                Add("scheme", i, i == Theme.CustomScheme ? "Custom…" : Theme.SchemeNames[i], new Rectangle(Pad + (i % cols) * (cw + gap), y + (i / cols) * (ch + gap), cw, ch));
-            y += ((Theme.SchemeNames.Length + cols - 1) / cols) * (ch + gap) - gap + sect;
+            // 3.51: presets replace the scheme cards (a scheme card was a preset with fewer choices). A 3 × 3 grid of
+            // labelled swatches, the last one Custom… (any background colour).
+            heads.Add(new KeyValuePair<string, int>("Theme presets", y)); y += head;
+            int pn = Theme.Presets.Length + 1, pcols = 3, pg = Theme.S(8), pcw = (inner - (pcols - 1) * pg) / pcols, pch = Theme.S(50);
+            for (int i = 0; i < pn; i++)
+            {
+                var r = new Rectangle(Pad + (i % pcols) * (pcw + pg), y + (i / pcols) * (pch + pg), pcw, pch);
+                if (i < Theme.Presets.Length) Add("preset", i, Theme.Presets[i].Name, r);
+                else Add("scheme", Theme.CustomScheme, "Custom…", r);
+            }
+            y += ((pn + pcols - 1) / pcols) * (pch + pg) - pg + Theme.S(10);
 
-            heads.Add(new KeyValuePair<string, int>("Accent colour", y)); y += head;
-            int ds = Theme.S(28), dg = Theme.S(12);
-            for (int i = 0; i < Theme.AccentNames.Length; i++)
-                Add("accent", i, i == Theme.AccentNames.Length - 1 ? "Custom…" : Theme.AccentNames[i], new Rectangle(Pad + i * (ds + dg), y, ds, ds));
-            y += ds + sect;
+            // 3.51: accent and progress colours fold under one row; a preset sets both
+            int ds = Theme.S(28), dg = Theme.S(12), rh0 = Theme.S(30);
+            Add("finetune", 0, "Fine-tune colours", new Rectangle(Pad, y, inner, rh0)); y += rh0 + sect;
+            if (FineTune)
+            {
+                heads.Add(new KeyValuePair<string, int>("Accent colour", y)); y += head;
+                for (int i = 0; i < Theme.AccentNames.Length; i++)
+                    Add("accent", i, i == Theme.AccentNames.Length - 1 ? "Custom…" : Theme.AccentNames[i], new Rectangle(Pad + i * (ds + dg), y, ds, ds));
+                y += ds + sect;
 
-            heads.Add(new KeyValuePair<string, int>("Progress bars", y)); y += head;
-            int pw = (inner - (Theme.ProgressNames.Length - 1) * Theme.S(6)) / Theme.ProgressNames.Length;
-            for (int i = 0; i < Theme.ProgressNames.Length; i++)
-                Add("progress", i, i == Theme.ProgressNames.Length - 1 ? "Custom…" : Theme.ProgressNames[i], new Rectangle(Pad + i * (pw + Theme.S(6)), y, pw, ds));
-            y += ds + sect;
+                heads.Add(new KeyValuePair<string, int>("Progress bars", y)); y += head;
+                int pw = (inner - (Theme.ProgressNames.Length - 1) * Theme.S(6)) / Theme.ProgressNames.Length;
+                for (int i = 0; i < Theme.ProgressNames.Length; i++)
+                    Add("progress", i, i == Theme.ProgressNames.Length - 1 ? "Custom…" : Theme.ProgressNames[i], new Rectangle(Pad + i * (pw + Theme.S(6)), y, pw, ds));
+                y += ds + sect;
+            }
 
             heads.Add(new KeyValuePair<string, int>("Text size", y)); y += head;
             int sw = inner / Theme.TextSizeNames.Length;
@@ -274,10 +324,12 @@ namespace ArchTweaker
         {
             switch (h.Kind)
             {
-                case "scheme": return Theme.Scheme == h.Index;
+                case "preset": return Theme.CurrentPreset() == h.Index;
+                case "scheme": return Theme.Scheme == h.Index && Theme.CurrentPreset() < 0;   // a custom-background preset marks the preset only
                 case "accent": return Theme.AccentIndex == h.Index;
                 case "progress": return Theme.ProgressIndex == h.Index;
                 case "size": return Theme.TextSize == h.Index;
+                case "finetune": return FineTune;   // read out as "selected" when open
                 case "compact": return Theme.Compact;
                 case "slim": return Theme.Slim;
                 case "follow": return Theme.FollowWindows;
@@ -293,6 +345,7 @@ namespace ArchTweaker
             var h = hover >= 0 ? hits[hover] : keys && focus >= 0 ? hits[focus] : null;
             if (h != null && !Theme.HighContrast)
             {
+                if (h.Kind == "preset") return Theme.PresetLook(h.Index);
                 if (h.Kind == "scheme") s = h.Index;
                 else if (h.Kind == "accent") a = h.Index;
                 else if (h.Kind == "progress") p = h.Index;
@@ -303,28 +356,29 @@ namespace ArchTweaker
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.Clear(Theme.Panel); g.SmoothingMode = SmoothingMode.AntiAlias;
-            DrawPreview(g, preview, Look());
+            if (preview.Height > 0) DrawPreview(g, preview, Look());
             var hh = hover >= 0 ? hits[hover] : keys && focus >= 0 ? hits[focus] : null;
             foreach (var kv in heads)
             {
                 string title = L.T(kv.Key);
                 TextRenderer.DrawText(g, title, Theme.FB, new Point(Pad, kv.Value), Theme.Strong, TextFormatFlags.NoPrefix);
                 // the name of the swatch under the pointer, after its section title
-                if (hh != null && Section(hh.Kind) == kv.Key && (hh.Kind == "scheme" || hh.Kind == "accent" || hh.Kind == "progress"))
+                if (hh != null && Section(hh.Kind) == kv.Key && (hh.Kind == "preset" || hh.Kind == "scheme" || hh.Kind == "accent" || hh.Kind == "progress"))
                 {
                     int tw = TextRenderer.MeasureText(title, Theme.FB).Width;
                     TextRenderer.DrawText(g, "·  " + L.T(hh.Name), Theme.F, new Point(Pad + tw + Theme.S(6), kv.Value + Theme.S(1)), Theme.Muted, TextFormatFlags.NoPrefix);
                 }
             }
             for (int i = 0; i < hits.Count; i++) DrawHit(g, hits[i], i == hover, keys && i == focus && Focused);
-            TextRenderer.DrawText(g, L.T("Switch dark / light: Ctrl+Shift+L"), Theme.FS, new Point(Pad, footerY), Theme.Muted, TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, L.T("Ctrl+Shift+L: switch between your dark and light preset"), Theme.FS, new Rectangle(Pad, footerY, Width - 2 * Pad, Theme.S(20)), Theme.Muted, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
 
         static string Section(string kind)
         {
             switch (kind)
             {
-                case "scheme": return "Colour scheme";
+                case "preset": return "Theme presets";
+                case "scheme": return "Theme presets";
                 case "accent": return "Accent colour";
                 case "progress": return "Progress bars";
                 case "size": return "Text size";
@@ -371,19 +425,37 @@ namespace ArchTweaker
             bool cur = Current(h); var r = h.R; float u = Theme.S(1f);
             switch (h.Kind)
             {
-                case "scheme":
+                case "preset":
+                case "scheme":   // 3.51: a labelled tile; "scheme" is only Custom…: the picked background with the colour ring
                 {
-                    var cardR = new RectangleF(r.X, r.Y, r.Width, r.Height);
-                    using (var p = Gfx.Round(cardR, Theme.S(Theme.Radius))) using (var b = new SolidBrush(hot ? Theme.PanelHover : Theme.Panel)) g.FillPath(b, p);
-                    var sw = new RectangleF(r.X + 6 * u, r.Y + 6 * u, r.Width - 12 * u, r.Height - 28 * u);
-                    if (h.Index == Theme.CustomScheme)
+                    var cell = new RectangleF(r.X, r.Y, r.Width, r.Height);
+                    using (var p = Gfx.Round(cell, Theme.S(Theme.Radius))) using (var b = new SolidBrush(cur ? Theme.AccentSoft : hot ? Theme.PanelHover : Theme.Panel)) g.FillPath(b, p);
+                    var sw = new RectangleF(r.X + 5 * u, r.Y + 5 * u, r.Width - 10 * u, r.Height - 25 * u);
+                    if (h.Kind == "preset") Swatches.DrawScheme(g, sw, Theme.PresetLook(h.Index));
+                    else
                     {
                         using (var p = Gfx.Round(sw, sw.Height * 0.18f)) using (var b = new SolidBrush(Theme.SchemeCustom)) g.FillPath(b, p);
-                        float d = sw.Height * 0.8f; Swatches.DrawCustom(g, new RectangleF(sw.X + (sw.Width - d) / 2, sw.Y + (sw.Height - d) / 2, d, d), Theme.SchemeCustom);
+                        using (var pen = new Pen(Theme.Border, 1f)) using (var p = Gfx.Round(sw, sw.Height * 0.18f)) g.DrawPath(pen, p);
+                        float d = Math.Min(sw.Width, sw.Height) * 0.8f;
+                        Swatches.DrawCustom(g, new RectangleF(sw.X + (sw.Width - d) / 2, sw.Y + (sw.Height - d) / 2, d, d), Theme.SchemeCustom);
                     }
-                    else Swatches.DrawScheme(g, sw, Theme.Preview(h.Index, Theme.AccentIndex, Theme.ProgressIndex));
-                    TextRenderer.DrawText(g, L.T(h.Name), Theme.FS, new Rectangle(r.X + 2, r.Bottom - Theme.S(21), r.Width - 4, Theme.S(18)), cur ? Theme.Strong : Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                    if (cur) Selected(g, cardR, true);
+                    TextRenderer.DrawText(g, L.T(h.Name), Theme.FS, new Rectangle(r.X + 2, r.Bottom - Theme.S(19), r.Width - 4, Theme.S(17)), cur ? Theme.Strong : Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    if (cur) Selected(g, cell, false);
+                    break;
+                }
+                case "finetune":
+                {
+                    if (hot) using (var p = Gfx.Round(new RectangleF(r.X, r.Y, r.Width, r.Height), Theme.S(Theme.Radius))) using (var b = new SolidBrush(Theme.PanelHover)) g.FillPath(b, p);
+                    TextRenderer.DrawText(g, L.T(h.Name), Theme.F, new Rectangle(r.X + Theme.S(4), r.Y, r.Width - Theme.S(40), r.Height), Theme.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    // the current accent and progress colour, then a chevron (right: closed, down: open)
+                    float cy = r.Y + r.Height / 2f, cx = r.Right - Theme.S(16), k = 4 * u;
+                    var dot = new RectangleF(cx - 40 * u, cy - 6 * u, 12 * u, 12 * u);
+                    using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, dot);
+                    using (var p = Gfx.Round(new RectangleF(cx - 24 * u, cy - 2.5f * u, 14 * u, 5 * u), 2.5f * u)) using (var b = new SolidBrush(Theme.Progress)) g.FillPath(b, p);
+                    using (var pen = new Pen(Theme.Muted, 1.6f * u) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                        g.DrawLines(pen, FineTune
+                            ? new[] { new PointF(cx - k, cy - k / 2), new PointF(cx, cy + k / 2), new PointF(cx + k, cy - k / 2) }
+                            : new[] { new PointF(cx - k / 2, cy - k), new PointF(cx + k / 2, cy), new PointF(cx - k / 2, cy + k) });
                     break;
                 }
                 case "accent":
@@ -391,7 +463,12 @@ namespace ArchTweaker
                     var d = new RectangleF(r.X + 3 * u, r.Y + 3 * u, r.Width - 6 * u, r.Height - 6 * u);
                     bool custom = h.Index == Theme.AccentNames.Length - 1;
                     if (custom) Swatches.DrawCustom(g, d, Theme.CustomColor);
-                    else using (var b = new SolidBrush(Theme.AccentSwatch(h.Index))) g.FillEllipse(b, d);
+                    else
+                    {
+                        using (var b = new SolidBrush(Theme.AccentSwatch(h.Index))) g.FillEllipse(b, d);
+                        // 3.51: a dot close to the panel colour gets an edge, so it does not disappear
+                        if (AccentMaker.Contrast(Theme.AccentSwatch(h.Index), Theme.Panel) < 1.6) using (var pen = new Pen(Theme.Border, 1f)) g.DrawEllipse(pen, d);
+                    }
                     if (hot && !cur) using (var pen = new Pen(Theme.Muted, 1.5f * u)) g.DrawEllipse(pen, RectangleF.Inflate(d, 2 * u, 2 * u));
                     if (cur)
                     {
@@ -419,9 +496,11 @@ namespace ArchTweaker
                 case "size":
                 {
                     var seg = new RectangleF(r.X, r.Y, r.Width - (h.Index < Theme.TextSizeNames.Length - 1 ? 1 : 0), r.Height);
-                    using (var b = new SolidBrush(cur ? Theme.Accent : hot ? Theme.PanelHover : Theme.Bg)) g.FillRectangle(b, seg);
+                    // 3.51: the quiet selected style of the flyout (tint + accent edge), not a full accent fill
+                    using (var b = new SolidBrush(cur ? Theme.AccentSoft : hot ? Theme.PanelHover : Theme.Bg)) g.FillRectangle(b, seg);
                     using (var pen = new Pen(Theme.Border, 1f)) g.DrawRectangle(pen, seg.X, seg.Y, seg.Width - 1, seg.Height - 1);
-                    TextRenderer.DrawText(g, h.Name, Theme.F, Rectangle.Round(seg), cur ? Theme.OnAccent : Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    if (cur) using (var pen = new Pen(Theme.Accent, 2f * u)) g.DrawRectangle(pen, seg.X + u, seg.Y + u, seg.Width - 2 * u - 1, seg.Height - 2 * u - 1);
+                    TextRenderer.DrawText(g, h.Name, Theme.F, Rectangle.Round(seg), cur ? Theme.Strong : Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                     break;
                 }
                 case "compact": case "slim": case "follow":
@@ -437,7 +516,8 @@ namespace ArchTweaker
                 case "sort":
                 {
                     var cell = new RectangleF(r.X, r.Y, r.Width, r.Height);
-                    using (var p = Gfx.Round(cell, Theme.S(Theme.Radius))) using (var b = new SolidBrush(cur ? Theme.Sel : hot ? Theme.PanelHover : Theme.Bg)) g.FillPath(b, p);
+                    using (var p = Gfx.Round(cell, Theme.S(Theme.Radius))) using (var b = new SolidBrush(cur ? Theme.AccentSoft : hot ? Theme.PanelHover : Theme.Bg)) g.FillPath(b, p);
+                    if (cur) Selected(g, cell, false);
                     TextRenderer.DrawText(g, L.T(h.Name), Theme.FS, new Rectangle(r.X + Theme.S(8), r.Y, r.Width - Theme.S(16), r.Height), cur ? Theme.Strong : Theme.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                     break;
                 }
@@ -489,7 +569,8 @@ namespace ArchTweaker
 
         void Act(Hit h)
         {
-            if (Theme.HighContrast && (h.Kind == "scheme" || h.Kind == "accent" || h.Kind == "progress"))
+            if (h.Kind == "finetune") { ToggleFineTune(); return; }   // no rebuild: the flyout grows or shrinks in place
+            if (Theme.HighContrast && (h.Kind == "preset" || h.Kind == "scheme" || h.Kind == "accent" || h.Kind == "progress"))
             {
                 form.Notify("A Windows high-contrast theme is on: its colours are used. Turn it off in Windows Settings → Accessibility → Contrast themes.", Toast.Kind.Warn);
                 return;
@@ -501,6 +582,7 @@ namespace ArchTweaker
             AppearanceFlyout.Reopen = !custom;   // a colour dialog is a moment of its own; plain choices reopen the flyout
             switch (h.Kind)
             {
+                case "preset": form.SetPreset(h.Index); break;
                 case "scheme": if (custom) form.PickCustomScheme(); else form.SetScheme(h.Index); break;
                 case "accent": if (custom) form.PickCustomAccent(); else form.SetAccent(h.Index); break;
                 case "progress": if (custom) form.PickCustomProgress(); else form.SetProgress(h.Index); break;

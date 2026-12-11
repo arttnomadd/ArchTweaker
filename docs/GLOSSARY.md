@@ -23,6 +23,13 @@ clear. `tools/ste_check.py` checks the rules below; the words it replaces are in
 Text in quotes is a Windows label or a value name and keeps Windows' own words ('Allow the computer to turn off this
 device to save power', 'Reboot to BIOS/UEFI').
 
+## Spelling
+
+ArchTweaker uses British spelling: colour, behaviour, minimise, maximise, prioritise, optimisation. A Windows or vendor
+name keeps its own spelling ("Optimizations for windowed games", "Delivery Optimization", "Optimize drives", Intel
+Graphics Command Center). The ArchTweaker names "Customize" and "Optimize safely" also stay as they are, because
+saved settings and the translations use them. The TERM rule in `tools/ste_check.py` finds American spellings.
+
 ## Sentences
 
 - An instruction starts with a verb and has at most 20 words. Other sentences have at most 25 words.

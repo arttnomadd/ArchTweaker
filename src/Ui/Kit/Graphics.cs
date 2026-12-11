@@ -53,7 +53,10 @@ namespace ArchTweaker
                     using (var pen = new Pen(br, 1f)) g.DrawLine(pen, x0, y, x1, y);
                 }
             }
-            using (var p = Round(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), radius)) using (var pen = new Pen(border ?? Theme.Line)) g.DrawPath(pen, p);
+            // 3.51: a card with a shadow already stands off the page, so its edge is half as strong (fewer hard lines);
+            // flat surfaces and an explicit border keep the full line. High contrast keeps every edge.
+            Color edge = border ?? (shadow && Theme.ShadowA > 0 ? Mix(Theme.Line, fill, 0.5) : Theme.Line);
+            using (var p = Round(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), radius)) using (var pen = new Pen(edge)) g.DrawPath(pen, p);
             g.SmoothingMode = old;
         }
         // 3.36: a horizontal or vertical hairline (dividers inside a surface)

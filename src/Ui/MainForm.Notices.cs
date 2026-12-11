@@ -114,7 +114,9 @@ namespace ArchTweaker
 
         void ShowCategorySummary(string cat)
         {
+            bool wasTweak = detTweak != null;
             detTweak = null;
+            if (wasTweak && details != null && details.Dock == DockStyle.Right) FitDetails();   // 3.51: back to the narrower summary width
             var all = Catalog.All.Where(t => t.Category == cat && Mode.Allows(t)).ToList();
             var avail = all.Where(t => t.Applicable).ToList();
             int applied = avail.Count(t => StateCache.Get(t) == true), known = avail.Count(t => StateCache.Get(t).HasValue);

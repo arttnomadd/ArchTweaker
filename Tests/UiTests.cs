@@ -210,6 +210,89 @@ static class UiTests
         finally { Theme.SchemeCustom = keepC; Theme.AccentIndex = keepA; Theme.SetScheme(keepS); }
     }
 
+    [Test] public static void EveryThemePreset_PassesContrast_AndIsCurrentAfterApply()
+    {
+        int keepA = Theme.AccentIndex, keepS = Theme.Scheme, keepP = Theme.ProgressIndex; var keepC = Theme.SchemeCustom; bool keepF = Theme.FollowWindows;
+        try
+        {
+            for (int i = 0; i < Theme.Presets.Length; i++)
+            {
+                var p = Theme.Presets[i]; string n = p.Name;
+                T.True(p.Scheme >= 0 && p.Scheme < Theme.SchemeNames.Length, n + " scheme index");
+                T.True(p.Accent >= 0 && p.Accent < Theme.AccentNames.Length - 2, n + " accent is a fixed one (not Windows or Custom)");
+                T.True(p.Progress >= 0 && p.Progress < Theme.ProgressNames.Length - 1, n + " progress is a fixed one");
+                T.True((p.Bg != null) == (p.Scheme == Theme.CustomScheme), n + " background only with the custom scheme");
+                Theme.FollowWindows = true;
+                Theme.ApplyPreset(i);
+                T.Eq(Theme.CurrentPreset(), i, n + " is current after apply");
+                T.True(!Theme.FollowWindows, n + " stops following Windows");
+                T.True(TestHelp.Cr(Theme.Text, Theme.Bg) >= 7 && TestHelp.Cr(Theme.Text, Theme.Panel) >= 7, n + " text on surfaces");
+                T.True(TestHelp.Cr(Theme.Muted, Theme.Panel) >= 4.5, n + " muted on panel");
+                T.True(TestHelp.Cr(Theme.OnAccent, Theme.Accent) >= 4.5, n + " text on accent");
+                T.True(TestHelp.Cr(Theme.Accent, Theme.Panel) >= 3, n + " accent on panel");
+                T.True(TestHelp.Cr(Theme.Progress, Theme.Panel) >= 3, n + " progress bar on panel");
+                T.True(TestHelp.Cr(Theme.Strong, Theme.AccentSoft) >= 7, n + " selected text on the selected tint (flyout)");
+                T.True(TestHelp.Cr(Theme.Strong, Theme.LeadFill) >= 7, n + " main-action text on the Lead fill (3.51)");
+                T.True(TestHelp.Cr(Theme.RiskInk, Theme.Raised) >= 4.5, n + " Undo everything text (risk colour) on a button (3.51)");
+                T.True(TestHelp.Cr(Theme.AccentSwatch(Theme.WindowsAccent), Theme.Panel) >= 3, n + " Windows accent swatch visible");
+                var l = Theme.PresetLook(i);
+                T.True(l.Bg == Theme.Bg && l.Accent == Theme.Accent, n + " swatch shows the applied colours");
+            }
+            T.Eq(Theme.Presets.Select(x => x.Name).Distinct().Count(), Theme.Presets.Length, "preset names are unique");
+        }
+        finally { Theme.FollowWindows = keepF; Theme.SchemeCustom = keepC; Theme.AccentIndex = keepA; Theme.ProgressIndex = keepP; Theme.SetScheme(keepS); }
+    }
+
+    [Test] public static void SwitchPreset_GoesBetweenLastDarkAndLastLightPreset()
+    {
+        int keepA = Theme.AccentIndex, keepS = Theme.Scheme, keepP = Theme.ProgressIndex, keepD = Theme.LastDarkPreset, keepL = Theme.LastLightPreset;
+        var keepC = Theme.SchemeCustom; bool keepF = Theme.FollowWindows;
+        try
+        {
+            int royal = Array.FindIndex(Theme.Presets, p => p.Name == "Royal amethyst"), rose = Array.FindIndex(Theme.Presets, p => p.Name == "Rose light");
+            Theme.ApplyPreset(rose); Theme.ApplyPreset(royal);   // arrange: last light = Rose light, last dark = Royal amethyst
+            T.True(Theme.SwitchPreset() && Theme.CurrentPreset() == rose && !Theme.Dark, "dark preset → last light preset");
+            T.True(Theme.SwitchPreset() && Theme.CurrentPreset() == royal && Theme.Dark, "light preset → last dark preset");
+            Theme.AccentIndex = 3; Theme.SetScheme(1);   // your own mix: Carbon light with Graphite (no preset)
+            T.True(!Theme.SwitchPreset() && Theme.Scheme == 1, "own mix: no preset switch, the caller switches the scheme");
+            for (int i = 0; i < Theme.Presets.Length; i++)
+                T.Eq((int)T.Call(typeof(Theme), "SavedPreset", i.ToString(), Theme.PresetIsDark(i)), i, Theme.Presets[i].Name + " saved value loads");
+            T.Eq((int)T.Call(typeof(Theme), "SavedPreset", "99", true), Theme.DefaultDarkPreset, "out of range → default dark");
+            T.Eq((int)T.Call(typeof(Theme), "SavedPreset", rose.ToString(), true), Theme.DefaultDarkPreset, "a light preset saved as dark → default dark");
+            T.True(Theme.PresetIsDark(Theme.DefaultDarkPreset) && !Theme.PresetIsDark(Theme.DefaultLightPreset), "defaults have the right kind");
+        }
+        finally
+        {
+            Theme.FollowWindows = keepF; Theme.SchemeCustom = keepC; Theme.AccentIndex = keepA; Theme.ProgressIndex = keepP;
+            Theme.LastDarkPreset = keepD; Theme.LastLightPreset = keepL; Theme.SetScheme(keepS);
+        }
+    }
+
+    [Test] public static void NewInstallLook_IsTheTealPreset()
+    {
+        int keepA = Theme.AccentIndex, keepS = Theme.Scheme, keepP = Theme.ProgressIndex; var keepC = Theme.SchemeCustom;
+        try
+        {
+            Theme.SchemeCustom = Theme.DefaultSchemeCustom; Theme.AccentIndex = Theme.CarbonRed; Theme.ProgressIndex = 1; Theme.SetScheme(Theme.CustomScheme);
+            T.Eq(Theme.CurrentPreset(), 0, "the 3.44 default look matches the first preset");
+            T.Eq(Theme.DefaultDarkPreset, 0, "and it is the default dark preset");
+        }
+        finally { Theme.SchemeCustom = keepC; Theme.AccentIndex = keepA; Theme.ProgressIndex = keepP; Theme.SetScheme(keepS); }
+    }
+
+    [Test] public static void PresetLook_LeavesTheCurrentColoursAlone()
+    {
+        int keepS = Theme.Scheme; var keepC = Theme.SchemeCustom;
+        try
+        {
+            Theme.SchemeCustom = Theme.DefaultSchemeCustom; Theme.SetScheme(0);
+            var bg = Theme.Bg;
+            for (int i = 0; i < Theme.Presets.Length; i++) Theme.PresetLook(i);
+            T.True(Theme.Bg == bg && Theme.SchemeCustom == Theme.DefaultSchemeCustom && Theme.Scheme == 0, "preview restores colours, custom background and scheme");
+        }
+        finally { Theme.SchemeCustom = keepC; Theme.SetScheme(keepS); }
+    }
+
     [Test] public static void HeaderSwitch_ReturnsToLastDarkScheme()
     {
         int keep = Theme.Scheme;

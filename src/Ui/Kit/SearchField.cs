@@ -45,7 +45,8 @@ namespace ArchTweaker
                 g.DrawLine(pen, cx + 3.6f * u, cy + 3.6f * u, cx + 7.5f * u, cy + 7.5f * u);
             }
             using (var p = Gfx.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Theme.S(Theme.Radius)))
-            using (var pen = new Pen(Box.Focused ? Theme.Accent : hover ? Theme.Muted : Theme.Border, Box.Focused ? 2f : 1f)) g.DrawPath(pen, p);
+            // 3.51: focus is the neutral Strong ring (as on buttons); a red frame read as an input error
+            using (var pen = new Pen(Box.Focused ? Gfx.Mix(Theme.Strong, Theme.Panel, 0.25) : hover ? Theme.Muted : Theme.Border, Box.Focused ? 2f : 1f)) g.DrawPath(pen, p);
         }
     }
 }

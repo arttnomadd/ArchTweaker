@@ -1,4 +1,4 @@
-# ArchTweaker 3.50.0
+# ArchTweaker 3.51.0
 
 **Why ArchTweaker:**
 - Measured, not promised. A/B test any tweak on this PC and keep only the measured wins.
@@ -7,7 +7,7 @@
 - One small program of about 6 MB, in five languages.
 - Open about the risk and the evidence of every tweak.
 
-An original Windows 10/11 tweaker for maximum performance and the lowest latency. It measures what each change does on your PC and undoes every change exactly. Black & red dark theme and a light theme, in English, Russian, German, Spanish and Italian.
+An original Windows 10/11 tweaker for maximum performance and the lowest latency. It measures what each change does on your PC and undoes every change exactly. Eight theme presets, dark and light (Teal by default), in English, Russian, German, Spanish and Italian.
 
 **Free for everyone.** No internet needed, no account, no sign-in, no registration. Download the exe and run it.
 
@@ -21,10 +21,10 @@ Get `ArchTweaker.exe` from the [latest release](https://github.com/arttnomadd/Ar
 certutil -hashfile ArchTweaker.exe SHA256
 ```
 
-**Run:** `ArchTweaker.exe`. It asks for administrator rights and needs .NET Framework 4.x, which Windows 10/11 already has. Single file, no install.
+**Run:** `ArchTweaker.exe`. It asks for administrator rights and needs .NET Framework 4.5 or later, which Windows 10/11 already has. Single file, no install.
 Data, backups and reports are in `C:\ProgramData\ArchTweaker\`.
 
-**Requirements:** Windows 10 or 11 (x64), an administrator account, .NET Framework 4.5 or later (in the box on every supported Windows). No internet needed, except for update checks, hosts list downloads and the optional PresentMon download.
+**Requirements:** Windows 10 or 11 (x64), an administrator account, .NET Framework 4.5 or later. Windows 10 1903 and later and Windows 11 have 4.8 in the box. No internet needed, except for update checks, hosts list downloads and the optional PresentMon download.
 
 SmartScreen can warn about a new, unsigned program. Click **More info → Run anyway**, or build the exe yourself from this source (see [Build](#build)).
 
@@ -44,7 +44,7 @@ SmartScreen can warn about a new, unsigned program. Click **More info → Run an
 - **Cleanup and apps.** Cleanup (only an allowlist of safe paths), Deep clean, Disk space and Uninstaller. Store apps with risk badges (Safe, Caution, Keep), Startup, Scheduled tasks (exactly undoable, never deleted) and Services.
 - **Windows tools.** Customize: taskbar, File Explorer, menu and key settings, all undoable. Hosts blocker with maintained block lists (StevenBlack, HaGeZi, AdAway and more) and their dates. Context menu, Drivers and Power settings. Bake into ISO puts registry tweaks into a Windows image offline.
 - **Drift guard.** When Windows Update or a driver sets an applied tweak back, a bar says so and re-applies it on your click.
-- **English, Russian, German, Spanish and Italian**, with dark and light themes. Ctrl+K finds any page. Alt+Left, Alt+Right or the mouse back button move between pages.
+- **English, Russian, German, Spanish and Italian**, with eight dark and light theme presets (Ctrl+Shift+L switches between dark and light). Ctrl+F searches all tweaks, Ctrl+K finds any page. Alt+Left, Alt+Right or the mouse back button move between pages.
 
 ![A tweak page: each row shows what it changes, what it can break and the expected gain](docs/screenshots/tweaks.png)
 
@@ -63,9 +63,9 @@ SmartScreen can warn about a new, unsigned program. Click **More info → Run an
 | Clean & apps | Cleanup, Deep clean (Pro), Disk space, Uninstaller, Apps (UWP) (Pro), Startup, Scheduled tasks (Pro), Services (Pro) |
 | Windows tools | Customize, Power settings (Pro), Context menu, Hosts blocker (Pro), Drivers (Pro), Bake into ISO (Pro) |
 | Tools & backup | Restore point, recovery kit, profiles, drivers export, repairs, Pro tools |
-| Settings | Language, colour scheme, notification area icon, Lite / Pro mode and PIN, What's new, tour |
+| Settings | Language, theme presets, notification area icon, Lite / Pro mode and PIN, What's new, tour |
 
-Find a page: the box at the top of the sidebar, or Ctrl+K.
+Find a page: the box at the top of the sidebar, or Ctrl+K. Find a tweak on any page: the search box at the top, or Ctrl+F.
 
 ## Honest notes on performance
 Most single tweaks give 0–3%. The biggest, most reliable wins for 1440p/240 Hz gaming are:
@@ -109,7 +109,7 @@ ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.at
 
 **On Linux (Mono):**
 ```sh
-bash tools/build-win.sh 3.50.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
+bash tools/build-win.sh 3.51.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
 sh tools/run-tests.sh                                   # unit tests, must end "N passed, 0 failed"
 ```
 The code is C# 5 so that the compiler in the box on Windows can build it ([ADR-0001](docs/adr/0001-mono-build-against-dotnet45-refs.md)). CI builds and tests on Windows Server 2022 and 2025 ([.github/workflows/windows.yml](.github/workflows/windows.yml)).
@@ -137,7 +137,7 @@ Several device, power-plan and registry tweaks come from the WinSux scripts by F
 
 ## Notes
 - Command tweaks run once when applied. Their checkbox shows what ArchTweaker applied.
-- Defender can flag the hosts blocker (HostsFileHijack). That's expected for any hosts file that blocks Microsoft domains.
+- Defender can flag the hosts blocker (HostsFileHijack). Defender does this for any hosts file that blocks Microsoft domains.
 - 'Turn off Defender real-time protection' needs Tamper Protection off first.
-- Undo can't bring back removed apps or cleaned files.
+- Undo cannot bring back removed apps or cleaned files.
 - Log: `C:\ProgramData\ArchTweaker\archtweaker.log`

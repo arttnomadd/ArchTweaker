@@ -364,7 +364,7 @@ namespace ArchTweaker
             // 3.40: the panel narrows (370 → 260 px) before it hides, so 1,100–1,150 px windows keep it
             int room = ClientSize.Width - (side != null ? side.Width : 0) - Theme.S(560);
             bool show = detailsWanted && room >= Theme.S(260);
-            if (show) { detailsFloat = false; details.Dock = DockStyle.Right; details.Width = Math.Min(Theme.S(370), room); }
+            if (show) { detailsFloat = false; details.Dock = DockStyle.Right; details.Width = Math.Min(Theme.S(detTweak != null ? 370 : 300), room); }   // 3.51: the page summary takes less room than a tweak's details
             else if (detailsWanted && detailsFloat)
             {   // 3.42: too narrow to dock: the panel slides in over the right side of the page, under the header
                 details.Dock = DockStyle.None;
@@ -542,7 +542,9 @@ namespace ArchTweaker
 
         public void ShowDetails(Tweak t)
         {
+            bool wasSummary = detTweak == null;
             detTweak = t; detAction.Visible = false; detForget.Visible = false;
+            if (wasSummary && t != null && details != null && details.Dock == DockStyle.Right) FitDetails();   // 3.51: summary → tweak widens the panel
             detTitle.Text = L.T(t.Title);
             var tags = new List<string> { L.T(t.Category).ToUpperInvariant() };
             tags.Add(L.T(t.Risk == Risk.Safe ? "SAFE" : t.Risk == Risk.Moderate ? "MODERATE" : "ADVANCED"));

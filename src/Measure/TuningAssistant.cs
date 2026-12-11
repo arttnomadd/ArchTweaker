@@ -248,7 +248,8 @@ namespace ArchTweaker
             Controls.Add(lv); Controls.Add(estimate);
             Controls.Add(Theme.Note("ArchTweaker tests each tweak on this PC: off, on, off, on… and keeps it only when it measurably helped. With a game it compares 1 % low FPS (needs PresentMon); without one, Sleep(1) timer precision. Keep the game in one repeatable scene."));
             Controls.Add(bar2); Controls.Add(bar);
-            Skin.SetEmpty(lv, "Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.");
+            // 3.51: the empty list says how the tuning works, in three steps
+            Skin.SetEmpty(lv, "How tuning works. 1. Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.\n2. Tick the tweaks to test, then click Start tuning.\n3. ArchTweaker switches each tweak off and on while it measures, and keeps it only when it helped.");
         }
 
         public void OnShow() { if (!running) FillGames(); }
