@@ -6,7 +6,7 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
-## 3.51.0: The system check no longer starts PowerShell
+## 3.52.0: The system check no longer starts PowerShell
 
 ### Fixes
 - **The system check takes 0.3 seconds instead of 2.5 seconds.** It reads the network, memory, VBS and hypervisor settings from WMI inside ArchTweaker. Before, it started PowerShell for them. On the test PC, the network, command and system pages have their states 70 ms after the window shows. If ArchTweaker can't read a value this way, it asks PowerShell for that value only.
@@ -14,7 +14,48 @@ A short intro under the version title is fine. The What's new dialog filters by 
 - **The TCP initial RTO shows its value.** The system check asked PowerShell for a property that does not exist, so the value was always empty.
 
 ### Under the hood
-- **Checked:** 4,250 unit tests pass. A new test reads every value both ways, from WMI and from PowerShell, and checks that they are the same.
+- **Checked:** 4,396 unit tests pass. A new test reads every value both ways, from WMI and from PowerShell, and checks that they are the same.
+
+## 3.51.1: Theme presets in Ctrl+K
+
+### Fixes
+- **Ctrl+K offers the theme presets.** The command palette still listed the old colour schemes (Carbon dark, Carbon light, OLED black). Now it lists the eight presets and Custom….
+- **The Theme presets card has its icon again.** 3.51.0 renamed the card, and the icon stayed with the old name.
+- **README:** the Tweaks row names the "Explorer & Context Menu" category like the app does.
+
+### Under the hood
+- **The Windows UI test looks for "Theme presets" on Settings.** It looked for "Colour scheme" and failed on 3.51.0.
+
+## 3.51.0: Theme presets
+
+### Design
+- **Theme presets replace the colour schemes.** The Appearance flyout, the View menu and Settings show eight presets. They are Teal (the default look), Carbon classic, OLED neon, Graphite, Midnight blue, Royal amethyst, Arctic light and Rose light. One click sets the background, the accent colour and the progress bar colour. The Carbon dark, Carbon light and OLED black cards are gone, because a preset gives the same background with matching colours. Custom… is the last tile and uses any background colour you pick.
+- **Using a preset.** Each tile shows its name. Point to a preset to see it in the preview. A preset with its own background replaces the custom background colour that you picked before. A preset also stops "Follow Windows theme". Your saved look does not change after the update.
+- **Fine-tune colours.** The accent and progress bar rows are now under one row, "Fine-tune colours", that opens and closes in the flyout. The row shows the current accent and progress colour. A preset sets both, so most people do not need them.
+- **Ctrl+Shift+L switches between presets.** It goes from your last dark preset to your last light preset and back (first time: Teal and Arctic light). When your colours match no preset, it switches only the background, as before.
+- **A quieter selected state.** In the flyout, the selected text size and sort order have a light tint with an accent edge, the same as the presets. Before, they had a full accent fill that was louder than the rest.
+- **The Windows accent dot is no longer black.** Windows keeps the value 0 when the accent colour was never set, and ArchTweaker showed that as black. Now that value means "not set" and Windows blue is used. The dot also shows the colour that ArchTweaker really uses, after it makes the colour readable. A dot that is almost the panel colour gets a thin edge.
+- **The Appearance flyout fits small screens.** When the flyout is taller than the screen (for example 150 % scaling on a 1080p screen), the preview gets lower. When that is not enough, the preview is not shown.
+- **One main button per page.** The main action of a tool page now has a light accent fill and an accent edge, for example Start tuning. Before, it had only an accent outline and looked like the other buttons. The full red fill stays for Apply changes and for the confirm button of a dialog.
+- **Less red.** Red now marks only the main action and the brand. The selected page in the sidebar has a neutral bar and icon. The search field has a neutral focus ring (red looked like an error). The section titles on the Hosts blocker page use the text colour, and a blocked domain shows in amber. The Lite / Pro switch shows the current mode with a light tint, not a full red fill.
+- **Shorter tweak rows.** A row shows its switch, title, two lines of description, one line of gain and its chips. "Turns off" and "Can break" show when you select the row, while you search, and always on Danger zone rows. The chevron at the right shows which row is open.
+- **A calmer sidebar.** When you open a page, the other sidebar sections close. Pinned pages stay at the top, and a section header click still opens any section. Your saved open and closed sections do not change. The page icons are a little larger and brighter.
+- **Home puts the health score first.** The Pending, Latency and Last apply tiles are now one line high. "This PC right now" has a key for its dots (not optimal, good). The latency chain says what its numbers count, for example "4 of 5 tuned".
+- **Clearer header.** The drop-down has the label "Picks for", and its button is now "Select picks" (was "Select"). Both have a tooltip. The tooltip of the brush button says that it opens the Appearance flyout.
+- **Undo everything looks like what it does.** The button has the risk colour and is after Show log, away from Undo last apply. It still asks before it starts.
+- **Less empty space.** The Tuning assistant shows how tuning works in three steps before you start. On a tweak page the details panel is narrower while it shows the page summary, and it gets wider when you select a tweak.
+- **Forms.** The "Check a domain" box on the Hosts blocker page is now a rounded field like the search box. It has the same height as the button next to it.
+- **Fewer lines.** A card with a shadow has a softer edge, so the page has fewer hard 1 px lines.
+
+### Fixes
+- **Xbox Game Bar overlay:** the description now says what happens: Win+G no longer opens Game Bar. It also says not to apply the tweak if you use Game Bar widgets. Before, "Leave on" could mean the tweak or Game Bar.
+- **One spelling:** "Minimise telemetry" and "Turns off minimise/maximise and taskbar animations" now use British spelling like the rest of the app. The fullscreen optimizations row uses the Windows name.
+- **README:** it names the eight theme presets, and says that Teal is the default. It gives one .NET Framework version (4.5 or later). It lists Ctrl+F for the tweak search and says "theme presets" in the Settings row.
+
+### Under the hood
+- **Not done on purpose:** no live wallpapers, desktop widgets or music visualisers like other tweak tools have. They use CPU and GPU time, and ArchTweaker is a latency tool.
+- **Spelling check:** `tools/ste_check.py` finds American spellings ('minimize', 'color', 'behavior'). docs/GLOSSARY.md explains the rule and its exceptions.
+- **Checked:** new tests make sure that every preset passes the contrast rules and that the swatch shows the colours the preset applies.
 
 ## 3.50.0: Tweak states appear sooner
 

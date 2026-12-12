@@ -129,7 +129,7 @@ namespace ArchTweaker
                 using (var pen = new Pen(done ? Theme.Progress : Theme.Muted, Math.Max(1.5f, 1.5f * u)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                     g.DrawLines(pen, new[] { new PointF(mx - 2.5f * u, a.Y - 4 * u), new PointF(mx + 2.5f * u, a.Y), new PointF(mx - 2.5f * u, a.Y + 4 * u) });
             }
-            var nameF = Theme.Semi(10.5f); var bigF = Theme.Num(24f); var ofF = Theme.Num(12f);
+            var nameF = Theme.Semi(10.5f); var bigF = Theme.Num(24f); var ofF = Theme.FS;
             for (int i = 0; i < Stages.Count; i++)
             {
                 var s = Stages[i]; var r = Box(i); var c = Node(i);
@@ -159,10 +159,12 @@ namespace ArchTweaker
                 {
                     string t = s.Tuned.ToString(CultureInfo.InvariantCulture);
                     var ts = TextRenderer.MeasureText(g, t, bigF, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                    var os = TextRenderer.MeasureText(g, "/" + s.Total, ofF, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                    string of = L.F("of {0} tuned", s.Total);   // 3.51: the numbers say what they count
+                    var os = TextRenderer.MeasureText(g, of, ofF, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
                     int ny = (int)r.Y + Theme.S(64);
                     TextRenderer.DrawText(g, t, bigF, new Point(x, ny), done ? Theme.Ok : Theme.Strong, fill, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(g, "/" + s.Total, ofF, new Point(x + ts.Width + Theme.S(3), ny + ts.Height - os.Height - Theme.S(3)), Theme.Muted, fill, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                    int ox = x + ts.Width + Theme.S(5);
+                    TextRenderer.DrawText(g, of, ofF, new Rectangle(ox, ny + ts.Height - os.Height - Theme.S(3), Math.Max(0, x + w - ox), os.Height), Theme.Muted, fill, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 }
                 // share applied: a thin rule, the accent for the weakest link
                 var bar = new RectangleF(x, r.Bottom - Theme.S(18), w, Math.Max(2, Theme.S(3)));
@@ -222,6 +224,18 @@ namespace ArchTweaker
             chain = new ChainView { Location = new Point(0, intro.Bottom + 4), BackColor = Theme.Bg };
 
             var vHead = new Label { Text = "This PC right now", Font = Theme.Semi(12f), ForeColor = Theme.Strong, AutoSize = true };
+            // 3.51: a key for the dots after the values
+            var vKey = new Label { Text = "● " + L.T("not optimal") + "    ● " + L.T("good"), Tag = "notr", Font = Theme.FS, ForeColor = Theme.Muted, AutoSize = true, UseMnemonic = false };
+            vKey.Paint += (s7, e7) =>
+            {   // the two dots in their state colours over the muted text
+                var gg = e7.Graphics; string t1 = "● ", t2 = "● " + L.T("not optimal") + "    ";
+                var f = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+                gg.Clear(vKey.BackColor);   // drawn again here, so the dots line up with the text exactly
+                TextRenderer.DrawText(gg, vKey.Text, vKey.Font, new Point(0, 0), Theme.Muted, vKey.BackColor, f);
+                int w2 = TextRenderer.MeasureText(gg, t2, vKey.Font, Size.Empty, f).Width;
+                TextRenderer.DrawText(gg, t1, vKey.Font, new Point(0, 0), Theme.Warn, vKey.BackColor, f);
+                TextRenderer.DrawText(gg, t1, vKey.Font, new Point(w2, 0), Theme.Ok, vKey.BackColor, f);
+            };
             // 3.36: a spec sheet: the page paints a raised surface just outside the list (see Paint below)
             vitals = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Theme.Raised, Padding = new Padding(10, 2, 10, 2) };
             vitals.Controls.Add(new Label { Text = "Reading…", ForeColor = Theme.Muted, AutoSize = true });
@@ -254,7 +268,7 @@ namespace ArchTweaker
             vitals.LocationChanged += delegate { Invalidate(); }; vitals.SizeChanged += delegate { Invalidate(); };
             chain.SizeChanged += delegate { OnResize(EventArgs.Empty); };   // one or two rows of cards
             tiles.SizeChanged += delegate { OnResize(EventArgs.Empty); };
-            Controls.Add(health); Controls.Add(tiles); Controls.Add(intro); Controls.Add(chain); Controls.Add(vHead); Controls.Add(vitals); Controls.Add(aHead); Controls.Add(actions);
+            Controls.Add(health); Controls.Add(tiles); Controls.Add(intro); Controls.Add(chain); Controls.Add(vHead); Controls.Add(vKey); Controls.Add(vitals); Controls.Add(aHead); Controls.Add(actions);
             Resize += delegate
             {
                 // 3.2: width without the vertical scrollbar, whether it shows yet or not, so nothing overflows sideways
@@ -268,6 +282,7 @@ namespace ArchTweaker
                 int colR = Theme.S(350), colL = Math.Max(Theme.S(360), w - colR - Theme.S(24));
                 int sm = Theme.S(6);   // room for the spec sheet's surface edge and shadow
                 vHead.Location = new Point(0, chain.Bottom + Theme.S(24));
+                vKey.Location = new Point(vHead.Right + Theme.S(12), vHead.Bottom - vKey.Height - Theme.S(2));
                 vitals.Location = new Point(sm, vHead.Bottom + Theme.S(10) + sm); vitals.Width = colL - sm * 2;
                 foreach (Control c in vitals.Controls) c.Width = vitals.Width - vitals.Padding.Horizontal - 2;
                 vitals.Height = vitals.Controls.Cast<Control>().Sum(c => c.Height + c.Margin.Vertical) + vitals.Padding.Vertical;
@@ -405,7 +420,7 @@ namespace ArchTweaker
         public StatusTiles()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-            BackColor = Theme.Bg; TabStop = true; Height = Theme.S(92);
+            BackColor = Theme.Bg; TabStop = true; Height = Theme.S(48);
             AccessibleRole = AccessibleRole.Grouping; AccessibleName = L.T("Status");
         }
         public void Set(List<Tile> t) { tiles = t; DoLayout(); Invalidate(); Announce(); }
@@ -413,7 +428,7 @@ namespace ArchTweaker
         void DoLayout()
         {
             rects.Clear(); if (tiles.Count == 0) return;
-            int minW = Theme.S(200), h = Theme.S(92);
+            int minW = Theme.S(220), h = Theme.S(48);   // 3.51: one line per tile, so the score card stays the hero
             int perRow = Math.Max(1, Math.Min(tiles.Count, Width / minW));
             int rows = (tiles.Count + perRow - 1) / perRow;
             for (int i = 0; i < tiles.Count; i++)
@@ -443,21 +458,30 @@ namespace ArchTweaker
                     using (var p = Gfx.Round(new RectangleF(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), rad)) using (var b = new SolidBrush(fill)) g.FillPath(b, p);
                     g.SmoothingMode = old;
                 }
-                if (r.X > 0) Gfx.Hair(g, r.X, r.Y + Theme.S(16), r.X, r.Bottom - Theme.S(16));
+                if (r.X > 0) Gfx.Hair(g, r.X, r.Y + Theme.S(12), r.X, r.Bottom - Theme.S(12));
                 if (r.Y > 0) Gfx.Hair(g, r.X + Theme.S(16), r.Y, r.Right - Theme.S(16), r.Y);
-                int px = Theme.S(20), x = r.X + px;
+                // 3.51: one line: dot, TITLE, value, then the sub text cut with "…"
+                int px = Theme.S(16), x = r.X + px, cy = r.Y + r.Height / 2;
                 bool tone = t.Tone != Theme.Border;   // Border = nothing to report
                 if (tone)
                 {
                     var old = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;
-                    using (var b = new SolidBrush(t.Tone)) g.FillEllipse(b, x, r.Y + Theme.S(19), Theme.S(7), Theme.S(7));
+                    using (var b = new SolidBrush(t.Tone)) g.FillEllipse(b, x, cy - Theme.S(3.5f), Theme.S(7), Theme.S(7));
                     g.SmoothingMode = old;
+                    x += Theme.S(13);
                 }
-                int tx = tone ? x + Theme.S(13) : x;
-                TextRenderer.DrawText(g, Theme.CapFit(t.Title, Theme.FT, r.Right - px - tx), Theme.FT, new Rectangle(tx, r.Y + Theme.S(14), r.Right - px - tx, Theme.S(16)), Theme.Muted, fill, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                TextRenderer.DrawText(g, t.Value, Theme.Num(18f), new Rectangle(x - Theme.S(1), r.Y + Theme.S(32), r.Width - px * 2, Theme.S(30)), Theme.Strong, fill, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                string sub = (t.Sub ?? "") + (t.Run != null ? "  \u203A" : "");
-                TextRenderer.DrawText(g, sub, Theme.FS, new Rectangle(x, r.Y + Theme.S(64), r.Width - px * 2, Theme.S(16)), t.Run != null ? (hot ? Theme.Strong : Theme.Text) : Theme.Muted, fill, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                var lf = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+                string cap = Theme.CapFit(t.Title, Theme.FT, r.Width / 3);
+                int cw = Math.Min(r.Width / 3, TextRenderer.MeasureText(g, cap, Theme.FT, Size.Empty, TextFormatFlags.NoPrefix).Width);
+                TextRenderer.DrawText(g, cap, Theme.FT, new Rectangle(x, r.Y, cw, r.Height), Theme.Muted, fill, lf);
+                x += cw + Theme.S(8);
+                var vf = Theme.Num(13f);
+                int vw = Math.Min(Math.Max(0, r.Right - px - x), TextRenderer.MeasureText(g, t.Value, vf, Size.Empty, TextFormatFlags.NoPrefix).Width);
+                TextRenderer.DrawText(g, t.Value, vf, new Rectangle(x, r.Y, vw, r.Height), Theme.Strong, fill, lf);
+                x += vw + Theme.S(8);
+                string sub = (t.Sub ?? "") + (t.Run != null ? "  ›" : "");
+                if (r.Right - px - x > Theme.S(30))
+                    TextRenderer.DrawText(g, sub, Theme.FS, new Rectangle(x, r.Y, r.Right - px - x, r.Height), t.Run != null ? (hot ? Theme.Strong : Theme.Text) : Theme.Muted, fill, lf);
                 if (keys && Focused && i == focus) Gfx.FocusRing(g, RectangleF.Inflate(r, -2, -2), rad);
             }
         }

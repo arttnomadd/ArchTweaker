@@ -6,3 +6,4 @@ a lot	much, many	STE has no "a lot"
 reboots?|rebooted|rebooting	restart	the app says "restart" everywhere
 computers?	PC	the app says "PC" everywhere
 should	must, or say what happens	STE gives a clear instruction or a fact
+minimiz\w*|maximiz\w*|prioritiz\w*|behaviors?|colors?|colored	minimise, maximise, prioritise, behaviour, colour	the app uses British spelling; a Windows or vendor name keeps its own spelling

@@ -526,7 +526,7 @@ Some changes take effect after sign-out or Explorer restart (Tools → Restart E
 Page	Seite
 Action	Aktion
 Switch dark / light	Dunkel / hell umschalten
-Colour scheme: 	Farbschema: 
+Theme preset: 	Design-Vorlage: 
 Language: 	Sprache: 
 Apply pending changes	Ausstehende Änderungen anwenden
 Select the picks for this PC	Die Empfehlungen für diesen PC auswählen
@@ -1305,7 +1305,7 @@ DisablePagingExecutive: kernel code is never paged to disk. Only for 16 GB+ RAM.
 Disables NVIDIA's telemetry and crash-report scheduled tasks (NvTmRep, NvTmMon), its daily driver-update and profile-updater checks, and the old NvTelemetryContainer service. Game profiles and the driver itself stay the same. Check for driver updates yourself.	Deaktiviert NVIDIAs geplante Aufgaben für Telemetrie und Absturzberichte (NvTmRep, NvTmMon), die täglichen Prüfungen auf Treiber- und Profilupdates und den alten Dienst NvTelemetryContainer. Spielprofile und der Treiber selbst bleiben gleich. Suchen Sie selbst nach Treiberupdates.
 Disables Start menu app-launch tracking.	Deaktiviert die Verfolgung von App-Starts im Startmenü.
 Disables Windows feedback pop-ups (SIUF).	Deaktiviert Windows-Feedback-Pop-ups (SIUF).
-Disables minimize/maximize and taskbar animations.	Deaktiviert Animationen beim Minimieren/Maximieren und in der Taskleiste.
+Turns off minimise/maximise and taskbar animations.	Deaktiviert Animationen beim Minimieren/Maximieren und in der Taskleiste.
 Disables the legacy T-state clock throttling and duty-cycling. Cooling policy is set to Active, so fans speed up before clocks drop.	Deaktiviert die alte T-State-Taktdrosselung und das Duty-Cycling. Die Kühlrichtlinie wird auf Aktiv gesetzt, sodass die Lüfter hochdrehen, bevor die Takte sinken.
 Disks never power down (HDD, SATA link, NVMe idle)	Datenträger schalten nie ab (HDD, SATA-Verbindung, NVMe-Leerlauf)
 Disks: turn off write-cache buffer flushing	Datenträger: Leeren des Schreibcache-Puffers abschalten
@@ -1434,7 +1434,7 @@ Tests show it RAISES network DPC latency, with no proven ping gain. Test it your
 Memory Integrity / VBS off: ≈5 % average FPS, up to ≈8–10 % in some games (Tom's Hardware, ComputerBase tests).	Speicher-Integrität / VBS aus: ≈5 % mittlere FPS, in manchen Spielen bis zu ≈8–10 % (Tests von Tom's Hardware, ComputerBase).
 Mice, keyboards, headsets and DACs are never powered down. Avoids input and audio dropouts after idle.	Mäuse, Tastaturen, Headsets und DACs werden nie abgeschaltet. Vermeidet Eingabe- und Audioaussetzer nach Leerlauf.
 A Microsoft-documented setting. IPv6 stays on, but Windows tries IPv4 first. This fixes slow connects on networks with broken IPv6.	Eine von Microsoft dokumentierte Einstellung. IPv6 bleibt an, aber Windows versucht zuerst IPv4. Das behebt langsame Verbindungen in Netzen mit defektem IPv6.
-Minimize telemetry	Telemetrie minimieren
+Minimise telemetry	Telemetrie minimieren
 More paged pool for NTFS metadata, which helps with lots of small files. Only for 16 GB+ RAM.	Mehr ausgelagerter Pool für NTFS-Metadaten, das hilft bei vielen kleinen Dateien. Nur für 16 GB+ RAM.
 More parallel connections per server	Mehr parallele Verbindungen pro Server
 Mostly useless on NVMe/SSD; reduces background disk activity.	Auf NVMe/SSD meist nutzlos; reduziert Datenträgeraktivität im Hintergrund.
@@ -1726,7 +1726,7 @@ Why: Balanced lets the CPU drop to low clocks and park cores, and every ramp-up 
 Wi-Fi adapter: maximum performance	WLAN-Adapter: maximale Leistung
 Wi-Fi only: removes power-save ping spikes (often 20–200 ms jitter becomes stable ping). Nothing on Ethernet.	Nur WLAN: beseitigt Ping-Spitzen durch Energiesparen (oft werden 20–200 ms Jitter zu stabilem Ping). Nichts bei Ethernet.
 Widgets / WebView host gone: ≈100–400 MB RAM and background network saved.	Widgets- / WebView-Host weg: ≈100–400 MB RAM und Hintergrundnetzwerk gespart.
-Win+G does nothing; removes overlay hooks. Leave on if you use Game Bar widgets.	Win+G tut nichts; entfernt Overlay-Hooks. Lassen Sie es an, wenn Sie Game-Bar-Widgets nutzen.
+Win+G no longer opens Game Bar, and ArchTweaker removes its overlay hooks. Do not apply this if you use Game Bar widgets.	Win+G öffnet Game Bar nicht mehr, und ihre Overlay-Hooks werden entfernt. Wenden Sie es nicht an, wenn Sie Game-Bar-Widgets nutzen.
 Windows 11 Auto HDR: converts SDR games to HDR on an HDR display. Small GPU cost. Only works when HDR is on in Display settings.	Auto HDR von Windows 11: wandelt SDR-Spiele auf einer HDR-Anzeige in HDR um. Kleine GPU-Kosten. Funktioniert nur, wenn HDR in den Anzeigeeinstellungen an ist.
 Windows Update can't saturate your line: avoids 50–500 ms ping spikes while it downloads.	Windows Update kann Ihre Leitung nicht auslasten: vermeidet 50–500 ms Ping-Spitzen während des Downloads.
 Windows Update: notify before download	Windows Update: vor dem Download benachrichtigen
@@ -2279,7 +2279,7 @@ Game DVR background recording.	Game-DVR-Hintergrundaufnahme.
 Recording the last minutes of play with Game Bar.	Aufnahme der letzten Spielminuten mit der Game Bar.
 The Xbox Game Bar overlay (Win+G).	Das Xbox Game Bar-Overlay (Win+G).
 Game Bar widgets, its FPS counter and capture.	Game-Bar-Widgets, ihr FPS-Zähler und die Aufnahme.
-Fullscreen optimisations.	Vollbildoptimierungen.
+Fullscreen optimizations.	Vollbildoptimierungen.
 On Windows 11, Auto HDR and fast Alt+Tab in games that relied on them.	Unter Windows 11 Auto HDR und schnelles Alt+Tab in Spielen, die darauf gesetzt haben.
 The multimedia network throttle.	Die Multimedia-Netzwerkdrosselung.
 Can raise network DPC latency on some adapters. Audio or video streams can stutter during heavy downloads.	Kann auf manchen Adaptern die Netzwerk-DPC-Latenz erhöhen. Audio- oder Videostreams können bei großen Downloads ruckeln.
@@ -4203,3 +4203,25 @@ Pause for one restart	Für einen Neustart anhalten
 Don't pause	Nicht anhalten
 BitLocker is paused until the next restart.	BitLocker ist bis zum nächsten Neustart angehalten.
 BitLocker could not be paused: {0}. Keep your recovery key at hand for the next start.	BitLocker konnte nicht angehalten werden: {0}. Halten Sie beim nächsten Start Ihren Wiederherstellungsschlüssel bereit.
+Theme presets	Design-Vorlagen
+Carbon classic	Carbon klassisch
+OLED neon	OLED-Neon
+Midnight blue	Mitternachtsblau
+Royal amethyst	Königsamethyst
+Arctic light	Arktis hell
+Rose light	Rosé hell
+Mixed	Gemischt
+Theme preset	Design-Vorlage
+A preset sets the background, the accent colour and the progress bar colour together. Teal is the default. Custom… uses any background colour you pick, and ArchTweaker makes the panels, text and accent tints readable on it. You can change the accent and progress bar colours after a preset.	Eine Vorlage legt Hintergrund, Akzentfarbe und Farbe der Fortschrittsbalken gemeinsam fest. Petrol ist der Standard. Benutzerdefiniert… nutzt eine beliebige Hintergrundfarbe Ihrer Wahl, und ArchTweaker macht Bereiche, Text und Akzenttöne darauf lesbar. Akzent- und Balkenfarbe können Sie nach einer Vorlage ändern.
+Ctrl+Shift+L: switch between your dark and light preset	Strg+Umschalt+L: zwischen Ihrer dunklen und hellen Vorlage wechseln
+Fine-tune colours	Farben anpassen
+Puts back everything ArchTweaker changed. It asks before it starts.	Setzt alles zurück, was ArchTweaker geändert hat. Fragt vor dem Start.
+Select picks	Auswahl markieren
+Picks for	Auswahl für
+This PC (auto) uses the PC advisor's picks. The other choices are fixed sets.	„Dieser PC (auto)“ nimmt die Auswahl des PC-Beraters. Die anderen sind feste Sätze.
+Ticks the tweaks of the chosen set. Nothing changes until you click Apply changes.	Markiert die Tweaks des gewählten Satzes. Nichts ändert sich, bis Sie auf „Änderungen anwenden“ klicken.
+Appearance: theme presets, text size and layout (right-click: View menu)	Darstellung: Design-Vorlagen, Textgröße und Layout (Rechtsklick: Menü „Ansicht“)
+of {0} tuned	von {0} optimiert
+not optimal	nicht optimal
+How tuning works. 1. Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.\n2. Tick the tweaks to test, then click Start tuning.\n3. ArchTweaker switches each tweak off and on while it measures, and keeps it only when it helped.	So funktioniert das Tuning. 1. Klicken Sie auf „Zu testende Tweaks finden“. ArchTweaker zeigt Tweaks, die aus sind, sofort wirken und für Spiele wichtig sein können.\n2. Markieren Sie die Tweaks und klicken Sie auf „Tuning starten“.\n3. ArchTweaker schaltet jeden Tweak beim Messen aus und ein und behält ihn nur, wenn er geholfen hat.
+good	gut

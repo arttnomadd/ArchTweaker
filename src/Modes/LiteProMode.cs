@@ -160,8 +160,12 @@ namespace ArchTweaker
             using (var b = new SolidBrush(Theme.Panel)) g.FillRectangle(b, r);
             using (var p = new Pen(hot ? Theme.Strong : Theme.Border)) g.DrawRectangle(p, r);
             var lite = new Rectangle(pad + 1, y + 1, half - 1, h - 1); var pro = new Rectangle(pad + half, y + 1, w - half, h - 1);
-            using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, Mode.Pro ? pro : lite);   // 3.29: the accent shows the mode (neutral in Lite, the package accent in Pro); never the error colour
-            Color on = Theme.OnAccent, off = Theme.Muted;
+            // 3.29: the accent shows the mode (neutral in Lite, the package accent in Pro); never the error colour.
+            // 3.51: an accent tint with an accent edge, not a full fill: the full accent fill is for Apply only
+            var cur = Mode.Pro ? pro : lite;
+            using (var b = new SolidBrush(Theme.LeadFill)) g.FillRectangle(b, cur);
+            using (var p = new Pen(Theme.Accent)) g.DrawRectangle(p, cur.X, cur.Y, cur.Width - 1, cur.Height - 1);
+            Color on = Theme.Strong, off = Theme.Muted;
             TextRenderer.DrawText(g, slim ? "L" : L.T("Lite"), Theme.FS, lite, Mode.Pro ? off : on, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, slim ? "P" : L.T("Pro"), Theme.FS, pro, Mode.Pro ? on : off, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             if (Focused && ShowFocusCues) Gfx.FocusRing(g, new RectangleF(r.X - 2, r.Y - 2, r.Width + 4, r.Height + 4), 0);

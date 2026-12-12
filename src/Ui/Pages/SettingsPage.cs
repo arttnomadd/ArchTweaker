@@ -30,18 +30,20 @@ namespace ArchTweaker
         public SettingsPage()
         {
             Heading("Appearance", true);
+            // 3.51: theme presets replace the scheme list; the last item opens a colour picker for any background
             var scheme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Font = Theme.F };
-            scheme.AccessibleName = "Colour scheme";
-            scheme.Items.AddRange(Theme.SchemeNames);
-            scheme.Items[Theme.CustomScheme] = "Custom…";   // 3.10.2: opens a colour picker
-            scheme.SelectedIndex = Theme.Scheme;
+            scheme.AccessibleName = "Theme preset";
+            foreach (var p in Theme.Presets) scheme.Items.Add(p.Name);
+            int customItem = scheme.Items.Add("Custom…");
+            int cp = Theme.CurrentPreset();
+            scheme.SelectedIndex = cp >= 0 ? cp : Theme.Scheme == Theme.CustomScheme ? customItem : -1;   // -1: your own mix of choices
             // SelectionChangeCommitted = the user picked an item (not a programmatic change, not teardown)
             scheme.SelectionChangeCommitted += delegate
             {
                 int i = scheme.SelectedIndex;
                 if (i < 0 || IsDisposed || MainForm.Instance == null) return;
-                if (i == Theme.CustomScheme) { MainForm.Instance.PickCustomScheme(); return; }
-                MainForm.Instance.SetScheme(i);   // the rebuild itself is deferred to a fresh message
+                if (i == customItem) { MainForm.Instance.PickCustomScheme(); return; }
+                MainForm.Instance.SetPreset(i);   // the rebuild itself is deferred to a fresh message
             };
             var lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Font = Theme.F, Tag = "notr" };
             lang.AccessibleName = "Language";
@@ -55,8 +57,8 @@ namespace ArchTweaker
             };
             Group("Language", lang,
                 new Label { Text = "Changes every page, dialog and tweak description. The log file stays in English so support can read it.", ForeColor = Theme.Muted, Font = Theme.FS, AutoSize = true, UseMnemonic = false, Tag = "note" });
-            Group("Colour scheme", scheme,
-                new Label { Text = "Carbon dark is the default. OLED black uses true black, which saves power on OLED screens. Custom… uses any background colour you pick, and ArchTweaker makes the panels, text and accent tints readable on it. The accent colour is set separately.", ForeColor = Theme.Muted, Font = Theme.FS, AutoSize = true, UseMnemonic = false, Tag = "note" });
+            Group("Theme presets", scheme,
+                new Label { Text = "A preset sets the background, the accent colour and the progress bar colour together. Teal is the default. Custom… uses any background colour you pick, and ArchTweaker makes the panels, text and accent tints readable on it. You can change the accent and progress bar colours after a preset.", ForeColor = Theme.Muted, Font = Theme.FS, AutoSize = true, UseMnemonic = false, Tag = "note" });
             // 3.10: progress bar colour
             var prog = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Font = Theme.F };
             prog.AccessibleName = "Progress bar colour";

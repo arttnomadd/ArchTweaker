@@ -131,7 +131,7 @@ namespace ArchTweaker
             list = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Theme.Bg, Padding = new Padding(0, 0, 8, 0) };
             foreach (var g in HostSources.Groups)
             {
-                list.Controls.Add(new Label { Text = g, Font = Theme.FB, ForeColor = Theme.Accent, AutoSize = true, Margin = new Padding(0, list.Controls.Count == 0 ? 0 : 12, 0, 6), UseMnemonic = false });
+                list.Controls.Add(new Label { Text = g, Font = Theme.FB, ForeColor = Theme.Strong /* 3.51: section titles are neutral */, AutoSize = true, Margin = new Padding(0, list.Controls.Count == 0 ? 0 : 12, 0, 6), UseMnemonic = false });
                 foreach (var s in HostSources.All.Where(x => x.Group == g))
                 {
                     var c = new SourceCard(s, cfg.Sources.Contains(s.Id));
@@ -163,9 +163,11 @@ namespace ArchTweaker
             flow.Controls.Add(head("Check a domain"));
             // 3.47.1: the panel has about 330 px inside; 240 + button cut "Check domain" off. The button wraps if a translation is long.
             var row = new FlowLayoutPanel { AutoSize = true, WrapContents = true, MaximumSize = new Size(330, 0), BackColor = Theme.Panel, Margin = new Padding(0) };
-            check = new TextBox { AccessibleName = "Check a domain", Width = 190, BackColor = Theme.Bg, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 2, 8, 0) };
+            check = new TextBox { AccessibleName = "Check a domain", Font = Theme.F };
             check.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Check(); } };
-            row.Controls.Add(check); row.Controls.Add(Theme.Btn("Check domain", delegate { Check(); }));
+            // 3.51: the same field as the header search (one input height, rounded frame), not a plain 1 px box
+            var checkField = new SearchField(check, 176) { Margin = new Padding(0, 0, 8, 0) };
+            row.Controls.Add(checkField); row.Controls.Add(Theme.Btn("Check domain", delegate { Check(); }));
             flow.Controls.Add(row);
             checkResult = note("Type a site (for example ads.example.com) to see whether it's blocked and by which list.");
             flow.Controls.Add(checkResult);
@@ -225,7 +227,7 @@ namespace ArchTweaker
         {
             SyncLists();
             string q = check.Text, r = null;
-            AppShell.Current.Busy("Checking " + q + "…", () => { r = HostsEngine.Explain(cfg, q); }, () => { checkResult.Text = r; checkResult.ForeColor = r.Contains("BLOCKED") ? Theme.Accent : Theme.Text; });
+            AppShell.Current.Busy("Checking " + q + "…", () => { r = HostsEngine.Explain(cfg, q); }, () => { checkResult.Text = r; checkResult.ForeColor = r.Contains("BLOCKED") ? Theme.Warn /* 3.51: a state, not the brand red */ : Theme.Text; });
         }
 
         void Run(bool online)

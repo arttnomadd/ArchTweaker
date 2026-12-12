@@ -115,7 +115,7 @@ namespace ArchTweaker
             // ---- Gaming
             { "gamedvr", new[] { "Game DVR background recording.", "Recording the last minutes of play with Game Bar." } },
             { "gamebar", new[] { "The Xbox Game Bar overlay (Win+G).", "Game Bar widgets, its FPS counter and capture." } },
-            { "fso", new[] { "Fullscreen optimisations.", "On Windows 11, Auto HDR and fast Alt+Tab in games that relied on them." } },
+            { "fso", new[] { "Fullscreen optimizations.", "On Windows 11, Auto HDR and fast Alt+Tab in games that relied on them." } },
             { "netthrottle", new[] { "The multimedia network throttle.", "Can raise network DPC latency on some adapters. Audio or video streams can stutter during heavy downloads." } },
             { "shortcutsuffix", new[] { "The ' - Shortcut' text added to new shortcut names.", null } },
             { "startupdelay", new[] { "The ~10 s wait before startup apps launch.", "Many startup apps start at once and compete for the disk right after sign-in." } },

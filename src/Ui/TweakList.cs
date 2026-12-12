@@ -32,9 +32,9 @@ namespace ArchTweaker
         {
             var w = (q ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(x => x.Length >= 2).ToArray();
             if (string.Join("\u0001", w) == string.Join("\u0001", hl)) return;
-            bool was = Expanded;
+            bool was = Expanded, wasD = Details;
             hl = w;
-            if (Expanded != was) Layout2();
+            if (Expanded != was || Details != wasD) Layout2();
             Invalidate();
         }
 
@@ -42,15 +42,25 @@ namespace ArchTweaker
         static TweakRow selected;
         // 3.4: Danger zone rows always show what they break, even in compact view
         bool Expanded { get { return !Theme.Compact || selected == this || hl.Length > 0 || T.Dangerous; } }
+        // 3.51: also in the normal view, "Turns off" and "Can break" show only on the selected row (and while
+        // searching, and on Danger zone rows); the other rows keep two lines of description and one line of gain
+        bool Details { get { return selected == this || hl.Length > 0 || T.Dangerous; } }
         void MarkSelected()
         {
             if (selected == this) return;
             var old = selected; selected = this;
-            if (Theme.Compact)
-            {
-                if (old != null && !old.IsDisposed) { old.Layout2(); old.Invalidate(); }
-                Layout2(); Invalidate();
-            }
+            if (old != null && !old.IsDisposed) { old.Layout2(); old.Invalidate(); }
+            Layout2(); Invalidate();
+        }
+        // the first n lines; the last one ends with "…" when text was cut
+        static List<string> Clip(List<string> lines, int n, Font f, int width)
+        {
+            if (lines.Count <= n) return lines;
+            var r = lines.Take(n).ToList();
+            string last = r[n - 1];
+            while (last.Length > 0 && TextRenderer.MeasureText(last + "…", f, Size.Empty, Line).Width > width) last = last.Substring(0, last.Length - 1);
+            r[n - 1] = last.TrimEnd(new[] { ' ', ',', ';', ':' }) + "…";
+            return r;
         }
 
         const TextFormatFlags Line = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
@@ -287,14 +297,15 @@ namespace ArchTweaker
             titleR = new Rectangle(x, top, Math.Min(titleW, tw + Theme.S(2)), Math.Max(1, titleL.Count) * Theme.FB.Height);
             int textW = Math.Max(Theme.S(120), Width - x - right - Theme.S(6));
             descL = Wrap(L.T(T.Desc), Theme.FS, textW);
+            if (!Details) descL = Clip(descL, 2, Theme.FS, textW);
             PlaceNote(x, textW);
             descR = new Rectangle(x, (noteL.Count > 0 ? noteR.Bottom : titleR.Bottom) + Theme.S(4), textW, descL.Count * Theme.FS.Height + Theme.S(2));
             int gy = descR.Bottom + Theme.S(6);
             // 3.6: what it switches off (neutral), then what it can break (a consequence, coloured by risk)
-            offL = string.IsNullOrEmpty(T.Off) ? new List<string>() : Wrap(L.T("Turns off:") + " " + L.T(T.Off), Theme.FS, textW - Theme.S(14));
+            offL = string.IsNullOrEmpty(T.Off) || !Details ? new List<string>() : Wrap(L.T("Turns off:") + " " + L.T(T.Off), Theme.FS, textW - Theme.S(14));
             if (offL.Count > 0) { offR = new Rectangle(x + Theme.S(14), gy, textW - Theme.S(14), offL.Count * Theme.FS.Height + Theme.S(2)); gy = offR.Bottom + Theme.S(4); }
             else offR = Rectangle.Empty;
-            breakL = string.IsNullOrEmpty(T.Breaks) ? new List<string>() : Wrap(L.T("Can break:") + " " + L.T(T.Breaks), Theme.FS, textW - Theme.S(14));
+            breakL = string.IsNullOrEmpty(T.Breaks) || !Details ? new List<string>() : Wrap(L.T("Can break:") + " " + L.T(T.Breaks), Theme.FS, textW - Theme.S(14));
             if (breakL.Count > 0) { breakR = new Rectangle(x + Theme.S(14), gy, textW - Theme.S(14), breakL.Count * Theme.FS.Height + Theme.S(2)); gy = breakR.Bottom + Theme.S(6); }
             else breakR = Rectangle.Empty;
             meterR = new Rectangle(x, gy + Theme.S(1), Theme.S(18), Theme.S(14));
@@ -303,6 +314,7 @@ namespace ArchTweaker
             string gain = T.Impact > 0 ? L.T(T.Gain) : "";
             int gw = Math.Max(Theme.S(80), Width - gx - right);
             gainL = Wrap(gain, Theme.FS, gw);
+            if (!Details) gainL = Clip(gainL, 1, Theme.FS, gw);
             gainR = new Rectangle(gx, gy - Theme.S(1), gw, Math.Max(ws.Height, gainL.Count * Theme.FS.Height) + Theme.S(2));
             int h = Math.Max(Math.Max(wordR.Bottom, gainR.Bottom) + Theme.S(12), swR.Bottom + Theme.S(11));
             if (Height != h) Height = h;
@@ -331,12 +343,13 @@ namespace ArchTweaker
             if (pend != pendChip && IsHandleCreated) BeginInvoke((Action)(() => SetPendingChip(pend)));   // a bulk change the row missed
             if (Focused && ShowFocusCues) Gfx.FocusRing(g, new RectangleF(swR.X - Theme.S(3), swR.Y - Theme.S(1), swR.Width + Theme.S(5), swR.Height + Theme.S(1)), (swR.Height + Theme.S(1)) / 2f);
             // 3.16: a chevron at the top right shows that the row opens (on hover, focus or while open)
-            if (hover || Expanded || Focused)
+            bool open = Expanded && Details;   // 3.51: in the normal view a row is "open" only while it shows its details
+            if (hover || open || Focused)
             {
                 float cx = Width - Theme.S(20), cy = Theme.S(22), w = Theme.S(5), h = Theme.S(3);
                 var o2 = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;
                 using (var pen = new Pen(hover ? Theme.Text : Theme.Muted, Math.Max(1.5f, 1.5f * Theme.Scale)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-                    g.DrawLines(pen, Expanded ? new[] { new PointF(cx - w, cy + h / 2), new PointF(cx, cy - h / 2 - 1), new PointF(cx + w, cy + h / 2) }
+                    g.DrawLines(pen, open ? new[] { new PointF(cx - w, cy + h / 2), new PointF(cx, cy - h / 2 - 1), new PointF(cx + w, cy + h / 2) }
                                               : new[] { new PointF(cx - w, cy - h / 2), new PointF(cx, cy + h / 2 + 1), new PointF(cx + w, cy - h / 2) });
                 g.SmoothingMode = o2;
             }

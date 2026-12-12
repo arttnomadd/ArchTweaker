@@ -526,7 +526,7 @@ Some changes take effect after sign-out or Explorer restart (Tools → Restart E
 Page	Страница
 Action	Действие
 Switch dark / light	Переключить тёмную / светлую
-Colour scheme: 	Цветовая схема: 
+Theme preset: 	Готовая тема: 
 Language: 	Язык: 
 Apply pending changes	Применить ожидающие изменения
 Select the picks for this PC	Выбрать подходящее для этого ПК
@@ -1305,7 +1305,7 @@ DisablePagingExecutive: kernel code is never paged to disk. Only for 16 GB+ RAM.
 Disables NVIDIA's telemetry and crash-report scheduled tasks (NvTmRep, NvTmMon), its daily driver-update and profile-updater checks, and the old NvTelemetryContainer service. Game profiles and the driver itself stay the same. Check for driver updates yourself.	Отключает задачи телеметрии и отчётов о сбоях NVIDIA (NvTmRep, NvTmMon), ежедневные проверки обновлений драйвера и профилей, а также старую службу NvTelemetryContainer. Игровые профили и сам драйвер не затрагиваются; проверяйте обновления драйвера сами.
 Disables Start menu app-launch tracking.	Отключает отслеживание запуска приложений в меню «Пуск».
 Disables Windows feedback pop-ups (SIUF).	Отключает всплывающие запросы отзывов Windows (SIUF).
-Disables minimize/maximize and taskbar animations.	Отключает анимацию сворачивания, разворачивания и панели задач.
+Turns off minimise/maximise and taskbar animations.	Отключает анимацию сворачивания, разворачивания и панели задач.
 Disables the legacy T-state clock throttling and duty-cycling. Cooling policy is set to Active, so fans speed up before clocks drop.	Отключает устаревшее регулирование частоты T-состояниями и циклами нагрузки. Политика охлаждения ставится в «Активная», поэтому вентиляторы ускоряются раньше, чем падают частоты.
 Disks never power down (HDD, SATA link, NVMe idle)	Диски никогда не отключаются (HDD, линия SATA, простой NVMe)
 Disks: turn off write-cache buffer flushing	Диски: отключить сброс буфера кэша записи
@@ -1434,7 +1434,7 @@ Tests show it RAISES network DPC latency, with no proven ping gain. Test it your
 Memory Integrity / VBS off: ≈5 % average FPS, up to ≈8–10 % in some games (Tom's Hardware, ComputerBase tests).	Без целостности памяти / VBS: ≈5 % среднего FPS, в некоторых играх до ≈8–10 % (тесты Tom's Hardware, ComputerBase).
 Mice, keyboards, headsets and DACs are never powered down. Avoids input and audio dropouts after idle.	Мыши, клавиатуры, гарнитуры и ЦАП никогда не отключаются. Нет пропадания ввода и звука после простоя.
 A Microsoft-documented setting. IPv6 stays on, but Windows tries IPv4 first. This fixes slow connects on networks with broken IPv6.	Параметр, описанный Microsoft. IPv6 остаётся включённым, но сначала пробуется IPv4 — это исправляет медленные подключения в сетях со сломанным IPv6.
-Minimize telemetry	Минимизировать телеметрию
+Minimise telemetry	Минимизировать телеметрию
 More paged pool for NTFS metadata, which helps with lots of small files. Only for 16 GB+ RAM.	Больше выгружаемого пула для метаданных NTFS, что помогает при множестве мелких файлов. Только для 16 ГБ+ памяти.
 More parallel connections per server	Больше параллельных подключений к серверу
 Mostly useless on NVMe/SSD; reduces background disk activity.	На NVMe/SSD почти бесполезно; снижает фоновую активность диска.
@@ -1726,7 +1726,7 @@ Why: Balanced lets the CPU drop to low clocks and park cores, and every ramp-up 
 Wi-Fi adapter: maximum performance	Адаптер Wi-Fi: максимальная производительность
 Wi-Fi only: removes power-save ping spikes (often 20–200 ms jitter becomes stable ping). Nothing on Ethernet.	Только Wi-Fi: убирает скачки пинга от энергосбережения (джиттер 20–200 мс часто становится стабильным пингом). Для Ethernet ничего.
 Widgets / WebView host gone: ≈100–400 MB RAM and background network saved.	Нет процесса виджетов / WebView: экономия ≈100–400 МБ памяти и фоновой сетевой активности.
-Win+G does nothing; removes overlay hooks. Leave on if you use Game Bar widgets.	Win+G ничего не делает; убираются хуки оверлея. Оставьте включённым, если пользуетесь виджетами Game Bar.
+Win+G no longer opens Game Bar, and ArchTweaker removes its overlay hooks. Do not apply this if you use Game Bar widgets.	Win+G больше не открывает Game Bar, хуки оверлея убираются. Не применяйте, если пользуетесь виджетами Game Bar.
 Windows 11 Auto HDR: converts SDR games to HDR on an HDR display. Small GPU cost. Only works when HDR is on in Display settings.	Auto HDR в Windows 11: преобразует игры SDR в HDR на HDR-дисплее. Небольшая нагрузка на видеокарту; действует, только когда HDR включён в параметрах дисплея.
 Windows Update can't saturate your line: avoids 50–500 ms ping spikes while it downloads.	Центр обновления не может забить ваш канал: нет скачков пинга 50–500 мс во время загрузки.
 Windows Update: notify before download	Центр обновления Windows: уведомлять перед загрузкой
@@ -2279,7 +2279,7 @@ Game DVR background recording.	Фоновая запись Game DVR.
 Recording the last minutes of play with Game Bar.	Запись последних минут игры через Game Bar.
 The Xbox Game Bar overlay (Win+G).	Оверлей Xbox Game Bar (Win+G).
 Game Bar widgets, its FPS counter and capture.	Виджеты Game Bar, его счётчик FPS и запись.
-Fullscreen optimisations.	Оптимизация во весь экран.
+Fullscreen optimizations.	Оптимизация во весь экран.
 On Windows 11, Auto HDR and fast Alt+Tab in games that relied on them.	В Windows 11 — Auto HDR и быстрый Alt+Tab в играх, которые на это полагались.
 The multimedia network throttle.	Ограничение сети для мультимедиа.
 Can raise network DPC latency on some adapters. Audio or video streams can stutter during heavy downloads.	На некоторых адаптерах может повысить задержку DPC сети; аудио и видео может подтормаживать при большой загрузке.
@@ -4203,3 +4203,25 @@ Pause for one restart	Приостановить на одну перезагр�
 Don't pause	Не приостанавливать
 BitLocker is paused until the next restart.	BitLocker приостановлен до следующей перезагрузки.
 BitLocker could not be paused: {0}. Keep your recovery key at hand for the next start.	Не удалось приостановить BitLocker: {0}. Держите ключ восстановления под рукой при следующем запуске.
+Theme presets	Готовые темы
+Carbon classic	Carbon классика
+OLED neon	OLED неон
+Midnight blue	Полночный синий
+Royal amethyst	Королевский аметист
+Arctic light	Арктический светлый
+Rose light	Розовый светлый
+Mixed	Смешанная
+Theme preset	Готовая тема
+A preset sets the background, the accent colour and the progress bar colour together. Teal is the default. Custom… uses any background colour you pick, and ArchTweaker makes the panels, text and accent tints readable on it. You can change the accent and progress bar colours after a preset.	Готовая тема задаёт фон, цвет акцента и цвет индикаторов выполнения сразу. По умолчанию — Бирюзовый. Свой… использует любой выбранный вами цвет фона, а ArchTweaker делает панели, текст и оттенки акцента на нём читаемыми. После выбора темы цвет акцента и индикаторов можно изменить.
+Ctrl+Shift+L: switch between your dark and light preset	Ctrl+Shift+L: переключение между вашей тёмной и светлой темой
+Fine-tune colours	Настроить цвета
+Puts back everything ArchTweaker changed. It asks before it starts.	Возвращает всё, что изменил ArchTweaker. Перед началом спрашивает.
+Select picks	Отметить выбор
+Picks for	Выбор для
+This PC (auto) uses the PC advisor's picks. The other choices are fixed sets.	«Этот ПК (авто)» берёт выбор советника ПК. Остальные варианты — готовые наборы.
+Ticks the tweaks of the chosen set. Nothing changes until you click Apply changes.	Отмечает твики выбранного набора. Ничего не меняется, пока вы не нажмёте «Применить изменения».
+Appearance: theme presets, text size and layout (right-click: View menu)	Оформление: готовые темы, размер текста и макет (правый клик: меню «Вид»)
+of {0} tuned	из {0} настроено
+not optimal	не оптимально
+How tuning works. 1. Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.\n2. Tick the tweaks to test, then click Start tuning.\n3. ArchTweaker switches each tweak off and on while it measures, and keeps it only when it helped.	Как работает настройка. 1. Нажмите «Найти твики для проверки». ArchTweaker покажет твики, которые выключены, действуют сразу и могут влиять на игры.\n2. Отметьте твики для проверки и нажмите «Начать настройку».\n3. ArchTweaker выключает и включает каждый твик во время замеров и оставляет его, только если он помог.
+good	хорошо

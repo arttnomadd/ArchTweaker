@@ -27,5 +27,10 @@ def test_readme_screenshots(app):
         else:
             _nav(app, page)
         time.sleep(20 if page == "Home" else 4)   # let live tiles and lists finish loading
-        app.capture_as_image().save(os.path.join(OUT, fname))
+        img = app.capture_as_image()
+        # 3.51.1: the window rectangle includes the invisible 8 px resize border, which showed as a black frame and a
+        # grey strip at the bottom of every README picture
+        b = 8
+        img = img.crop((b, b, img.width - b, img.height - b))
+        img.save(os.path.join(OUT, fname))
         assert os.path.getsize(os.path.join(OUT, fname)) > 10000

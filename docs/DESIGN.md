@@ -14,7 +14,7 @@ All pairs below are checked with `palettes.py`. The checks are: text ≥ 7:1, mu
 | `Panel` | #161618 | #FFFFFF | Rows, cards, inputs |
 | `PanelHover` | #1F1F22 | #F0F0F3 | Hover step for rows and secondary buttons |
 | `Side` | #070708 | #EAEAEE | Sidebar, Apply bar |
-| `Accent` | #E11D2E | #C8102E | Primary button, toggle on, active nav edge |
+| `Accent` | #E11D2E | #C8102E | Primary button, toggle on, Lead edge (3.51: the active nav bar is `Strong`) |
 | `AccentDark` | #B5121F | #9E0C24 | Primary hover |
 | `OnAccent` | #FFFFFF | #FFFFFF | Text on the accent |
 | `Border` | #2A2A2E | #D9D9DE | Secondary button outline |
@@ -81,7 +81,7 @@ The look is an instrument panel: exact, quiet, and red only where something need
 - **Buttons** are drawn by `FocusButton`: rounded with `Radius`, a `Line` border (the accent for `Lead`), and a light top edge. Hover is `PanelHover`, press is `Grid` with the label 1 px lower. `Chevron = true` adds a "›" for a button that opens another page.
 - **State never uses a coloured edge stripe.** The tweak switch, title weight and chips carry a row's state; a pending row has the pending tint and an amber hairline. Info and Pro bars carry their tone in the tint, the glyph and hairlines. Advisor findings use a coloured dot and a caption label.
 - **Motion:** one authored moment. Home's health score counts up and its scale fills (≈ 600 ms, ease-out quart) from the last value shown. The chain wave from 3.3 still runs after a change. Both are off when Windows animations are off.
-- **Red** is the brand and the signal: the main action (one filled red button per view), the active page, the weakest link. It is never decoration.
+- **Red** is the brand and the signal: the main action (one filled red button per view), the weakest link. It is never decoration. 3.51: the active page uses `Strong`, not red; focus rings on inputs are neutral.
 
 ## Components
 
@@ -89,6 +89,8 @@ The look is an instrument panel: exact, quiet, and red only where something need
 |---|---|---|---|---|
 | **Primary button** `Theme.Primary` | One per bar: the main action | Default `Accent` → hover `AccentDark` → press darker; disabled faded | Tab, Enter/Space | Button, named by its label |
 | **Secondary button** `Theme.Btn` | Every other action | `Panel` → hover `PanelHover` → press `Grid` | Same | Same |
+| **Lead button** `Theme.Lead` (3.51) | The main action of a tool page, one per page | `LeadFill` (accent tint) + accent edge; disabled: plain | Same | Same |
+| **Danger button** `Theme.Danger` (3.51) | An action that undoes a lot at once (Undo everything); it must still confirm | `Risk` text and a soft `Risk` edge on the secondary fill | Same | Same |
 | **FocusButton** (base of both) | Automatic | Adds a 2 px `Strong` focus ring when focused from the keyboard | | |
 | **Toggle** `UiKit.Toggle` | Tweak on/off | Off: outlined `Muted` track and knob. On: filled `Accent` track, white knob. Hover darkens, disabled fades | Tab, Space | Check button named after the tweak, with state Checked. Its description gives what it does, gain, risk and restart need |
 | **NavItem** | Sidebar page | Default `Side`, hover `PanelHover`, active `PendingBg` + 3 px accent edge + bold | Tab, ↑/↓ between items, Enter/Space opens | Page tab, Selected when active, count as description |
@@ -145,7 +147,7 @@ The look is an instrument panel: exact, quiet, and red only where something need
 
 ## Colour roles and view options (3.1–3.2)
 
-- Red (Accent) marks the brand, the selected page and the main action only. "On / applied" uses `Theme.On` (status green); section titles are neutral; the weakest latency stage is amber.
+- Red (Accent) marks the brand and the main action only (3.51: not the selected page). "On / applied" uses `Theme.On` (status green); section titles are neutral; the weakest latency stage is amber.
 - A Windows high-contrast theme overrides every token with `SystemColors` (`Theme.HighContrast`). Never hard-code a colour outside `Theme`, or it will ignore high contrast.
 - Text size (`Theme.TextSize`: 100/115/130 %) scales fonts only. Size anything that holds text by measuring it, not by a fixed height. The logo keeps its size.
 - Slim sidebar (`Theme.Slim`): icons only; every nav control keeps its name in a tooltip and its accessible name.
@@ -178,3 +180,12 @@ Colour roles that hold in every scheme:
 - Add a second style or palette; Carbon is the system.
 - Draw a card, tile or row with `FillPath` + `Border`; use `Gfx.Surface` (3.36).
 - Mark state with a coloured stripe on the edge of a card, row or bar (3.36).
+
+## Calm layout (3.51)
+
+- **Tweak rows:** "Turns off" and "Can break" show only on the selected row, while searching and on Danger zone rows. Other rows keep two description lines and one gain line, cut with "…".
+- **Sidebar:** opening a page closes the other sections (not Pinned, not while the sidebar is filtered). The saved open/closed state does not change.
+- **Home:** the health score card is the hero; the status tiles are one line. Every number says what it counts ("4 of 5 tuned"), and every state dot has a key.
+- **Details panel:** 300 px for a page summary, 370 px for a tweak.
+- **Inputs:** a text field uses `SearchField` (rounded, 30 px, the button height), not a `FixedSingle` TextBox.
+- **Edges:** a card with a shadow gets half-strength edge; a flat surface keeps the full `Line`.

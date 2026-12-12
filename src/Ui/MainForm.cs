@@ -72,7 +72,7 @@ namespace ArchTweaker
             { "System info", "Hardware and Windows details" },
         };
         TextBox search, logBox;
-        ComboBox preset; Button selectPreset; FilterChips filterChips; Label proBar;
+        ComboBox preset; Button selectPreset; Label presetLabel; FilterChips filterChips; Label proBar;
         Button applyBtn, discardBtn, undoLastBtn, logToggle;
         CheckBox rpCheck;
         Label tailLine; Action<string> noticeHandler;
@@ -243,7 +243,12 @@ namespace ArchTweaker
             preset = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150, BackColor = Theme.Panel, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 5, 6, 0) };
             preset.AccessibleName = "Preset"; preset.Items.AddRange(new object[] { Catalog.PRESET_AUTO, Catalog.PRESET_SAFE, Catalog.PRESET_GAMING, Catalog.PRESET_PRIVACY });
             preset.SelectedIndex = 0;
-            selectPreset = Theme.Btn("Select", delegate { SelectPreset(preset.SelectedItem.ToString()); });
+            selectPreset = Theme.Btn("Select picks", delegate { SelectPreset(preset.SelectedItem.ToString()); });   // 3.51: was "Select", which said nothing on its own
+            // 3.51: a label says what the drop-down is for; tooltips say what happens
+            presetLabel = new Label { Text = "Picks for", AutoSize = true, ForeColor = Theme.Muted, Font = Theme.FS, Margin = new Padding(0, 10, 6, 0), UseMnemonic = false };
+            var ptips = Tips.New();
+            ptips.SetToolTip(preset, L.T("This PC (auto) uses the PC advisor's picks. The other choices are fixed sets."));
+            ptips.SetToolTip(selectPreset, L.T("Ticks the tweaks of the chosen set. Nothing changes until you click Apply changes."));
             selectPreset.AccessibleName = "Select preset";   // 3.44: a short label in the header; the full name for screen readers and the tests
             // 3.10.4: View: the mouse opens the Appearance flyout; Enter/Space or a right-click opens the View menu
             var viewBtn = Theme.Btn("View", null); viewBtn.Margin = new Padding(0, 0, 14, 0); viewBtn.AccessibleName = "View options";
@@ -251,14 +256,14 @@ namespace ArchTweaker
             {   // 3.44: an icon instead of the word, so the header has room for the page title
                 viewBtn.Text = "\uE771"; viewBtn.Tag = "notr"; viewBtn.AccessibleName = L.T("View options"); viewBtn.Font = new Font(NavItem.IconFont.FontFamily, 15f * Theme.Dpi / 96f, GraphicsUnit.Pixel);
                 viewBtn.Padding = new Padding(9, 2, 9, 2);
-                Tips.New().SetToolTip(viewBtn, L.T("View options"));
+                Tips.New().SetToolTip(viewBtn, L.T("Appearance: theme presets, text size and layout (right-click: View menu)"));
             }
             viewButton = viewBtn;
             bool viewByMouse = false;
             viewBtn.MouseDown += delegate (object s2, MouseEventArgs me) { viewByMouse = me.Button == MouseButtons.Left; if (me.Button == MouseButtons.Right) ShowViewMenu(); };
             viewBtn.KeyDown += delegate { viewByMouse = false; };
             viewBtn.Click += delegate { if (viewByMouse) OpenAppearance(); else ShowViewMenu(); viewByMouse = false; };
-            right.Controls.Add(viewBtn); right.Controls.Add(searchField); right.Controls.Add(preset); right.Controls.Add(selectPreset);
+            right.Controls.Add(viewBtn); right.Controls.Add(searchField); right.Controls.Add(presetLabel); right.Controls.Add(preset); right.Controls.Add(selectPreset);
             top.Controls.Add(titleBox); top.Controls.Add(right); top.Controls.Add(pageSub);   // last added docks first: the subtitle spans the full width
             // 3.16: a 1 px rule across the page, with a 2 px accent segment under the title only
             var strip = new Panel { Dock = DockStyle.Top, Height = 2, BackColor = Theme.Bg };
@@ -288,11 +293,14 @@ namespace ArchTweaker
             applyBtn = Theme.Primary("Apply changes", delegate { ApplyPending(); });
             applyBtn.Name = "applyChanges";   // 3.38.4: UIA AutomationId for the e2e tests
             discardBtn = Theme.Btn("Discard changes", delegate { Pending.Clear(); RefreshAll(); });
-            var undoAll = Theme.Btn("Undo everything", delegate { UndoAll(); });
+            // 3.51: the risk style and a place after Show log: it undoes every change at once, so it must not look like the next everyday step
+            var undoAll = Theme.Danger("Undo everything", delegate { UndoAll(); });
+            undoAll.Margin = new Padding(8, 0, 8, 0);
             undoLastBtn = Theme.Btn("Undo last apply", delegate { UndoLast(); });
             logToggle = Theme.Btn(logOpen ? "Hide log" : "Show log", delegate { ToggleLog(); });
             var tips = Tips.New();
             tips.SetToolTip(undoLastBtn, L.T("Reverts only the tweaks from your most recent Apply."));
+            tips.SetToolTip(undoAll, L.T("Puts back everything ArchTweaker changed. It asks before it starts."));
             tips.SetToolTip(applyBtn, L.T("Review and apply the ticked changes (Ctrl+Enter)."));
             tailLine = new Label { AutoSize = false, Width = 420, Height = 22, ForeColor = Theme.Muted, Font = Theme.FS, Margin = new Padding(12, 9, 0, 0), AutoEllipsis = true, UseMnemonic = false, Visible = !logOpen };
             // 3.42: short label so the Apply bar fits in German and Italian; the tooltip has the whole sentence
@@ -304,7 +312,7 @@ namespace ArchTweaker
             // narrow (the Russian start-up backup text ran past the bar's right edge)
             status = new Label { AutoSize = false, Width = 0, Height = 22, ForeColor = Theme.Muted, Margin = new Padding(16, 9, 0, 0), AutoEllipsis = true, UseMnemonic = false };
             status.TextChanged += delegate { if (!actions.IsDisposed) actions.PerformLayout(); };
-            actions.Controls.AddRange(new Control[] { applyBtn, discardBtn, undoLastBtn, undoAll, logToggle, rpCheck, status, tailLine });
+            actions.Controls.AddRange(new Control[] { applyBtn, discardBtn, undoLastBtn, logToggle, undoAll, rpCheck, status, tailLine });
             // 3.33: the status line takes the rest of the bar, so its text is cut only when the window is really narrow
             // 3.42: on a narrow window the restore-point box keeps its box and drops its label (the tooltip and the
             // screen-reader name still say what it is), so the label is never cut in half

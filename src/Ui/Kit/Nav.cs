@@ -40,7 +40,7 @@ namespace ArchTweaker
                 {
                     iconChecked = true;
                     foreach (var f in new[] { "Segoe Fluent Icons", "Segoe MDL2 Assets" })
-                        if (Theme.HasFont(f)) { iconFont = new Font(f, 11f * Theme.Dpi / 96f, GraphicsUnit.Pixel); break; }   // 3.46: a direct lookup, not a list of every font
+                        if (Theme.HasFont(f)) { iconFont = new Font(f, 12f * Theme.Dpi / 96f, GraphicsUnit.Pixel); break; }   // 3.46: a direct lookup, not a list of every font
                 }
                 return iconFont;
             }
@@ -54,7 +54,7 @@ namespace ArchTweaker
             AccessibleRole = AccessibleRole.PageTab; AccessibleName = page; Name = page;   // 3.38.2: UIA AutomationId comes from Control.Name (e2e finds pages by it)
             if (page == DangerZone.CAT) Margin = new Padding(0, Theme.S(10), 0, 1);   // 3.4: set apart from the ordinary pages
         }
-        Color GlyphColor { get { return Page == DangerZone.CAT ? Theme.Risk : active ? Theme.Accent : Theme.Muted; } }
+        Color GlyphColor { get { return Page == DangerZone.CAT ? Theme.Risk : active ? Theme.Strong : hover ? Theme.Text : Gfx.Mix(Theme.Muted, Theme.Text, 0.45); } }   // 3.51: icons a step brighter than Muted
         public bool Active { get { return active; } set { if (active == value) return; active = value; Invalidate(); AccessibilityNotifyClients(AccessibleEvents.SelectionAdd, -1); } }
         public void SetCount(string c)
         {
@@ -89,7 +89,7 @@ namespace ArchTweaker
             {
                 var o = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;
                 using (var p = Gfx.Round(new RectangleF(Theme.S(4f), 0.5f, Width - Theme.S(8f), Height - 1.5f), Theme.S((float)Theme.Radius))) using (var b = new SolidBrush(bg)) g.FillPath(b, p);
-                if (active) using (var p = Gfx.Round(new RectangleF(Theme.S(4f), Theme.S(8f), Theme.S(3f), Height - Theme.S(16f)), Theme.S(1.5f))) using (var b = new SolidBrush(Theme.Accent)) g.FillPath(b, p);
+                if (active) using (var p = Gfx.Round(new RectangleF(Theme.S(4f), Theme.S(8f), Theme.S(3f), Height - Theme.S(16f)), Theme.S(1.5f))) using (var b = new SolidBrush(Theme.Strong)) g.FillPath(b, p);   // 3.51: neutral; red stays for the main action
                 g.SmoothingMode = o;
             }
             int x = Theme.S(14);

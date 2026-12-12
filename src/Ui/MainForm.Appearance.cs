@@ -82,6 +82,13 @@ namespace ArchTweaker
             Theme.SetScheme(i); Theme.Save(); Rebuild();
         }
 
+        // 3.51: a theme preset sets scheme, accent and progress colour in one step
+        public void SetPreset(int i)
+        {
+            if (busyCount > 0 || i < 0 || i >= Theme.Presets.Length || i == Theme.CurrentPreset()) return;
+            Theme.ApplyPreset(i); Theme.Save(); Rebuild();
+        }
+
         // 3.10.2: custom colour scheme from one background colour
         public void PickCustomScheme()
         {
@@ -186,7 +193,9 @@ namespace ArchTweaker
             if (busyCount > 0) return;
             if (Theme.HighContrast) { Notify("A Windows high-contrast theme is on: its colours are used. Turn it off in Windows Settings → Accessibility → Contrast themes.", Toast.Kind.Warn); return; }
             Theme.FollowWindows = false;   // choosing a theme by hand stops following Windows
-            Theme.Set(!Theme.Dark); Theme.Save();
+            // 3.51: a preset look goes to your last preset of the other kind; your own mix switches only the scheme
+            if (!Theme.SwitchPreset()) Theme.Set(!Theme.Dark);
+            Theme.Save();
             Rebuild();
         }
 

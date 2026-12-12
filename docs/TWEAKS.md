@@ -10,7 +10,7 @@ The ranges are typical public-test results, not guarantees. The details pane in 
 
 | Tweak | Mode | Risk | Impact | Expected gain |
 |---|---|---|---|---|
-| Minimize telemetry | Lite | Safe | LOW | Removes DiagTrack's periodic CPU, disk and network bursts (0.5–2 % background CPU spikes). Mostly privacy. |
+| Minimise telemetry | Lite | Safe | LOW | Removes DiagTrack's periodic CPU, disk and network bursts (0.5–2 % background CPU spikes). Mostly privacy. |
 | Turn off advertising ID | Lite | Safe | NONE | Privacy only. |
 | Turn off activity history / Timeline | Lite | Safe | NONE | Privacy only. |
 | Turn off tailored experiences | Lite | Safe | NONE | Privacy only. |

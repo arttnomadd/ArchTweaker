@@ -170,7 +170,7 @@ def test_settings_page_has_language_and_scheme(app):
     # 3.38.4: language and colour scheme live on Settings (Tools & backup no longer has them)
     assert _nav(app, "Settings") == "Settings"
     assert app.child_window(title="Language", found_index=0).exists(timeout=10)
-    assert app.child_window(title="Colour scheme", found_index=0).exists(timeout=10)
+    assert app.child_window(title="Theme presets", found_index=0).exists(timeout=10)   # 3.51: was "Colour scheme"
 
 
 # ---- opt-in: changes the PC. CI sets AT_E2E_APPLY=1 on its throwaway VM. ----
