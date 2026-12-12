@@ -6,6 +6,16 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## 3.51.0: The system check no longer starts PowerShell
+
+### Fixes
+- **The system check takes 0.3 seconds instead of 2.5 seconds.** It reads the network, memory, VBS and hypervisor settings from WMI inside ArchTweaker. Before, it started PowerShell for them. On the test PC, the network, command and system pages have their states 70 ms after the window shows. If ArchTweaker can't read a value this way, it asks PowerShell for that value only.
+- **ArchTweaker reads reserved storage only when its row needs it.** It is the one value that still needs PowerShell (about 1 second). The other rows no longer wait for it.
+- **The TCP initial RTO shows its value.** The system check asked PowerShell for a property that does not exist, so the value was always empty.
+
+### Under the hood
+- **Checked:** 4,250 unit tests pass. A new test reads every value both ways, from WMI and from PowerShell, and checks that they are the same.
+
 ## 3.50.0: Tweak states appear sooner
 
 ### Design

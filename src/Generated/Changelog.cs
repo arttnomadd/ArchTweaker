@@ -3,7 +3,17 @@ namespace ArchTweaker
 {
     public static class Changelog
     {
-        public const string Text = @"## 3.50.0: Tweak states appear sooner
+        public const string Text = @"## 3.51.0: The system check no longer starts PowerShell
+
+### Fixes
+- **The system check takes 0.3 seconds instead of 2.5 seconds.** It reads the network, memory, VBS and hypervisor settings from WMI inside ArchTweaker. Before, it started PowerShell for them. On the test PC, the network, command and system pages have their states 70 ms after the window shows. If ArchTweaker can't read a value this way, it asks PowerShell for that value only.
+- **ArchTweaker reads reserved storage only when its row needs it.** It is the one value that still needs PowerShell (about 1 second). The other rows no longer wait for it.
+- **The TCP initial RTO shows its value.** The system check asked PowerShell for a property that does not exist, so the value was always empty.
+
+### Under the hood
+- **Checked:** 4,250 unit tests pass. A new test reads every value both ways, from WMI and from PowerShell, and checks that they are the same.
+
+## 3.50.0: Tweak states appear sooner
 
 ### Design
 - **Tweak pages show most states at once.** A page waited until ArchTweaker had read every row, also the few rows that need the slow PowerShell check. Now the fast rows show their state at once. Only the rows that need the check say ""checking"" a moment longer.
@@ -73,23 +83,18 @@ Checked against the SYNEZ CPU Scheduler 2026 and SYNEZ Ghost Devices 2026 packs.
 ### Under the hood
 - **One helper for ArchTweaker's own settings** (Reg.Setting) replaces 16 copies of the same registry code.
 - **Checked:** 4,206 unit tests pass.
+";
+        public const string All = @"## 3.51.0: The system check no longer starts PowerShell
 
-## 3.47.0: A Windows AI page, known-issue notes, a share card and Home in three steps
-
-### New features
-- **Windows AI page.** One page for every Windows AI switch: Copilot, Recall, the Copilot button, Paint AI and four new tweaks: Click to Do, Notepad AI features, AI actions in File Explorer and the Edge sidebar with its Copilot button. Each one is a policy value, and undo deletes it. The page says which AI has no switch (Photos, some Office features).
-- **Known-issue notes.** When a Windows update blocks or resets a tweak, the signed tweak update can now say so for your Windows build. The row shows ""Known issue"", the details say what happened and what to use instead, and Fix my PC, the PC advisor and the tuners stop picking that tweak. The drift bar says which of the reset tweaks Windows is known to block. ""Check for updates"" also downloads new notes.
-- **Share your result.** One click makes a picture of your health score, your first and latest latency scans, your tweak counts and your hardware, ready to post. It is saved to Pictures and copied to the clipboard. It holds no user name, PC name or file path.
-- **Home in three steps.** The button on the score card is now always the next step: Fix my PC, then Tune overnight (Pro), then Share your result. ""Step 1 of 3"" shows above it. When every step is done, it goes back to the picks for this PC. Home also has cards for Optimize safely, Select the picks and Share your result.
-
-### Tweaks
-- **4 new tweaks** on the Windows AI page (291 in all). Copilot, Recall, the Copilot button and Paint AI move there from Privacy and Interface, with the same ids, so applied tweaks and presets stay as they are.
+### Fixes
+- **The system check takes 0.3 seconds instead of 2.5 seconds.** It reads the network, memory, VBS and hypervisor settings from WMI inside ArchTweaker. Before, it started PowerShell for them. On the test PC, the network, command and system pages have their states 70 ms after the window shows. If ArchTweaker can't read a value this way, it asks PowerShell for that value only.
+- **ArchTweaker reads reserved storage only when its row needs it.** It is the one value that still needs PowerShell (about 1 second). The other rows no longer wait for it.
+- **The TCP initial RTO shows its value.** The system check asked PowerShell for a property that does not exist, so the value was always empty.
 
 ### Under the hood
-- **The overlay format has an `<issue>` entry:** tweak id, Windows build and revision, optional KB number, note and alternative. Plain text only, at most 400 characters.
-- **Checked:** no cut-off text and no unnamed controls in any language; 4,206 unit tests pass.
-";
-        public const string All = @"## 3.50.0: Tweak states appear sooner
+- **Checked:** 4,250 unit tests pass. A new test reads every value both ways, from WMI and from PowerShell, and checks that they are the same.
+
+## 3.50.0: Tweak states appear sooner
 
 ### Design
 - **Tweak pages show most states at once.** A page waited until ArchTweaker had read every row, also the few rows that need the slow PowerShell check. Now the fast rows show their state at once. Only the rows that need the check say ""checking"" a moment longer.

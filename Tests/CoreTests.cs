@@ -214,4 +214,30 @@ static class CoreTests
         var dup = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories).GroupBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
         T.Eq(dup.Length, 0, "two source files share a name: " + string.Join(", ", dup));
     }
+
+    // 3.51: the native probe prints enum values the way PowerShell does
+    [Test] public static void NativeProbe_EnumText_MatchesPowerShellNames()
+    {
+        T.Eq(NativeProbe.EnumText("disabled"), "Disabled", "lower case first letter");
+        T.Eq(NativeProbe.EnumText("Highly Restricted"), "HighlyRestricted", "spaces removed");
+        T.Eq(NativeProbe.EnumText(""), "", "empty stays empty");
+    }
+
+    // 3.51: on this PC, every value PowerShell reads, the native probe reads the same (CI runs it on two Windows versions)
+    [Test] public static void NativeProbe_ReadsWhatPowerShellReads()
+    {
+        var native = NativeProbe.Read();
+        var ps = Probe.PsRead();
+        int compared = 0;
+        foreach (var kv in ps)
+        {
+            if (kv.Key.EndsWith("Err", StringComparison.Ordinal)) continue;
+            bool needed = Probe.Needed.Contains(kv.Key, StringComparer.OrdinalIgnoreCase);
+            string v;
+            if (!native.TryGetValue(kv.Key, out v)) { T.False(needed && kv.Value.Length > 0, "native probe has no " + kv.Key + " (PowerShell: " + kv.Value + ")"); continue; }
+            T.True(string.Equals(v, kv.Value, StringComparison.OrdinalIgnoreCase), kv.Key + ": native '" + v + "', PowerShell '" + kv.Value + "'");
+            compared++;
+        }
+        T.True(compared >= 10 || ps.Count == 0, "compared " + compared + " values");
+    }
 }

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Management;
 using System.Text;
 using System.Threading;
 
@@ -13,7 +14,7 @@ namespace ArchTweaker
         // 3.50: one lock per probe. With one shared lock, a bcdedit check (45 ms) waited behind the PowerShell probe (2.5 s).
         static readonly object syncBcd = new object(), syncPs = new object();
 
-        public static void Invalidate() { lock (syncBcd) bcd = null; lock (syncPs) ps = null; StateCache.Clear(); }
+        public static void Invalidate() { lock (syncBcd) bcd = null; lock (syncPs) ps = null; lock (syncReserved) reservedRead = false; StateCache.Clear(); }
 
         // ---- boot configuration: element names are never translated, so this works on any Windows language
         static readonly string[] No = { "no", "нет", "nein", "non", "nee", "não", "nie", "否", "いいえ", "아니요", "off" };
@@ -47,11 +48,10 @@ namespace ArchTweaker
         // ---- PowerShell probe: enum values are always English
         const string Script =
             "$o=[ordered]@{};" +
-            "try{$t=Get-NetTCPSetting -SettingName Internet -EA Stop;$o.AutoTuning=$t.AutoTuningLevelLocal;$o.Heuristics=$t.ScalingHeuristics;$o.Congestion=$t.CongestionProvider;$o.InitialRto=$t.InitialRtoMs}catch{};" +
+            "try{$t=Get-NetTCPSetting -SettingName Internet -EA Stop;$o.AutoTuning=$t.AutoTuningLevelLocal;$o.Heuristics=$t.ScalingHeuristics;$o.Congestion=$t.CongestionProvider;$o.InitialRto=$t.InitialRto}catch{};" +
             "try{$g=Get-NetOffloadGlobalSetting -EA Stop;$o.RSS=$g.ReceiveSideScaling;$o.RSC=$g.ReceiveSegmentCoalescing}catch{};" +
             "try{$o.Teredo=(Get-NetTeredoConfiguration -EA Stop).Type}catch{};" +
             "try{$m=Get-MMAgent -EA Stop;$o.MemCompression=$m.MemoryCompression;$o.PageCombining=$m.PageCombining;$o.Prefetcher=$m.ApplicationPreLaunch}catch{};" +
-            "try{$o.ReservedStorage=(Get-WindowsReservedStorageState -EA Stop).ReservedStorageState}catch{};" +
             "try{$o.DNS=((Get-DnsClientServerAddress -AddressFamily IPv4 -EA Stop|?{$_.ServerAddresses}|%{$_.ServerAddresses}|Select -Unique) -join ',')}catch{};" +
             "try{$o.NicPower=((Get-NetAdapter -Physical -EA Stop|Get-NetAdapterPowerManagement -EA SilentlyContinue|%{$_.AllowComputerToTurnOffDevice}) -join ',')}catch{};" +
             "try{$o.LLDP=((Get-NetAdapterBinding -ComponentID ms_lldp -EA Stop|%{$_.Enabled}) -join ',')}catch{};" +
@@ -62,22 +62,57 @@ namespace ArchTweaker
             "try{$v=Get-CimInstance -Namespace root\\Microsoft\\Windows\\DeviceGuard -ClassName Win32_DeviceGuard -EA Stop;$o.VbsRunning=$v.VirtualizationBasedSecurityStatus;$o.HvciRunning=($v.SecurityServicesRunning -contains 2)}catch{};" +
             "$o.GetEnumerator()|%{\"$($_.Key)=$($_.Value)\"}";
 
+        // 3.51: the keys the tweak checks read. If a native read leaves one out, PowerShell fills it in.
+        internal static readonly string[] Needed = { "AutoTuning", "Heuristics", "RSS", "RSC", "Teredo", "MemCompression", "DNS", "NicPower", "LLDP", "QoS", "Implat", "IPv6" };
+
         static Dictionary<string, string> Ps()
         {
             lock (syncPs)
             {
                 if (ps != null) return ps;
-                var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var raw in Shell.PS(Script).Replace("\r", "").Split('\n'))
+                // 3.51: the same values from WMI and the DISM API in this process (about 0.3 s). Starting PowerShell
+                // and its CIM session cost about 2.5 s; it runs now only for a value the native reads can't get.
+                var d = NativeProbe.Read();
+                var missing = Needed.Where(k => !d.ContainsKey(k)).ToList();
+                if (missing.Count > 0)
                 {
-                    int i = raw.IndexOf('=');
-                    if (i > 0) d[raw.Substring(0, i).Trim()] = raw.Substring(i + 1).Trim();
+                    Log.W("Probe: PowerShell for {0}", string.Join(", ", missing));
+                    foreach (var kv in PsRead()) if (!d.ContainsKey(kv.Key)) d[kv.Key] = kv.Value;
                 }
                 ps = d;
                 return d;
             }
         }
-        public static string Get(string key) { string v; return Ps().TryGetValue(key, out v) ? v : null; }
+        internal static Dictionary<string, string> PsRead()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in Shell.PS(Script).Replace("\r", "").Split('\n'))
+            {
+                int i = raw.IndexOf('=');
+                if (i > 0) d[raw.Substring(0, i).Trim()] = raw.Substring(i + 1).Trim();
+            }
+            return d;
+        }
+        public static string Get(string key)
+        {
+            if (key.Equals("ReservedStorage", StringComparison.OrdinalIgnoreCase)) return Reserved();
+            string v; return Ps().TryGetValue(key, out v) ? v : null;
+        }
+
+        // 3.51: one PowerShell call (about 0.9 s) for the one row that needs it, when that row's state is read
+        static string reserved; static bool reservedRead;
+        static readonly object syncReserved = new object();
+        static string Reserved()
+        {
+            lock (syncReserved)
+            {
+                if (reservedRead) return reserved;
+                string v = Shell.PS("try{(Get-WindowsReservedStorageState -EA Stop).ReservedStorageState}catch{}").Trim();
+                reserved = v.Length == 0 ? null : v;
+                reservedRead = true;
+                return reserved;
+            }
+        }
         public static bool Is(string key, string value) { string v = Get(key); return v != null && v.Equals(value, StringComparison.OrdinalIgnoreCase); }
         public static bool AllAre(string key, string value)
         {
@@ -86,13 +121,154 @@ namespace ArchTweaker
             var parts = v.Split(',').Where(p => p.Length > 0 && !p.Equals("Unsupported", StringComparison.OrdinalIgnoreCase)).ToList();
             return parts.Count > 0 && parts.All(p => p.Equals(value, StringComparison.OrdinalIgnoreCase));
         }
-        public static IEnumerable<KeyValuePair<string, string>> All() { return Ps(); }
+        public static IEnumerable<KeyValuePair<string, string>> All()
+        {
+            var d = new Dictionary<string, string>(Ps(), StringComparer.OrdinalIgnoreCase);
+            d["ReservedStorage"] = Reserved() ?? "";
+            return d;
+        }
 
         // 3.50: both at once (bcdedit no longer waits for PowerShell to finish)
         public static void Warm()
         {
             ThreadPool.QueueUserWorkItem(delegate { try { Bcd(); } catch (Exception ex) { Log.W("Probe bcdedit: {0}", ex.Message); } });
             try { Ps(); } catch (Exception ex) { Log.W("Probe PowerShell: {0}", ex.Message); }
+        }
+    }
+
+    // 3.51: the PowerShell probe's values, read in this process. The network cmdlets wrap these WMI classes
+    // (root\StandardCimv2) and Get-MMAgent wraps PS_MMAgent.Get. Each part that fails leaves its keys out, and Probe
+    // asks PowerShell for those. Reserved storage is not here: the DISM API refused it with "access denied" even
+    // in the elevated app, so Probe reads it through PowerShell, only when its row asks.
+    static class NativeProbe
+    {
+        const string Std = @"root\StandardCimv2";
+
+        public static Dictionary<string, string> Read()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Part("TCP", delegate
+            {
+                foreach (var o in Query(Std, "SELECT AutoTuningLevelLocal, ScalingHeuristics, CongestionProvider, InitialRto FROM MSFT_NetTCPSetting WHERE SettingName='Internet'", false))
+                {
+                    d["AutoTuning"] = Name("MSFT_NetTCPSetting", "AutoTuningLevelLocal", o["AutoTuningLevelLocal"]);
+                    d["Heuristics"] = Name("MSFT_NetTCPSetting", "ScalingHeuristics", o["ScalingHeuristics"]);
+                    d["Congestion"] = Name("MSFT_NetTCPSetting", "CongestionProvider", o["CongestionProvider"]);
+                    d["InitialRto"] = Convert.ToString(o["InitialRto"]);
+                }
+            });
+            Part("offload", delegate
+            {
+                foreach (var o in Query(Std, "SELECT ReceiveSideScaling, ReceiveSegmentCoalescing FROM MSFT_NetOffloadGlobalSetting", false))
+                {
+                    d["RSS"] = Name("MSFT_NetOffloadGlobalSetting", "ReceiveSideScaling", o["ReceiveSideScaling"]);
+                    d["RSC"] = Name("MSFT_NetOffloadGlobalSetting", "ReceiveSegmentCoalescing", o["ReceiveSegmentCoalescing"]);
+                }
+            });
+            Part("Teredo", delegate
+            {
+                foreach (var o in Query(Std, "SELECT Type FROM MSFT_NetTeredoConfiguration", false))
+                    d["Teredo"] = Name("MSFT_NetTeredoConfiguration", "Type", o["Type"]);
+            });
+            Part("MMAgent", delegate
+            {
+                using (var c = new ManagementClass(new ManagementScope(@"root\Microsoft\Windows\PS_MMAgent"), new ManagementPath("PS_MMAgent"), null))
+                {
+                    var r = c.InvokeMethod("Get", null, null);
+                    var m = r == null ? null : r["CmdletOutput"] as ManagementBaseObject;
+                    if (m == null) return;
+                    d["MemCompression"] = Bool(m["MemoryCompression"]);
+                    d["PageCombining"] = Bool(m["PageCombining"]);
+                    d["Prefetcher"] = Bool(m["ApplicationPreLaunch"]);
+                }
+            });
+            Part("DNS", delegate
+            {
+                var list = new List<string>();
+                foreach (var o in Query(Std, "SELECT ServerAddresses FROM MSFT_DNSClientServerAddress WHERE AddressFamily=2", false))
+                {
+                    var a = o["ServerAddresses"] as string[];
+                    if (a != null) foreach (var x in a) if (!list.Contains(x)) list.Add(x);
+                }
+                d["DNS"] = string.Join(",", list);
+            });
+            Part("NIC power", delegate
+            {
+                // Get-NetAdapter -Physical: the provider's "Physical" option, passed the same way
+                var names = new HashSet<string>(Query(Std, "SELECT Name FROM MSFT_NetAdapter", true).Select(o => Convert.ToString(o["Name"])), StringComparer.OrdinalIgnoreCase);
+                var list = new List<string>();
+                foreach (var o in Query(Std, "SELECT Name, AllowComputerToTurnOffDevice FROM MSFT_NetAdapterPowerManagementSettingData", false))
+                    if (names.Contains(Convert.ToString(o["Name"])))
+                        list.Add(Name("MSFT_NetAdapterPowerManagementSettingData", "AllowComputerToTurnOffDevice", o["AllowComputerToTurnOffDevice"]));
+                d["NicPower"] = string.Join(",", list);
+            });
+            Part("bindings", delegate
+            {
+                var all = Query(Std, "SELECT ComponentID, Enabled FROM MSFT_NetAdapterBindingSettingData", false);
+                foreach (var kv in new[] { new[] { "ms_lldp", "LLDP" }, new[] { "ms_pacer", "QoS" }, new[] { "ms_implat", "Implat" }, new[] { "ms_tcpip6", "IPv6" } })
+                    d[kv[1]] = string.Join(",", all.Where(o => string.Equals(Convert.ToString(o["ComponentID"]), kv[0], StringComparison.OrdinalIgnoreCase)).Select(o => Bool(o["Enabled"])));
+            });
+            Part("hypervisor", delegate
+            {
+                foreach (var o in Query(@"root\cimv2", "SELECT HypervisorPresent FROM Win32_ComputerSystem", false))
+                    d["HypervisorPresent"] = Bool(o["HypervisorPresent"]);
+            });
+            Part("VBS", delegate
+            {
+                foreach (var o in Query(@"root\Microsoft\Windows\DeviceGuard", "SELECT VirtualizationBasedSecurityStatus, SecurityServicesRunning FROM Win32_DeviceGuard", false))
+                {
+                    d["VbsRunning"] = Convert.ToString(o["VirtualizationBasedSecurityStatus"]);
+                    var run = o["SecurityServicesRunning"] as uint[];
+                    d["HvciRunning"] = run != null && run.Contains(2u) ? "True" : "False";
+                }
+            });
+            return d;
+        }
+
+        static void Part(string what, Action a)
+        {
+            try { a(); }
+            catch (Exception ex) { Log.W("Probe {0}: {1}", what, ex.Message); }
+        }
+
+        static List<ManagementBaseObject> Query(string ns, string wql, bool physical)
+        {
+            var opt = new EnumerationOptions { ReturnImmediately = false, Rewindable = false };
+            if (physical) { opt.Context = new ManagementNamedValueCollection(); opt.Context.Add("Physical", true); }
+            using (var s = new ManagementObjectSearcher(new ManagementScope(ns), new ObjectQuery(wql), opt))
+            using (var r = s.Get())
+                return r.Cast<ManagementBaseObject>().ToList();
+        }
+
+        static string Bool(object v) { return v is bool ? ((bool)v ? "True" : "False") : Convert.ToString(v); }
+
+        // An enum value as PowerShell prints it: the class's own value names (ValueMap → Values), spaces removed,
+        // first letter upper case ("disabled" → "Disabled", "Highly Restricted" → "HighlyRestricted")
+        static readonly Dictionary<string, Dictionary<string, string>> names = new Dictionary<string, Dictionary<string, string>>();
+        static string Name(string cls, string prop, object v)
+        {
+            if (v == null) return "";
+            Dictionary<string, string> m;
+            string key = cls + "." + prop;
+            if (!names.TryGetValue(key, out m))
+            {
+                m = new Dictionary<string, string>();
+                using (var c = new ManagementClass(new ManagementScope(Std), new ManagementPath(cls), new ObjectGetOptions { UseAmendedQualifiers = true }))
+                {
+                    var p = c.Properties[prop];
+                    var map = p.Qualifiers["ValueMap"].Value as string[];
+                    var val = p.Qualifiers["Values"].Value as string[];
+                    if (map != null && val != null) for (int i = 0; i < map.Length && i < val.Length; i++) m[map[i]] = val[i];
+                }
+                names[key] = m;
+            }
+            string s;
+            return m.TryGetValue(Convert.ToString(v), out s) ? EnumText(s) : Convert.ToString(v);
+        }
+        internal static string EnumText(string s)
+        {
+            s = (s ?? "").Replace(" ", "");
+            return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
         }
     }
 
