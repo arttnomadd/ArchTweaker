@@ -1,4 +1,4 @@
-// Live system probes (bcdedit, PowerShell network/memory/storage state) and the whole-PC scan.
+// Live system probes (bcdedit, WMI network/memory state, PowerShell reserved storage) and the whole-PC scan.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -298,22 +298,22 @@ namespace ArchTweaker
             Probe_("cmd_bootmenu", () => (Probe.BcdValue("bootmenupolicy") ?? "").Trim().Equals("Legacy", StringComparison.OrdinalIgnoreCase), "bcdedit /enum {current} → bootmenupolicy");
             Probe_("cmd_hypervisor", () => (Probe.BcdValue("hypervisorlaunchtype") ?? "").Trim().Equals("Off", StringComparison.OrdinalIgnoreCase), "bcdedit /enum {current} → hypervisorlaunchtype");
             Probe_("cmd_trim", () => Reg.Norm(Reg.Get(Hive.HKLM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotification")) != "1", "registry: FileSystem\\DisableDeleteNotification (same as fsutil behavior query disabledeletenotify)");
-            Probe_("cmd_autotuning", () => Probe.Is("AutoTuning", "Normal"), "PowerShell: Get-NetTCPSetting Internet → AutoTuningLevelLocal");
-            Probe_("cmd_rsc", () => Probe.Is("RSC", "Disabled"), "PowerShell: Get-NetOffloadGlobalSetting → ReceiveSegmentCoalescing");   // 3.5
+            Probe_("cmd_autotuning", () => Probe.Is("AutoTuning", "Normal"), "WMI: MSFT_NetTCPSetting Internet → AutoTuningLevelLocal (same as Get-NetTCPSetting)");
+            Probe_("cmd_rsc", () => Probe.Is("RSC", "Disabled"), "WMI: MSFT_NetOffloadGlobalSetting → ReceiveSegmentCoalescing (same as Get-NetOffloadGlobalSetting)");   // 3.5
             Probe_("cmd_timerclean", () => !Probe.BcdHas("useplatformclock") && !Probe.BcdHas("useplatformtick") && !Probe.BcdHas("tscsyncpolicy"), "bcdedit /enum {current} → useplatformclock, useplatformtick and tscsyncpolicy absent");
-            Probe_("cmd_rss", () => Probe.Is("RSS", "Enabled"), "PowerShell: Get-NetOffloadGlobalSetting → ReceiveSideScaling");
-            Probe_("cmd_heuristics", () => Probe.Is("Heuristics", "Disabled"), "PowerShell: Get-NetTCPSetting Internet → ScalingHeuristics");
-            Probe_("cmd_teredo", () => Probe.Is("Teredo", "Disabled"), "PowerShell: Get-NetTeredoConfiguration → Type");
+            Probe_("cmd_rss", () => Probe.Is("RSS", "Enabled"), "WMI: MSFT_NetOffloadGlobalSetting → ReceiveSideScaling (same as Get-NetOffloadGlobalSetting)");
+            Probe_("cmd_heuristics", () => Probe.Is("Heuristics", "Disabled"), "WMI: MSFT_NetTCPSetting Internet → ScalingHeuristics (same as Get-NetTCPSetting)");
+            Probe_("cmd_teredo", () => Probe.Is("Teredo", "Disabled"), "WMI: MSFT_NetTeredoConfiguration → Type (same as Get-NetTeredoConfiguration)");
             Probe_("cmd_fastopen", () => NetshGlobal.FastOpen() ?? State.Get("cmd_fastopen"), "netsh int tcp show global → Fast Open (remembered state if the output isn't English)");   // 3.6.2
             Probe_("cmd_dupplans", () => PowerPlans.Duplicates().Count == 0, "powercfg /list → no two plans with the same name (built-in and active plans excepted)");
-            Probe_("memcompress", () => Probe.Is("MemCompression", "False"), "PowerShell: Get-MMAgent → MemoryCompression");
+            Probe_("memcompress", () => Probe.Is("MemCompression", "False"), "WMI: PS_MMAgent → MemoryCompression (same as Get-MMAgent)");
             Probe_("reservedstorage", () => Probe.Is("ReservedStorage", "Disabled"), "PowerShell: Get-WindowsReservedStorageState");
-            Probe_("dnscloudflare", () => (Probe.Get("DNS") ?? "").Split(',').Contains("1.1.1.1"), "PowerShell: Get-DnsClientServerAddress → DNS servers");
-            Probe_("dnsadguard", () => (Probe.Get("DNS") ?? "").Split(',').Contains("94.140.14.14"), "PowerShell: Get-DnsClientServerAddress → DNS servers");   // 3.39
-            Probe_("nicpower", () => Probe.AllAre("NicPower", "Disabled"), "PowerShell: Get-NetAdapterPowerManagement → AllowComputerToTurnOffDevice");
-            Probe_("net_bindings", () => Probe.AllAre("LLDP", "False") && Probe.AllAre("Implat", "False"), "PowerShell: Get-NetAdapterBinding ms_lldp / ms_implat");
-            Probe_("net_pacer", () => Probe.AllAre("QoS", "False"), "PowerShell: Get-NetAdapterBinding ms_pacer");   // 3.30
-            Probe_("net_ipv6off", () => Probe.AllAre("IPv6", "False"), "PowerShell: Get-NetAdapterBinding ms_tcpip6");
+            Probe_("dnscloudflare", () => (Probe.Get("DNS") ?? "").Split(',').Contains("1.1.1.1"), "WMI: MSFT_DNSClientServerAddress → DNS servers (same as Get-DnsClientServerAddress)");
+            Probe_("dnsadguard", () => (Probe.Get("DNS") ?? "").Split(',').Contains("94.140.14.14"), "WMI: MSFT_DNSClientServerAddress → DNS servers (same as Get-DnsClientServerAddress)");   // 3.39
+            Probe_("nicpower", () => Probe.AllAre("NicPower", "Disabled"), "WMI: MSFT_NetAdapterPowerManagementSettingData of the physical adapters → AllowComputerToTurnOffDevice (same as Get-NetAdapterPowerManagement)");
+            Probe_("net_bindings", () => Probe.AllAre("LLDP", "False") && Probe.AllAre("Implat", "False"), "WMI: MSFT_NetAdapterBindingSettingData ms_lldp / ms_implat (same as Get-NetAdapterBinding)");
+            Probe_("net_pacer", () => Probe.AllAre("QoS", "False"), "WMI: MSFT_NetAdapterBindingSettingData ms_pacer (same as Get-NetAdapterBinding)");   // 3.30
+            Probe_("net_ipv6off", () => Probe.AllAre("IPv6", "False"), "WMI: MSFT_NetAdapterBindingSettingData ms_tcpip6 (same as Get-NetAdapterBinding)");
         }
     }
 

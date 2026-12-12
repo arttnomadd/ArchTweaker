@@ -64,7 +64,7 @@ namespace ArchTweaker
             if (Dark) LastDarkPreset = i; else LastLightPreset = i;
         }
 
-        // 3.51: Ctrl+Shift+L goes between the last dark and the last light preset (defaults: Carbon classic, Arctic light)
+        // 3.51: Ctrl+Shift+L goes between the last dark and the last light preset (defaults: Teal, Arctic light)
         public const int DefaultDarkPreset = 0, DefaultLightPreset = 6;
         public static int LastDarkPreset = DefaultDarkPreset, LastLightPreset = DefaultLightPreset;
         public static bool PresetIsDark(int i)
