@@ -235,7 +235,9 @@ static class CoreTests
             bool needed = Probe.Needed.Contains(kv.Key, StringComparer.OrdinalIgnoreCase);
             string v;
             if (!native.TryGetValue(kv.Key, out v)) { T.False(needed && kv.Value.Length > 0, "native probe has no " + kv.Key + " (PowerShell: " + kv.Value + ")"); continue; }
-            T.True(string.Equals(v, kv.Value, StringComparison.OrdinalIgnoreCase), kv.Key + ": native '" + v + "', PowerShell '" + kv.Value + "'");
+            // a list (one value per adapter) can come in another adapter order; the checks don't depend on the order
+            Func<string, string> norm = x => string.Join(",", x.Split(new[] { ',' }).Select(p => p.ToLowerInvariant()).OrderBy(p => p, StringComparer.Ordinal));
+            T.True(norm(v) == norm(kv.Value), kv.Key + ": native '" + v + "', PowerShell '" + kv.Value + "'");
             compared++;
         }
         T.True(compared >= 10 || ps.Count == 0, "compared " + compared + " values");
