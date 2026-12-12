@@ -1,9 +1,12 @@
 # ArchTweaker — repo guide
 
-An original Windows 10/11 performance/latency tweaker (C# WinForms), built on Linux into a single Windows
-`.exe`. This file orients a new contributor (human or AI) fast. Decisions behind the design live in
-[docs/adr/](docs/adr/README.md). UI tokens, components, accessibility and copy rules live in
-[docs/DESIGN.md](docs/DESIGN.md), the words the text uses in [docs/GLOSSARY.md](docs/GLOSSARY.md) (ASD-STE100 style, checked by `tools/ste_check.py`): read it before touching any page; check colours with `python3 docs/palettes.py`.
+An original Windows 10/11 performance and latency tweaker (C# WinForms). It builds on Linux into one Windows
+`.exe`. This file helps a new contributor (a person or an AI) start fast.
+
+- The design decisions are in [docs/adr/](docs/adr/README.md).
+- [docs/DESIGN.md](docs/DESIGN.md) has the UI tokens, components, accessibility and copy rules. Read it before you change a page.
+- [docs/GLOSSARY.md](docs/GLOSSARY.md) has the words the text uses (ASD-STE100 style). `tools/ste_check.py` checks the app text and the docs.
+- Check colours with `python3 docs/palettes.py`.
 
 ## Build, test, run
 
@@ -17,12 +20,12 @@ sh tools/run-tests.sh     # must end "N passed, 0 failed"
 # Windows UI smoke tests (run on Windows, elevated) — see e2e/README.md
 ```
 
-Docs: `README.md` is short (what, run, Lite/Pro, sidebar). Release notes go at the top of
-`docs/CHANGELOG.md` (`## x.y.z: title`, then the changes under `### New features`, `### Tweaks`, `### Design`, `### Fixes`,
-`### Security`, `### Under the hood`; a test rejects other headings), then `python3 tools/gen_changelog.py`. `docs/TWEAKS.md` is generated
-from the catalog by `tools/DumpTweaks.cs` (header comment has the command); regenerate it when tweaks change.
+Docs:
+- `README.md` is short: what the app is, how to run it, Lite and Pro, the sidebar.
+- Release notes go at the top of `docs/CHANGELOG.md`. Start with `## x.y.z: title`. Put the changes under these headings, in this order: `### New features`, `### Tweaks`, `### Design`, `### Fixes`, `### Security`, `### Under the hood`. A test rejects other headings. Then run `python3 tools/gen_changelog.py`.
+- `tools/DumpTweaks.cs` writes `docs/TWEAKS.md` from the catalog (its header comment has the command). Run it again when the tweaks change.
 
-The app requires administrator rights and runs only on Windows; data/backups live in
+The app needs administrator rights and runs only on Windows. Its data and backups are in
 `C:\ProgramData\ArchTweaker\`.
 
 ## CRITICAL build constraints (read before editing any .cs)
@@ -32,11 +35,11 @@ The exe must run on stock Windows .NET Framework 4.5, so:
   `nameof`, auto-property initializers, pattern variables (`is T x`), or digit separators.
 - **No Mono/.NET-Core-only overloads**: `String.TrimStart()/TrimEnd()` (no-arg), `TrimStart(char)`,
   `Split(char, …)` / `Split(char)`, `Contains(char)/StartsWith(char)/EndsWith(char)`, `Array.Empty<T>()`.
-  Use `Split(char[])` etc. The `ikdasm` audit in `build-win.sh` fails the build on violations.
+  Use `Split(char[])` and the other array overloads. The `ikdasm` audit in `build-win.sh` stops the build when it finds one.
 
 ## Source map (`src/`)
 
-Files are grouped by feature, not by release (3.25). The compiler takes every `.cs` under `src/`
+The folders group files by feature, not by release (3.25). The compiler takes every `.cs` under `src/`
 (`-recurse:'src/*.cs'`, `/recurse:src\*.cs` in `build.bat`). A feature's engine and its page sit in one file
 or folder. Each file starts with a one-line comment that says what it holds.
 
@@ -61,26 +64,34 @@ Rule (3.31): engine folders (`Core/`, `Catalog/`, `Network/`, `Hardware/`) hold 
 Sidebar sections (`Ui/MainForm.cs`): Tweaks, Diagnostics, Measure & test, Tune, History, Clean & apps,
 Windows tools. A section whose pages are all Pro is hidden in Lite.
 
-Tests: `Tests/` (one file per `src/` area, `Framework.cs` = runner and asserts, `TestHelp.cs` = shared helpers; a test must set up any theme or mode state it needs). E2E: `e2e/` (its `PAGES` list must match the sidebar; `UiTests.E2ePageList_MatchesTheSidebar` checks). Tooling: `tools/` (build-win.sh, mkres.py, run-tests.sh, generators, checks). Every `src/` file must be named in this map (`CoreTests.ClaudeMap_NamesEverySourceFile`).
+- Tests: `Tests/` has one file per `src/` area. `Framework.cs` is the runner and the asserts, and `TestHelp.cs` has shared helpers. A test sets up the theme or mode state that it needs.
+- E2E: `e2e/`. Its `PAGES` list must match the sidebar (`UiTests.E2ePageList_MatchesTheSidebar` checks this).
+- Tools: `tools/` (build-win.sh, mkres.py, run-tests.sh, generators, checks).
+- This map must name every `src/` file (`CoreTests.ClaudeMap_NamesEverySourceFile` checks this).
 
 ## Core model
 
 - **Tweak** objects hold a list of **Op**s (VOp = registry value, KeyAdd/Del, Task, Svc, Power, DeviceReg).
   Each Op implements `IsOn/Apply/Revert/Describe`. Fluent builders: `.Dw/.Sz/.Bin/.Pow/.Cmd/.PS/.Service/
   .Tasks/.DetectBy/.Requires/.In(presets)/.NeedsReboot/.R(Risk)/.Info`.
-- **Exact undo** is the central guarantee (ADR-0002): every change is journaled; deletes export a `.reg`
-  first and refuse to delete if the export didn't write.
+- **Exact undo** is the central guarantee (ADR-0002). The journal records every change. A delete exports a `.reg`
+  file first, and it stops if the export didn't write.
 - Elevated code paths (cleaner, uninstaller, reg-scan, self-update, SYSTEM tasks) are **security-sensitive** —
   see ADR-0003/0004/0005/0008 before touching them.
 - **Release signing (3.35):** every latest.json must be signed: `python3 tools/sign_manifest.py --key <private key file> --pub-xml <public.xml> --exe out/ArchTweaker.exe --version x.y.z --url <https release url>`. The private key never goes into the repo or the zip.
-- **Known Windows issues (3.47):** an `<issue id="tweak" build="26100" ubr="7171" kb="KB…" note="…" alt="…"/>` entry in the signed overlay (`overlay.xml`, its SHA-256 in `latest.json`) marks a tweak that a Windows update blocks or resets, from that build.revision on (`before="26200"` ends it). The row shows "Known issue", the details show the note, and no automatic pick takes the tweak.
-- Tests that need another Windows build set `OSInfo.BuildOverride` (and `OSInfo.UbrOverride` for the revision); never write HKLM build values from a test.
+- **Known Windows issues (3.47):** an `<issue id="tweak" build="26100" ubr="7171" kb="KB…" note="…" alt="…"/>` entry in the signed overlay marks a tweak that a Windows update blocks or resets. The overlay is `overlay.xml`, and `latest.json` has its SHA-256. The entry starts at that build.revision, and `before="26200"` ends it. The row shows "Known issue", the details show the note, and no automatic pick takes the tweak.
+- A test that needs another Windows build sets `OSInfo.BuildOverride` (and `OSInfo.UbrOverride` for the revision). Never write HKLM build values from a test.
 
 ## Add a tweak
 
-Add a `T("id", Category, "Title", "Desc").Dw(hive, path, name, on, off)…` entry in the relevant `Add*()`
-method (e.g. `AddRegOrg()` in `Catalog/UltimateTweaks.cs`), wire its impact in the matching `Gains*` dict, use
-`off = null` to mean "delete on revert". Then `run-tests.sh` (catalog-integrity tests assert unique ids).
+1. Add a `T("id", Category, "Title", "Desc").Dw(hive, path, name, on, off)…` entry in the correct `Add*()` method, for example `AddRegOrg()` in `Catalog/UltimateTweaks.cs`.
+2. Add its impact to the matching `Gains*` dictionary.
+3. Use `off = null` for "delete the value on revert".
+4. Run `run-tests.sh`. The catalog tests make sure that each id is unique.
 
 ## DPI rule
-Pages are scaled once by `Theme.ScaleTree` after they are built. Build-time sizes, margins and paddings in a page are plain 96-dpi numbers. Use `Theme.S()` only at run time (paint, layout, controls made after the page is shown), or in a control that overrides `ScaleControl` and `ScaleChildren` (TweakRow, CompareCards, StatusTiles, HistoryList, KvCard). `S()` at build time scales twice above 100 % DPI. Check at 150 % display scaling: the layout audit (`ARCHTWEAKER_LAYOUT_AUDIT`, `src/Ui/LayoutAudit.cs`) reports text that does not fit.
+`Theme.ScaleTree` scales a page once, after ArchTweaker builds it. So the sizes, margins and paddings in the page code are plain 96-dpi numbers. Use `Theme.S()` only in these places:
+- At run time: paint, layout, and controls that you make after the page shows.
+- In a control that overrides `ScaleControl` and `ScaleChildren` (TweakRow, CompareCards, StatusTiles, HistoryList, KvCard).
+
+`S()` in page build code scales twice above 100 % DPI. Check at 150 % display scaling: the layout audit (`ARCHTWEAKER_LAYOUT_AUDIT`, `src/Ui/LayoutAudit.cs`) reports text that does not fit.

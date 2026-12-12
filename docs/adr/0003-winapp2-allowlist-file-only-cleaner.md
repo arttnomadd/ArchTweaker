@@ -6,38 +6,43 @@
 
 ## Context
 
-The deep-clean feature uses the community Winapp2 ruleset (~3,700 apps) downloaded at runtime. Running an
-unauthenticated, mutable ruleset as administrator is dangerous: a malicious or compromised rule could delete
-arbitrary files, and a `..` segment or a broad root path could escape the intended cache folder.
+Deep clean uses the community Winapp2 ruleset (about 3,700 apps), which it downloads at run time. Nobody signs this
+ruleset, and anyone can change it. To run it as administrator is dangerous for two reasons:
+- A bad rule can delete any file.
+- A `..` segment or a wide root path can go outside the cache folder.
 
 ## Decision
 
-Only **FileKey (file)** rules are honored — never registry keys. Each resolved path is canonicalized and must
-sit **under an allowlist** of cache roots (LocalAppData, AppData, LocalLow, Temp, ProgramData, Public, Program
-Files); never the Windows tree, user document folders, or a drive root. Any rule containing `..` is rejected,
-junctions/symlinks are not followed, masks match exactly, and `ExcludeKey` rules are honored.
+- ArchTweaker uses only **FileKey (file)** rules, never registry keys.
+- It makes each path canonical. The path must be **under an allowlist** of cache roots: LocalAppData, AppData,
+  LocalLow, Temp, ProgramData, Public, Program Files. The Windows folder, the user document folders and drive roots
+  are never on the list.
+- It rejects any rule that contains `..`.
+- It does not follow junctions or symbolic links.
+- Masks must match exactly, and ArchTweaker obeys the `ExcludeKey` rules.
 
 ## Alternatives Considered
 
-### Alternative 1: Honor the full Winapp2 ruleset (files + registry) with a simple root blocklist
-- **Pros**: cleans more; matches CCleaner behavior.
-- **Cons**: exact-match blocklist is bypassable (`..`, subfolders of user data); registry deletion is riskier.
-- **Why not**: not safe to run elevated against an untrusted ruleset.
+### Alternative 1: Use the full Winapp2 ruleset (files and registry) with a simple root blocklist
+- **Pros**: cleans more, like CCleaner.
+- **Cons**: an exact-match blocklist is easy to get around (`..`, subfolders of user data). Registry deletes are riskier.
+- **Why not**: it is not safe to run an untrusted ruleset with administrator rights.
 
-### Alternative 2: Bundle a fixed, vetted ruleset
+### Alternative 2: Ship a fixed ruleset that we checked
 - **Pros**: no untrusted download.
-- **Cons**: goes stale; large; licensing/maintenance burden.
-- **Why not**: runtime download + strict guards gives freshness without trusting the content.
+- **Cons**: it gets old, it is large, and it needs licence work and maintenance.
+- **Why not**: a download at run time with strict guards stays current without trust in its content.
 
 ## Consequences
 
 ### Positive
-- A malicious rule can delete nothing outside the cache allowlist, even as SYSTEM.
-- No Recycle Bin dependency; the user reviews the measured list first.
+- A bad rule can delete nothing outside the cache allowlist, also when it runs as SYSTEM.
+- No need for the Recycle Bin. The user reviews the measured list first.
 
 ### Negative
-- Misses leftovers outside the allowlisted roots (deliberate).
-- `master`-branch ruleset is still trust-on-first-use (size-capped + content-checked; pinning a commit is a future improvement).
+- Deep clean misses leftovers outside the allowed roots. This is on purpose.
+- ArchTweaker trusts the `master`-branch ruleset on first use. It limits the size and checks the content. To pin a
+  commit is a future improvement.
 
 ### Risks
-- A legitimate app storing cache in an unusual root is skipped — acceptable trade for safety.
+- A real app that keeps its cache in an unusual root gets no clean. We accept this for safety.

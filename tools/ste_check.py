@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the app's English UI text against main ASD-STE100 writing rules.
+"""Check the app's English UI text and the repository documents against main ASD-STE100 writing rules.
 
 Reads the English keys of lang/ru.tsv (every string the app shows).
 Rules checked (a practical subset of ASD-STE100, not the full dictionary):
@@ -13,8 +13,9 @@ Rules checked (a practical subset of ASD-STE100, not the full dictionary):
         quotes is skipped, because it quotes a Windows label or a value name
 Advisory, not counted (3.49): --nouns lists runs of 4 or more nouns in a row (noun clusters, STE rule 2.2).
 
-Usage: python3 tools/ste_check.py [--list] [--max N] [--nouns] [--docs FILE ...]
-  --docs   check these Markdown files (README.md, the newest section of docs/CHANGELOG.md) instead of the UI text
+Usage: python3 tools/ste_check.py [--list] [--max N] [--nouns] [--docs FILE ... | --repo]
+  --docs   check these Markdown files instead of the UI text (for docs/CHANGELOG.md, only the newest section)
+  --repo   check every document of the repository (3.52): README.md, CLAUDE.md, docs/*.md, docs/adr/*.md, e2e/README.md
 Exit code 1 when the count of findings is more than --max (default: no limit).
 """
 import os, re, sys
@@ -98,7 +99,7 @@ def unescape(s):
 
 def sentences(par):
     par = re.sub(r"\b(e\.g|i\.e|etc|vs|approx)\.", lambda m: m.group(0).replace(".", "․"), par)
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(«'+≈])", par) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(«'+≈`])", par) if s.strip()]
 
 
 def words(s):
@@ -116,11 +117,12 @@ def check(text):
             lim = 20 if VERB_START.match(s) else 25
             if len(w) > lim:
                 out.append(("LEN", "%d words (max %d): %s" % (len(w), lim, s)))
-            for m in PASSIVE.finditer(s):
+            plain = QUOTED.sub(" ", s)   # quoted text is a Windows label or an example of what not to write
+            for m in PASSIVE.finditer(plain):
                 if m.group(2).lower() in NOT_PASSIVE and m.group(1).lower() in ("is", "are", "was", "were", "be"):
                     continue
                 out.append(("PASS", "'%s': %s" % (m.group(0), s)))
-            low = s.lower()
+            low = plain.lower()
             for bad, good in UNAPPROVED.items():
                 m2 = re.search(r"\b" + re.escape(bad) + r"\b", low)
                 # A capitalised word mid-sentence is a name (for example the "Required" diagnostic level).
@@ -128,9 +130,8 @@ def check(text):
                     out.append(("WORD", "'%s' -> '%s': %s" % (bad, good, s)))
             if ";" in s and len(w) > 8:
                 out.append(("SEMI", s))
-            if re.search(r"\b(e․g|i․e|etc)․", s):
+            if re.search(r"\b(e․g|i․e|etc)․", plain):
                 out.append(("ABBR", s.replace("․", ".")))
-            plain = QUOTED.sub(" ", s)
             for rx, good in TERMS:
                 m3 = rx.search(plain)
                 # a capitalised word mid-sentence is a name (for example a menu label)
@@ -151,18 +152,44 @@ def doc_texts(path):
         parts = re.split(r"(?m)^## ", text)
         text = parts[1] if len(parts) > 1 else text
     text = re.sub(r"```.*?```", "", text, flags=re.S)
-    out = []
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    # 3.52: a paragraph or a list item wrapped over several lines is one text, so a long sentence that runs across
+    # a line break still counts as one sentence
+    out, cur = [], []
+    def flush():
+        if cur:
+            line = " ".join(cur)
+            line = re.sub(r"\]\([^)]*\)", "]", line)          # [text](url) -> [text]
+            line = re.sub(r"`[^`]*`", "`code`", line)        # inline code is one word, not prose
+            out.append(line.replace("**", ""))
+            del cur[:]
     for line in text.split("\n"):
-        if line.startswith(("#", "|", "    ", "![")) or not line.strip():
+        s = line.strip()
+        if not s or line.startswith(("#", "|", "![")) or line.startswith("    ") and not cur:
+            flush()
             continue
-        line = re.sub(r"\]\([^)]*\)", "]", line)          # [text](url) -> [text]
-        line = re.sub(r"\*\*|`", "", line).lstrip("-* ")
-        out.append(line)
+        item = re.match(r"^\s*(?:[-*]|\d+\.)\s+", line)
+        if item:
+            flush()
+            s = line[item.end():].strip()
+        cur.append(s)
+    flush()
     return out
 
 
+def repo_docs():
+    """3.52: the documents of the repository. docs/TWEAKS.md comes from the catalog, and the UI check covers its words."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    names = ["README.md", "CLAUDE.md", "e2e/README.md"]
+    for d in ("docs", "docs/adr"):
+        names += sorted(d + "/" + f for f in os.listdir(os.path.join(root, d)) if f.endswith(".md") and f != "TWEAKS.md")
+    return [os.path.join(root, n) for n in names]
+
+
 def main():
-    if "--docs" in sys.argv:
+    if "--repo" in sys.argv:
+        keys = [t for f in repo_docs() for t in doc_texts(f)]
+    elif "--docs" in sys.argv:
         files = []
         for a in sys.argv[sys.argv.index("--docs") + 1:]:
             if a.startswith("--"):

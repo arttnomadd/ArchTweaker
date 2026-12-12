@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
-Key decisions behind ArchTweaker, in Michael Nygard's lightweight format. Backfilled from the project's
-history (original dates noted); recorded Nov 2026.
+The main decisions behind ArchTweaker, in the short format of Michael Nygard. We wrote them in November 2026 from
+the history of the project. Each record gives the date of the original decision.
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|

@@ -6,37 +6,47 @@
 
 ## Context
 
-Self-update downloads an executable and runs it elevated. Done naively, this is the highest-risk feature in
-the app: a tampered manifest, a non-admin registry override, or a predictable temp path could all lead to
-arbitrary code execution as administrator.
+Self-update downloads an executable and runs it with administrator rights. Without care, it is the feature with the
+highest risk in the app. Each of these can let an attacker run any code as administrator:
+- a changed manifest,
+- a registry override that a user without administrator rights can write,
+- a temp path that an attacker can guess.
 
 ## Decision
 
-The manifest and download must be **https** to an **allowlisted host**; the manifest URL override lives in
-**HKLM** (admin-only), not HKCU; a **missing SHA-256 fails closed**; the version string is validated against
-`^\d+(\.\d+){0,3}$` before use in any path; staging uses random names under ProgramData and keeps a `.bak`
-that is restored if the swap fails. Full Authenticode signing of the exe is **deferred** (needs a code-signing
-certificate the maintainer must provide).
+- The manifest and the download must use **https** to a host on the **allowlist**.
+- The manifest URL override is in **HKLM** (administrators only), not in HKCU.
+- A **missing SHA-256 stops the update** (fail closed).
+- The version text must match `^\d+(\.\d+){0,3}$` before ArchTweaker uses it in a path.
+- The staging files get random names under ProgramData. A `.bak` copy stays, and ArchTweaker puts it back if the swap
+  fails.
+- Full Authenticode signing of the exe **waits**. It needs a code-signing certificate from the maintainer.
 
 ## Alternatives Considered
 
-### Alternative 1: No self-update (manual download only)
-- **Pros**: zero update-attack surface.
-- **Cons**: fixes never reach users who don't re-download.
-- **Why not**: the project ships frequent releases; stale installs are the bigger practical risk.
+### Alternative 1: No self-update (the user downloads by hand)
+- **Pros**: nothing to attack in an update.
+- **Cons**: users who don't download again never get the fixes.
+- **Why not**: the project ships releases often. Old installs are the bigger risk in practice.
 
-### Alternative 2: Trust the manifest + hash as shipped (no host/scheme/version checks)
+### Alternative 2: Trust the manifest and its hash as they come (no host, scheme or version checks)
 - **Pros**: simpler.
-- **Cons**: hash from the same unsigned source proves nothing; version/URL become injection vectors.
-- **Why not**: that's the exact class of bug the security review flagged.
+- **Cons**: a hash from the same unsigned source proves nothing. The version and the URL become ways to inject a path.
+- **Why not**: the security review found exactly this kind of bug.
 
 ## Consequences
 
 ### Positive
-- The common attack paths (HKCU redirect, http downgrade, hash-less install, path-traversal version, temp TOCTOU) are closed.
+- These common attacks no longer work:
+  - an HKCU redirect,
+  - an http downgrade,
+  - an install without a hash,
+  - a version with path traversal,
+  - a temp file swap (TOCTOU).
 
 ### Negative
-- Still trust-on-first-use on the manifest source until the exe is Authenticode-signed.
+- ArchTweaker still trusts the manifest source on first use, until the exe has an Authenticode signature.
 
 ### Risks
-- A compromise of the allowlisted host/repo would still serve a malicious (but hash-matching) exe — mitigation is Authenticode signing, tracked as the next step.
+- An attacker who controls the allowed host or repository can still serve a bad exe with a matching hash.
+  Authenticode signing prevents this, and it is the next step.

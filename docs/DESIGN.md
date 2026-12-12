@@ -6,7 +6,7 @@ The one style the app ships (since 2.4.1). Every page reads its colours, fonts a
 
 ### Colour
 
-All pairs below are checked with `palettes.py`. The checks are: text ≥ 7:1, muted text ≥ 4.5:1, text on the accent ≥ 4.5:1, accent and status colours ≥ 3:1. Status colours used as small text in light mode, and every status colour of the Custom scheme, are ≥ 4.5:1.
+`palettes.py` checks all the pairs below. The checks are: text ≥ 7:1, muted text ≥ 4.5:1, text on the accent ≥ 4.5:1, accent and status colours ≥ 3:1. Status colours used as small text in light mode, and every status colour of the Custom scheme, are ≥ 4.5:1.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
@@ -33,11 +33,13 @@ All pairs below are checked with `palettes.py`. The checks are: text ≥ 7:1, mu
 
 ### Accent colours (3.37)
 
-`Theme.AccentIndex` picks one row of `AccentSets`: Red (Carbon Red 60, default), Blue (Carbon Blue 60), Teal, Graphite, Pink, Neon cyan; then Windows (the system accent, made readable by `AccentMaker`) and Custom. It replaces Accent, AccentDark, OnAccent, PendingBg, Sel and LogFg. Never use a raw accent hex in a page. Anything drawn on the accent uses `OnAccent`, which is black on teal, graphite, pink and neon cyan. 3.37 removed the older Red (#E11D2E) and Blue (#2F6FEB), near copies of the Carbon ones; `Theme.AccentFromSaved` maps a saved accent of any settings version to this order (`AccentV` "4"). `python3 docs/palettes.py` checks every accent.
+`Theme.AccentIndex` picks one row of `AccentSets`. In order: Red (Carbon Red 60, default), Blue (Carbon Blue 60), Teal, Graphite, Pink and Neon cyan. Then come Windows (the system accent, made readable by `AccentMaker`) and Custom. The row replaces Accent, AccentDark, OnAccent, PendingBg, Sel and LogFg. Never use a raw accent hex in a page. Anything drawn on the accent uses `OnAccent`, which is black on teal, graphite, pink and neon cyan.
+
+3.37 removed the older Red (#E11D2E) and Blue (#2F6FEB), because they were near copies of the Carbon ones. `Theme.AccentFromSaved` maps a saved accent of any settings version to this order (`AccentV` "4"). `python3 docs/palettes.py` checks every accent.
 
 ### Type
 
-There is one family per role. Fallbacks are picked at startup with `Theme.Pick`. Sizes are cached, so calling `Theme.Semi(x)` or `Theme.Body(x)` in `OnPaint` is safe.
+There is one family per role. `Theme.Pick` picks the fallbacks at startup. The theme caches the sizes, so you can call `Theme.Semi(x)` or `Theme.Body(x)` in `OnPaint`.
 
 | Token | Face | Size | Use |
 |---|---|---|---|
@@ -52,22 +54,22 @@ There is one family per role. Fallbacks are picked at startup with `Theme.Pick`.
 
 ### Scale (DPI)
 
-- Write every pixel value at 96 dpi. Code that builds UI calls `Theme.S(px)` (also `S(w, h)` and `S(Padding)`), or leaves the value raw and lets `Theme.ScaleTree` scale the tree. Chrome is scaled once in the `MainForm` constructor; each page is scaled after its first `OnShow`.
+- Write every pixel value at 96 dpi. Code that builds UI calls `Theme.S(px)` (also `S(w, h)` and `S(Padding)`), or leaves the value raw and lets `Theme.ScaleTree` scale the tree. The `MainForm` constructor scales the chrome once. ArchTweaker scales each page after its first `OnShow`.
 - Controls that lay themselves out in `S()` units implement `Theme.IDpiSelfScaled` so they aren't scaled twice (TweakRow does).
-- Give font sizes in points at 96 dpi (`Theme.Semi(10f)`); the cache scales them to the monitor.
-- A monitor change raises `WM_DPICHANGED`; `MainForm` rebuilds itself at the new scale.
+- Give font sizes in points at 96 dpi (`Theme.Semi(10f)`). The cache scales them to the monitor.
+- A monitor change raises `WM_DPICHANGED`. Then `MainForm` builds itself again at the new scale.
 
 ### Shape and space
 
 - **Radius:** `Theme.Radius = 4` for tiles, cards and focus rings. Pills (toggle, chips, theme switch) use half their height.
-- **Spacing scale:** 2 / 4 / 6 / 8 / 12 / 16 / 20 px. Page padding is 20 px. A row's inner left edge for text is 70 px (after the toggle). Gaps between rows are 6 px, and buttons sit 8 px apart. Older pages still have a few off-scale values (7 px chip padding, 22 px dialog padding); use the scale in anything new.
+- **Spacing scale:** 2 / 4 / 6 / 8 / 12 / 16 / 20 px. Page padding is 20 px. A row's inner left edge for text is 70 px (after the toggle). Gaps between rows are 6 px, and buttons sit 8 px apart. Older pages still have a few values off the scale (7 px chip padding, 22 px dialog padding). Use the scale in anything new.
 - **Accent strip:** a 2 px `Accent` line under the page title. It is the only decorative use of colour.
 
 ### Depth and read-outs (3.36: "precision instrument")
 
 The look is an instrument panel: exact, quiet, and red only where something needs attention. Depth comes from light and edges, never from new colours.
 
-- **Depth tokens** (`Theme.Derive`, from whatever scheme is active, so every scheme and High Contrast get them; never set them by hand):
+- **Depth tokens:** `Theme.Derive` makes them from the active scheme, so every scheme and High Contrast get them. Never set them by hand.
   - `Line` is the hairline around and between surfaces (Panel mixed 11 % toward Text in dark, 14 % in light).
   - `Raised` is the card fill. It equals `Panel`, so child controls on a card never show a seam.
   - `Hi` is the 1 px light top edge of a raised surface, in dark schemes only.
@@ -75,13 +77,13 @@ The look is an instrument panel: exact, quiet, and red only where something need
   - `AccentSoft` is a quiet accent tint, used only for the halo of the weakest link.
   - `AccentInk` is the accent as small text, lifted until it is ≥ 4.5:1 on `Panel`.
 - **`Gfx.Surface(g, rect, fill, shadow)`** is the only way to draw a card, tile, row or panel. It draws a stacked soft shadow (offset down, three layers), the fill, the `Hi` top edge and a `Line` border. Leave 3 px under a surface for its shadow.
-- **`Gfx.Hair`** draws dividers inside a surface. Columns of read-outs share one surface split by hairlines; they are not separate cards.
-- **Read-outs:** a caption label (`Theme.FT`, upper case in English through `Theme.Cap` / `Theme.CapFit`, `Muted`), then the number in `Theme.Num(size)`. That face is Bahnschrift, the DIN face Windows ships, with even-width figures; it falls back to Segoe UI Variable Display. A unit or a denominator ("/100", "/14") is set smaller and `Muted`.
+- **`Gfx.Hair`** draws dividers inside a surface. Columns of read-outs share one surface, with hairlines between them. They are not separate cards.
+- **Read-outs:** a caption label (`Theme.FT`, upper case in English through `Theme.Cap` / `Theme.CapFit`, `Muted`), then the number in `Theme.Num(size)`. That face is Bahnschrift, the DIN face that comes with Windows, with even-width figures. Its fallback is Segoe UI Variable Display. A unit or a denominator ("/100", "/14") is set smaller and `Muted`.
 - **Scales:** `Gfx.Segments` draws a segmented meter (20 cells for the health score). Thin rules (2–3 px) show a share applied.
 - **Buttons** are drawn by `FocusButton`: rounded with `Radius`, a `Line` border (the accent for `Lead`), and a light top edge. Hover is `PanelHover`, press is `Grid` with the label 1 px lower. `Chevron = true` adds a "›" for a button that opens another page.
-- **State never uses a coloured edge stripe.** The tweak switch, title weight and chips carry a row's state; a pending row has the pending tint and an amber hairline. Info and Pro bars carry their tone in the tint, the glyph and hairlines. Advisor findings use a coloured dot and a caption label.
+- **State never uses a coloured edge stripe.** The tweak switch, title weight and chips show the state of a row. A pending row has the pending tint and an amber hairline. Info and Pro bars carry their tone in the tint, the glyph and hairlines. Advisor findings use a coloured dot and a caption label.
 - **Motion:** one authored moment. Home's health score counts up and its scale fills (≈ 600 ms, ease-out quart) from the last value shown. The chain wave from 3.3 still runs after a change. Both are off when Windows animations are off.
-- **Red** is the brand and the signal: the main action (one filled red button per view), the weakest link. It is never decoration. 3.51: the active page uses `Strong`, not red; focus rings on inputs are neutral.
+- **Red** is the brand and the signal: the main action (one filled red button per view), the weakest link. It is never decoration. 3.51: the active page uses `Strong`, not red. Focus rings on inputs are neutral.
 
 ## Components
 
@@ -118,20 +120,20 @@ The look is an instrument panel: exact, quiet, and red only where something need
 
 ## Status line rule
 
-`Log.Say()` is for results the user should see (applied/undone counts, presets, failures). It goes to the log and to the status line under the page. `Log.W()` is for everything else, and only reaches the log.
+`Log.Say()` is for results that the user must see (applied and undone counts, presets, failures). It goes to the log and to the status line under the page. `Log.W()` is for everything else, and only reaches the log.
 
 ## Copy rules
 
-- **Buttons:** verb + object ("Open Device Manager", "Remove 3 apps"). Never just "OK"/"Yes" for an action. Use "and", not "&" or "+".
-- **Confirm dialogs:** the title is the question ("Remove 3 apps?"), the body is the consequence and how to undo it, and the buttons name the action ("Remove 3 apps" / "Cancel"). Use `destructive: true` when it can't be undone by ArchTweaker.
+- **Buttons:** verb + object ("Open Device Manager", "Remove 3 apps"). Never use only "OK" or "Yes" for an action. Use "and", not "&" or "+".
+- **Confirm dialogs:** the title is the question ("Remove 3 apps?"). The body says what happens and how to undo it. The buttons name the action ("Remove 3 apps" / "Cancel"). Use `destructive: true` when ArchTweaker can't undo it.
 - **Errors:** title = what happened ("Couldn't check for updates"), body = what to do next, details = the raw error.
 - **Empty states:** say why the list is empty and how to change that.
 - **Tweak titles** describe the state when the toggle is **on** ("Disable Game DVR", "Display never dims"). Descriptions say what changes, then any trade-off.
-- **Terms:** *restart* (not reboot) in prose, *apply* / *undo*, *tweak*, *PC*. Write numbers with units ("0.5 ms", "4096 icons").
+- **Terms:** see [GLOSSARY.md](GLOSSARY.md): *restart*, *apply* / *undo*, *tweak*, *PC*. Write numbers with units ("0.5 ms", "4096 icons").
 
 ## Language (3.0)
 
-- Write every interface string in English in the code. `L.Apply` (run once on the main window) translates control text, accessible names, list and grid headers and combo items. It also translates text set later, through TextChanged and ControlAdded hooks.
+- Write every interface string in English in the code. `L.Apply` runs once on the main window. It translates control text, accessible names, list and grid headers and combo items. It also translates text set later, through TextChanged and ControlAdded hooks.
 - Owner-drawn controls call `L.T` when they paint and when they measure: always measure the translated text, never the English.
 - Text built from pieces needs a pattern in `lang/ru.tsv`:
   - `Freed {0}.` → `Освобождено {0}.`
@@ -147,19 +149,22 @@ The look is an instrument panel: exact, quiet, and red only where something need
 
 ## Colour roles and view options (3.1–3.2)
 
-- Red (Accent) marks the brand and the main action only (3.51: not the selected page). "On / applied" uses `Theme.On` (status green); section titles are neutral; the weakest latency stage is amber.
+- Red (Accent) marks the brand and the main action only (3.51: not the selected page). "On / applied" uses `Theme.On` (status green). Section titles are neutral. The weakest latency stage is amber.
 - A Windows high-contrast theme overrides every token with `SystemColors` (`Theme.HighContrast`). Never hard-code a colour outside `Theme`, or it will ignore high contrast.
 - Text size (`Theme.TextSize`: 100/115/130 %) scales fonts only. Size anything that holds text by measuring it, not by a fixed height. The logo keeps its size.
-- Slim sidebar (`Theme.Slim`): icons only; every nav control keeps its name in a tooltip and its accessible name.
-- A button that can't act right now is hidden, except the primary action (Apply), which is shown disabled so its place never moves.
+- Slim sidebar (`Theme.Slim`): icons only. Every nav control keeps its name in a tooltip and in its accessible name.
+- Hide a button that can't act now. The exception is the primary action (Apply): it shows disabled, so its place never moves.
 
 ## Colour schemes (3.37)
 
-Four schemes: **Carbon dark** (default), **Carbon light**, **OLED black** (true black for OLED screens) and **Custom** (one
-background colour; `SchemeMaker` builds the rest and keeps it readable). The accent is chosen separately and a scheme never
-changes it. 3.37 removed Slate, Rose, Blossom and the four 3.29 design packages (Carbon Performance, Carbon Strict, Fluent
-Native, Gaming HUD): they were near copies of Carbon dark with another accent. A saved removed scheme opens as Carbon dark
-(Blossom as Carbon light) through `Theme.SchemeFromKey`.
+There are four schemes: **Carbon dark** (default), **Carbon light**, **OLED black** (true black for OLED screens) and
+**Custom**. Custom starts from one background colour, and `SchemeMaker` builds the rest and keeps it readable. You pick
+the accent separately, and a scheme never changes it. Since 3.51, the theme presets set a scheme, an accent and a progress
+colour in one step (`src/Ui/ThemePresets.cs`).
+
+3.37 removed Slate, Rose, Blossom and the four 3.29 design packages (Carbon Performance, Carbon Strict, Fluent Native,
+Gaming HUD). They were near copies of Carbon dark with another accent. `Theme.SchemeFromKey` opens a removed scheme as
+Carbon dark (Blossom as Carbon light).
 
 Colour roles that hold in every scheme:
 - **Red is brand and selection only.** High risk (Advanced, Danger zone) is `Theme.Risk`: Carbon Magenta 40 #FF7EB6 dark,
@@ -169,23 +174,23 @@ Colour roles that hold in every scheme:
   Pro keeps the chosen accent. Pro-only pages and the Danger zone have an expert notice bar (Warn stripe).
   Experimental tweaks ask once more before Apply.
 - **Focus** is a 2 px `Theme.Strong` ring (white on dark), never the accent, so focus never looks like an error.
-- Carbon Red 60 on Carbon layer 01 (#262626) is exactly 3:1; a lighter card fails. `docs/palettes.py` checks every scheme
-  with every accent; magenta and purple are ≥ 3:1 on every surface and tint.
+- Carbon Red 60 on Carbon layer 01 (#262626) is exactly 3:1, and a lighter card fails. `docs/palettes.py` checks every
+  scheme with every accent. Magenta and purple are ≥ 3:1 on every surface and tint.
 
 ## Don't
 
 - Hardcode `Color.FromArgb`, hex, `new Font` or radius in a page (white knobs on the accent are the one exception).
-- Call `MessageBox.Show` outside startup/crash paths in `Program.cs`; use `Dlg`.
+- Call `MessageBox.Show` outside the startup and crash paths in `Program.cs`. Use `Dlg`.
 - Put two primary buttons in one bar.
-- Add a second style or palette; Carbon is the system.
-- Draw a card, tile or row with `FillPath` + `Border`; use `Gfx.Surface` (3.36).
+- Add a second style or palette. Carbon is the system.
+- Draw a card, tile or row with `FillPath` + `Border`. Use `Gfx.Surface` (3.36).
 - Mark state with a coloured stripe on the edge of a card, row or bar (3.36).
 
 ## Calm layout (3.51)
 
 - **Tweak rows:** "Turns off" and "Can break" show only on the selected row, while searching and on Danger zone rows. Other rows keep two description lines and one gain line, cut with "…".
-- **Sidebar:** opening a page closes the other sections (not Pinned, not while the sidebar is filtered). The saved open/closed state does not change.
-- **Home:** the health score card is the hero; the status tiles are one line. Every number says what it counts ("4 of 5 tuned"), and every state dot has a key.
+- **Sidebar:** opening a page closes the other sections. Pinned stays open, and nothing closes while you filter the sidebar. The saved open/closed state does not change.
+- **Home:** the health score card is the hero, and the status tiles are one line. Every number says what it counts ("4 of 5 tuned"), and every state dot has a key.
 - **Details panel:** 300 px for a page summary, 370 px for a tweak.
 - **Inputs:** a text field uses `SearchField` (rounded, 30 px, the button height), not a `FixedSingle` TextBox.
-- **Edges:** a card with a shadow gets half-strength edge; a flat surface keeps the full `Line`.
+- **Edges:** a card with a shadow gets a half-strength edge. A flat surface keeps the full `Line`.

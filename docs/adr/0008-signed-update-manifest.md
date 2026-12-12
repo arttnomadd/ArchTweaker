@@ -6,47 +6,67 @@
 
 ## Context
 
-ADR-0005 made the self-update fail closed on https, an allowlisted host and a SHA-256. That hash comes from the same
-unsigned manifest as the download link, so it proves only that the download arrived intact. Whoever can change
-latest.json (a compromised GitHub account, a squatted repository name, the default manifest URL pointing at an
-account the maintainer does not own) can also pick the exe, and ArchTweaker runs it as administrator. The tweak
-overlay has the same trust root.
+ADR-0005 made the self-update fail closed on https, an allowed host and a SHA-256. But the hash comes from the same
+unsigned manifest as the download link. So it proves only that the download arrived complete. Whoever can change
+latest.json can also pick the exe, and ArchTweaker runs it as administrator. These people can change latest.json:
+- an attacker with control of the GitHub account,
+- the owner of a repository with a similar name,
+- the owner of the account in the default manifest URL, if the maintainer does not own it.
+
+The tweak overlay has the same root of trust.
 
 ## Decision
 
-- The manifest must carry `sig`: an RSA-3072, PKCS#1 v1.5, SHA-256 signature by the maintainer's private key.
+- The manifest must have `sig`: an RSA-3072, PKCS#1 v1.5, SHA-256 signature made with the private key of the maintainer.
 - The exe holds only the public key (`Updater.PublicKeyXml`). The private key never goes into the repository,
   a release, the zip or CI.
-- The signed text is fixed: `archtweaker-manifest-v1`, then `version, serial, url, sha256, notes, overlay,
-  overlay_sha256`, one per line, a missing field as an empty line (`Updater.SignedText`).
-- The parser is strict: keys are case-sensitive, must start an object member, a key that appears twice reads as
-  missing, and a value with `\`, a quote or a control character does not match. What is signed is exactly what is used.
-- `serial` (signed) must not be lower than the highest serial this PC has seen (`HKLM\Software\ArchTweaker\Update\LastSerial`).
-  An old signed manifest can't be replayed to roll an update offer or an overlay back.
-- `Check` sets `UpdateInfo.Verified` only after the signature and serial pass; `Download` refuses anything else.
+- The signed text has a fixed form (`Updater.SignedText`):
+  - the first line is `archtweaker-manifest-v1`,
+  - then one line for each of `version, serial, url, sha256, notes, overlay, overlay_sha256`,
+  - a missing field is an empty line.
+- The parser is strict:
+  - keys are case-sensitive and must start an object member,
+  - a key that shows two times counts as missing,
+  - a value with `\`, a quote or a control character does not match.
+
+  So ArchTweaker uses exactly the text that the signature covers.
+- `serial` is signed. It must not be lower than the highest serial that this PC saw
+  (`HKLM\Software\ArchTweaker\Update\LastSerial`). So an attacker can't send an old signed manifest again to roll back
+  an update offer or an overlay.
+- `Check` sets `UpdateInfo.Verified` only after the signature and the serial pass. `Download` refuses all else.
   `OverlayInfo` refuses an unsigned or older manifest.
-- `tools/sign_manifest.py` (no extra packages) writes and verifies a signed manifest. It checks the key size, that the
-  key matches the exe's public key (`--pub-xml`), the host allowlist, and verifies its own signature before writing.
+- `tools/sign_manifest.py` (no extra packages) writes and verifies a signed manifest. Before it writes, it checks
+  these items:
+  - the key size,
+  - that the key matches the public key in the exe (`--pub-xml`),
+  - the host allowlist,
+  - its own signature.
 
 ## Alternatives Considered
 
 ### Authenticode signing of the exe
-- **Pros**: Windows shows the publisher; SmartScreen reputation.
-- **Cons**: needs a paid certificate; the CI step exists but has no certificate.
-- **Why not now**: still a good addition later. It does not replace this: the manifest and overlay need their own trust.
+- **Pros**: Windows shows the publisher, and SmartScreen gives the exe a reputation.
+- **Cons**: it needs a paid certificate. The CI step exists, but it has no certificate.
+- **Why not now**: it is still a good addition for later. It does not replace this decision, because the manifest and
+  the overlay need their own trust.
 
 ### Pin the GitHub account only
-- **Why not**: an account takeover or a typo in the URL still gives code execution as administrator.
+- **Why not**: if an attacker takes the account, or the URL has a typo, the attacker can still run code as administrator.
 
 ## Consequences
 
 ### Positive
-- A changed manifest (link, hash, version, notes, overlay) is refused, whoever hosts it.
+- ArchTweaker refuses a changed manifest (link, hash, version, notes, overlay), on any host.
 
 ### Negative
-- Every release needs `sign_manifest.py` run with the private key. An unsigned latest.json makes every install refuse it.
-- Losing the private key means a new key and a manual download of a new exe (old exes trust only the old key).
-- This happened once: the 3.38.2 key was lost, and 3.42.1 ships a new key. Users of 3.38.2–3.42.0 install 3.42.1 by hand. A unit test (PublishedManifest_VerifiesWithTheBuiltInKey) now fails when latest.json does not verify with the key in the exe or does not offer the current version.
+- Each release needs a run of `sign_manifest.py` with the private key. If latest.json has no signature, every install
+  refuses it.
+- If the maintainer loses the private key, a new key is necessary. Users must then download a new exe by hand,
+  because old exes trust only the old key.
+- This happened one time: the 3.38.2 key got lost, and 3.42.1 ships a new key. Users of 3.38.2–3.42.0 install 3.42.1
+  by hand. A unit test (PublishedManifest_VerifiesWithTheBuiltInKey) now fails in two cases:
+  - latest.json does not verify with the key in the exe,
+  - latest.json does not offer the current version.
 
 ### Risks
-- A leaked private key is a full compromise of the update channel. Keep it offline, with a backup.
+- If the private key leaks, an attacker controls the update channel. Keep the key offline, with a backup.
