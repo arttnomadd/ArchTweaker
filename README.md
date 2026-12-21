@@ -1,4 +1,4 @@
-# ArchTweaker 3.53.0
+# ArchTweaker 3.53.1
 
 ArchTweaker is a Windows 10/11 tweaker for maximum performance and the lowest latency. It measures what each change does on your PC. It can undo each change exactly.
 
@@ -122,7 +122,7 @@ ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.at
 
 **On Linux (Mono):**
 ```sh
-bash tools/build-win.sh 3.53.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
+bash tools/build-win.sh 3.53.1.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
 sh tools/run-tests.sh                                   # unit tests, must end "N passed, 0 failed"
 ```
 The code is C# 5, so the compiler that comes with Windows can build it ([ADR-0001](docs/adr/0001-mono-build-against-dotnet45-refs.md)). CI builds and tests on Windows Server 2022 and 2025 ([.github/workflows/windows.yml](.github/workflows/windows.yml)).

@@ -6,7 +6,7 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
-## Unreleased (3.53.1): The duty cycling setting works
+## 3.53.1: The duty cycling setting works
 
 ### Fixes
 - **"No throttle states, no duty cycling, active cooling" now turns off processor duty cycling.** ArchTweaker used a name for this setting that Windows does not have. So it skipped the setting, and the tweak still showed as applied. If duty cycling is on in your power plan, the tweak now shows as not applied. Apply it again to turn duty cycling off.
