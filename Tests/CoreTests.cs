@@ -272,4 +272,90 @@ static class CoreTests
         string native; if (!DismReserved.TryRead(out native)) return;   // no such call here: the app asks PowerShell
         T.Eq(native ?? "(none)", Probe.ReservedPs() ?? "(none)", "reserved storage state");
     }
+
+    // 3.54: an op with a fixed read result, for the state rules
+    sealed class FixedOp : Op
+    {
+        public OpState S; public bool Throw;
+        public override bool IsOn() { return S == OpState.On; }
+        public override OpState Read(out string why)
+        {
+            if (Throw) throw new InvalidOperationException("broken read");
+            why = S == OpState.Absent ? "fixed: not here" : S == OpState.Unknown ? "fixed: cannot read" : null; return S;
+        }
+        public override void Apply() { } public override void Revert() { } public override string Describe() { return "fixed"; }
+    }
+    static Tweak Fixed(params OpState[] states)
+    {
+        var t = new Tweak { Id = "truth_test", Category = "System", Title = "t" };
+        foreach (var s in states) t.Ops.Add(new FixedOp { S = s });
+        return t;
+    }
+    static TweakState StateOf(Tweak t) { string w; return t.ReadState(out w); }
+
+    // 3.54: the 3.53.1 bug class: a read that fails must never make a tweak "applied"
+    [Test] public static void TweakState_FollowsTheTruthRules()
+    {
+        T.Eq(StateOf(Fixed(OpState.On, OpState.On)), TweakState.Applied, "all on");
+        T.Eq(StateOf(Fixed(OpState.On, OpState.Absent)), TweakState.Applied, "a missing task or service neither passes nor fails");
+        T.Eq(StateOf(Fixed(OpState.On, OpState.Unknown)), TweakState.Unknown, "one unknown read: never applied");
+        T.Eq(StateOf(Fixed(OpState.Unknown, OpState.Off)), TweakState.NotApplied, "one off op: not applied, even next to an unknown one");
+        T.Eq(StateOf(Fixed(OpState.Absent, OpState.Absent)), TweakState.NotOnThisPc, "nothing here to change");
+        var thrower = new Tweak { Id = "truth_throw", Category = "System", Title = "t" };
+        thrower.Ops.Add(new FixedOp { S = OpState.On }); thrower.Ops.Add(new FixedOp { Throw = true });
+        string why; T.Eq(thrower.ReadState(out why), TweakState.Unknown, "a read that throws is unknown");
+        T.True(why != null && why.Contains("broken read"), "the reason names the error: " + why);
+        T.False(thrower.IsApplied(), "unknown is not applied");
+    }
+
+    [Test] public static void TweakState_NotOnThisPc_MakesTheTweakUnavailable_UntilARealRead()
+    {
+        var t = Fixed(OpState.Absent);
+        T.True(t.Applicable, "available before the first read");
+        T.False(t.IsApplied(), "not applied");
+        T.False(t.Applicable, "a tweak with nothing to change on this PC is unavailable");
+        T.True((t.UnavailableReason ?? "").Contains("not on this PC") && t.UnavailableReason.Contains("fixed: not here"), "with the reason: " + t.UnavailableReason);
+        T.True(t.FitsThisWindows, "the state reader still reads it");
+        ((FixedOp)t.Ops[0]).S = OpState.On;
+        T.True(t.IsApplied() && t.Applicable && t.AbsentWhy == null, "a later read that finds it makes it available again");
+        var u = Fixed(OpState.On, OpState.Unknown); u.IsApplied();
+        T.True(u.UnknownWhy != null && u.Details().Contains("State unknown"), "the details say the state is unknown");
+    }
+
+    // 3.54: the exact 3.53.1 case: a power setting name that Windows does not have reads as unknown, not as applied
+    [Test] public static void PowerOp_WrongSettingName_IsUnknown()
+    {
+        var op = new PowerOp { Sub = "SUB_PROCESSOR", Setting = "DUTYCYCLING", Value = 0, Label = "duty cycling", ValueLabel = "off" };
+        string why; var s = op.Read(out why);
+        T.Eq(s, OpState.Unknown, "wrong name: " + why);
+        T.True(op.IsOn(), "the old IsOn said 'on' here, which is why the bug stayed hidden");
+        var t = new Tweak { Id = "truth_pow", Category = "System", Title = "t" }; t.Ops.Add(op);
+        T.False(t.IsApplied(), "the tweak is not applied");
+    }
+
+    [Test] public static void MissingServiceAndTask_AreNeverOn()
+    {
+        string why;
+        var svc = new SvcOp { Name = "ArchTweakerNoSuchService" + Guid.NewGuid().ToString("N"), On = 4, Off = 3 };
+        T.Eq(svc.Read(out why), OpState.Absent, "missing service: " + why);
+        var prev = new SvcPrevOp { Name = "ArchTweakerNoSuchService" + Guid.NewGuid().ToString("N") };
+        T.Eq(prev.Read(out why), OpState.Absent, "missing service (saved start type): " + why);
+        var task = new TaskOp { Path = @"\ArchTweaker\NoSuchTask" + Guid.NewGuid().ToString("N") };
+        var ts = task.Read(out why);
+        T.True(ts == OpState.Absent || ts == OpState.Unknown, "missing task: " + ts + " " + why);
+        var t = new Tweak { Id = "truth_svc", Category = "System", Title = "t" }; t.Ops.Add(svc); t.Ops.Add(task);
+        T.False(t.IsApplied(), "a tweak whose services and tasks are all missing is not applied");
+    }
+
+    [Test] public static void SelfTest_UnknownState_IsAFailure_NotAlreadyApplied()
+    {
+        var t = Fixed(OpState.On, OpState.Unknown);
+        int p, f, r; string rep = SelfTest.Run(new[] { t }, SelfTest.Kind.Full, out p, out f, out r);
+        T.Eq(f, 1, "unknown fails: " + rep);
+        T.True(rep.Contains("FAIL  truth_test  state unknown: fixed: cannot read"), "with the reason");
+        T.True(rep.Contains("State truth: 1 unknown, 0 not on this PC"), "summary line");
+        var a = Fixed(OpState.Absent);
+        rep = SelfTest.Run(new[] { a }, SelfTest.Kind.Full, out p, out f, out r);
+        T.True(f == 0 && rep.Contains("SKIP  truth_test  (not on this PC: fixed: not here)"), "absent is skipped with the reason: " + rep);
+    }
 }

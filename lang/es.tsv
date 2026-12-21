@@ -4225,3 +4225,5 @@ of {0} tuned	de {0} ajustados
 not optimal	no óptimo
 How tuning works. 1. Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.\n2. Tick the tweaks to test, then click Start tuning.\n3. ArchTweaker switches each tweak off and on while it measures, and keeps it only when it helped.	Cómo funciona el ajuste. 1. Haga clic en «Buscar ajustes que probar». ArchTweaker muestra ajustes que están desactivados, actúan al instante y pueden importar en juegos.\n2. Marque los ajustes que quiere probar y haga clic en «Iniciar ajuste».\n3. ArchTweaker desactiva y activa cada ajuste mientras mide, y lo conserva solo si ayudó.
 good	bien
+ArchTweaker cannot read the state:	ArchTweaker no puede leer el estado:
+State unknown.	Estado desconocido.

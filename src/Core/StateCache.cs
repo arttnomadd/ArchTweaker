@@ -55,7 +55,7 @@ namespace ArchTweaker
 
         static bool Read(Tweak t)
         {
-            if (!t.Applicable) return false;
+            if (!t.FitsThisWindows) return false;   // 3.54: not Applicable, so a tweak that was "not on this PC" is read again
             try { return t.IsApplied(); } catch (Exception ex) { Log.W("State check {0}: {1}", t.Id, ex.Message); return false; }
         }
 

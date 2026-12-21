@@ -39,7 +39,7 @@ namespace ArchTweaker
             }
         }
         // ArchTweaker applied it, and now it reads as off: Windows, a driver or another tool put it back
-        public static bool ChangedOutside(Tweak t) { return t.Applicable && StateCache.Get(t) == false && AppliedIds.Contains(t.Id); }
+        public static bool ChangedOutside(Tweak t) { return t.Applicable && StateCache.Get(t) == false && t.UnknownWhy == null && AppliedIds.Contains(t.Id); }   // 3.54: an unknown state is not a change
         public static bool Pass(Tweak t, bool on, string q) { return Pass(t, on, q, Mode); }
         public static bool Pass(Tweak t, bool on, string q, int m)
         {
@@ -238,7 +238,7 @@ namespace ArchTweaker
                     cache[t] = r;
                 }
                 r.Width = Math.Max(300, Math.Min(Theme.S(Theme.MaxContent), ClientSize.Width - Padding.Horizontal - 6));
-                r.Load(known, pend ? (bool?)p : null); r.SetHighlight(q);
+                r.Load(known, pend ? (bool?)p : null); if (known.HasValue) r.SetTruth(); r.SetHighlight(q);
                 Controls.Add(r); n++;
             }
             head.Text = n == 0

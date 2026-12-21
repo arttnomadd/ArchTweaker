@@ -104,6 +104,8 @@ jobs:
       # 3.8: the self-test on real Windows: read every tweak's state, then apply / check / undo / put back every
       # tweak that can be undone exactly (throwaway CI VM). Fails the job on any FAIL line not listed in
       # tools/ci-selftest-known.txt (tweaks that can't work on a server VM, one id per line).
+      # 3.54: a state that can't be read is a FAIL ("state unknown"), never "already applied"; the summary
+      # also lists every tweak that this VM does not have ("not on this PC"), with the reason.
       - name: Self-test on real Windows
         shell: pwsh
         run: |
@@ -116,8 +118,10 @@ jobs:
           $known = @(); if (Test-Path tools\ci-selftest-known.txt) { $known = Get-Content tools\ci-selftest-known.txt | Where-Object { $_ -and -not $_.StartsWith("#") } }
           $fails = @(Select-String -Path $report.FullName -Pattern '^FAIL\s+(\S+)' | Where-Object { $known -notcontains $_.Matches[0].Groups[1].Value })
           "### Self-test on ${{ matrix.os }}" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          (Get-Content $report.FullName -Tail 1) | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          (Get-Content $report.FullName -Tail 2) | ForEach-Object { "$_  " } | Out-File -Append $env:GITHUB_STEP_SUMMARY
           foreach ($f in $fails) { "- " + $f.Line | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+          $absent = @(Select-String -Path $report.FullName -Pattern '^SKIP\s+\S+\s+\(not on this PC')
+          if ($absent.Count -gt 0) { "<details><summary>Not on this PC ($($absent.Count))</summary>`n" | Out-File -Append $env:GITHUB_STEP_SUMMARY; foreach ($a in $absent) { "- " + $a.Line | Out-File -Append $env:GITHUB_STEP_SUMMARY }; "</details>" | Out-File -Append $env:GITHUB_STEP_SUMMARY }
           Get-Content $report.FullName
           if ($fails.Count -gt 0) { Write-Error "$($fails.Count) tweak(s) failed the self-test"; exit 1 }
 

@@ -387,4 +387,63 @@ static class CatalogTests
             .Select(t => t.Id + ": " + t.Title).ToList();
         T.True(bad.Count == 0, "titles that should say 'Turn off': " + string.Join(" | ", bad.ToArray()));
     }
+
+    // 3.54: names that Windows looks up must be well formed, or the read finds nothing and the state is wrong
+    static string BadRegPath(string p)
+    {
+        if (string.IsNullOrEmpty(p)) return "empty path";
+        if (p.StartsWith("\\") || p.EndsWith("\\")) return "starts or ends with a backslash";
+        if (p.Contains("\\\\")) return "two backslashes";
+        if (p.Contains("/")) return "forward slash";
+        if (p.StartsWith("HKEY_", StringComparison.OrdinalIgnoreCase) || p.StartsWith("HKLM", StringComparison.OrdinalIgnoreCase) || p.StartsWith("HKCU", StringComparison.OrdinalIgnoreCase)) return "hive name inside the path";
+        if (p != p.Trim()) return "space at the start or end";
+        return null;
+    }
+    [Test] public static void CatalogNames_AreWellFormed()
+    {
+        var bad = new List<string>();
+        var svcName = new System.Text.RegularExpressions.Regex(@"^[A-Za-z0-9_.\-]+$");
+        foreach (var t in Catalog.All)
+            foreach (var o in t.Ops)
+            {
+                string why = null;
+                var v = o as VOp; var k = o as KeepOp;
+                if (v != null)
+                {
+                    why = BadRegPath(v.Path);
+                    if (why == null && v.Name != null && v.Name != v.Name.Trim()) why = "value name has a space at the start or end";
+                    if (why == null && v.Name == null) why = "no value name";
+                    object[] vals = { v.On, v.Off };
+                    foreach (var x in vals)
+                        if (why == null && x != null)
+                        {
+                            if (v.Kind == Microsoft.Win32.RegistryValueKind.DWord && !(x is int)) why = "DWORD value is a " + x.GetType().Name;
+                            if (v.Kind == Microsoft.Win32.RegistryValueKind.String && !(x is string)) why = "string value is a " + x.GetType().Name;
+                            if (v.Kind == Microsoft.Win32.RegistryValueKind.Binary && !(x is byte[])) why = "binary value is a " + x.GetType().Name;
+                        }
+                }
+                else if (k != null) { why = BadRegPath(k.Path); if (why == null && (k.Name == null || k.Name != k.Name.Trim())) why = "bad value name"; }
+                else if (o is KeyAddOp) why = BadRegPath(((KeyAddOp)o).Path);
+                else if (o is KeyDelOp) why = BadRegPath(((KeyDelOp)o).Path);
+                else if (o is SvcOp) { if (!svcName.IsMatch(((SvcOp)o).Name ?? "")) why = "service name"; }
+                else if (o is SvcPrevOp) { if (!svcName.IsMatch(((SvcPrevOp)o).Name ?? "")) why = "service name"; }
+                else if (o is TaskOp)
+                {
+                    string tp = ((TaskOp)o).Path ?? "";
+                    if (!tp.StartsWith("\\") || tp.EndsWith("\\") || tp.Contains("\\\\") || tp.Contains("/") || tp != tp.Trim()) why = "task path " + tp;
+                }
+                else if (o is DeviceRegOp) { var d = (DeviceRegOp)o; if (string.IsNullOrEmpty(d.Name) || d.Targets == null) why = "device value name or targets missing"; }
+                if (why != null) bad.Add(t.Id + ": " + why + " (" + o.Describe().Split('\n')[0].Trim() + ")");
+            }
+        T.Eq(string.Join(" | ", bad.ToArray()), "", "malformed names in the catalog");
+    }
+
+    // 3.54: every op type in the catalog says Absent or Unknown in its own words instead of "on" when it can't find its target
+    [Test] public static void CatalogOps_WithAMissingTarget_HaveTheirOwnRead()
+    {
+        var own = new HashSet<Type> { typeof(VOp), typeof(KeyAddOp), typeof(KeyDelOp), typeof(KeepOp) };   // a missing registry value is a real "off"
+        var types = Catalog.All.SelectMany(t => t.Ops).Select(o => o.GetType()).Distinct();
+        var noRead = types.Where(ty => !own.Contains(ty) && ty.GetMethod("Read").DeclaringType == typeof(Op)).Select(ty => ty.Name).ToArray();
+        T.Eq(string.Join(", ", noRead), "DxTokenOp", "op types without their own state read (DxTokenOp reads one registry value)");
+    }
 }

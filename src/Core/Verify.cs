@@ -147,9 +147,13 @@ namespace ArchTweaker
             foreach (var t in Catalog.All.Where(x => x.Applicable))
             {
                 if (!want.Contains(t.Id)) continue;             // only the profile's ON tweaks matter for re-assert
-                bool actual;
-                try { actual = t.IsApplied(); }
+                TweakState st; string why;
+                try { st = t.ReadState(out why); }
                 catch (Exception ex) { Log.W("Drift: skipping {0} — state check failed: {1}", t.Title, ex.Message); continue; }  // don't re-apply on a probe failure
+                // 3.54: an unknown state is a failed read too, and a tweak that this PC does not have has nothing to apply
+                if (st == TweakState.Unknown) { Log.W("Drift: skipping {0} — the state is unknown: {1}", t.Title, why); continue; }
+                if (st == TweakState.NotOnThisPc) continue;
+                bool actual = st == TweakState.Applied;
                 if (!actual) outl.Add(new DriftItem { Tweak = t, DesiredApplied = true, Actual = false });
             }
             return outl;

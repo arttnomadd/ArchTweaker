@@ -223,6 +223,20 @@ namespace ArchTweaker
             try { var v = NvDrs.Get(Id); uint w = Want; return (w != 0 || ZeroOk) && v.Found && v.Current == w; }
             catch (Exception ex) { Log.W("  NvAPI read {0}: {1}", Label, ex.Message); return false; }
         }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            if (!NvDrs.Available) { why = "no NVIDIA driver on this PC"; return OpState.Absent; }
+            if (Skipped) { why = "the NVIDIA driver does not have the setting " + Label; return OpState.Absent; }
+            try
+            {
+                uint w = Want;
+                if (w == 0 && !ZeroOk) { why = "the setting " + Label + " has no value for this PC"; return OpState.Absent; }
+                var v = NvDrs.Get(Id);
+                return v.Found && v.Current == w ? OpState.On : OpState.Off;
+            }
+            catch (Exception ex) { Log.W("  NvAPI read {0}: {1}", Label, ex.Message); why = "NVIDIA setting " + Label + ": " + ex.Message; return OpState.Unknown; }
+        }
         public override void Apply()
         {
             uint w = Want;

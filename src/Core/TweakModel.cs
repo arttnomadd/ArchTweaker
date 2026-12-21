@@ -9,9 +9,17 @@ namespace ArchTweaker
 {
     public enum Risk { Safe, Moderate, Advanced }
 
+    // 3.54: what one read found. Absent = this PC does not have the thing (no task, service, device or setting).
+    // Unknown = ArchTweaker could not read it. A read that fails is never On.
+    public enum OpState { On, Off, Absent, Unknown }
+    // 3.54: the state of a whole tweak. Only Applied counts as applied.
+    public enum TweakState { Applied, NotApplied, NotOnThisPc, Unknown }
+
     public abstract class Op
     {
         public abstract bool IsOn();
+        // why: for Absent and Unknown, a short reason in plain words (null for On and Off)
+        public virtual OpState Read(out string why) { why = null; return IsOn() ? OpState.On : OpState.Off; }
         public abstract void Apply();
         public abstract void Revert();
         public abstract string Describe();
@@ -84,10 +92,36 @@ namespace ArchTweaker
         public bool Exists { get { return System.IO.File.Exists(File_); } }
         // parsed task XML is cached by file time: the file only changes when the task is enabled or disabled
         static readonly Dictionary<string, KeyValuePair<DateTime, bool>> xmlCache = new Dictionary<string, KeyValuePair<DateTime, bool>>(StringComparer.OrdinalIgnoreCase);
+        // 3.54: a missing task file is "not on this PC" only when the task folder can be read
+        static bool folderOk; static DateTime folderAt;
+        static bool FolderReadable()
+        {
+            if (folderOk) return true;
+            if ((DateTime.UtcNow - folderAt).TotalSeconds < 30) return false;
+            folderAt = DateTime.UtcNow;
+            try { System.IO.Directory.GetFileSystemEntries(System.IO.Path.Combine(Environment.SystemDirectory, "Tasks")); folderOk = true; }
+            catch { folderOk = false; }
+            return folderOk;
+        }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            if (!Exists)
+            {
+                if (!FolderReadable()) { why = "scheduled task " + Path + ": ArchTweaker cannot read the task folder"; return OpState.Unknown; }
+                why = "scheduled task " + Path + " is not on this PC"; return OpState.Absent;
+            }
+            try { return Disabled() ? OpState.On : OpState.Off; }
+            catch (Exception ex) { why = "scheduled task " + Path + ": " + ex.Message; return OpState.Unknown; }
+        }
         public override bool IsOn()
         {
             if (!Exists) return true;
-            try
+            try { return Disabled(); }
+            catch { return false; }
+        }
+        bool Disabled()
+        {
             {
                 DateTime mt = System.IO.File.GetLastWriteTimeUtc(File_);
                 lock (xmlCache) { KeyValuePair<DateTime, bool> c; if (xmlCache.TryGetValue(File_, out c) && c.Key == mt) return c.Value; }
@@ -98,7 +132,6 @@ namespace ArchTweaker
                 lock (xmlCache) xmlCache[File_] = new KeyValuePair<DateTime, bool>(mt, off);
                 return off;
             }
-            catch { return false; }
         }
         public override void Apply() { if (Exists) Shell.Run("schtasks.exe", "/Change /TN \"" + Path + "\" /Disable", true); }
         public override void Revert() { if (Exists) Shell.Run("schtasks.exe", "/Change /TN \"" + Path + "\" /Enable", true); }
@@ -110,6 +143,12 @@ namespace ArchTweaker
     {
         public string Name; public int On, Off; public bool OffDelayed;
         public override bool IsOn() { return !Svc.Exists(Name) || Svc.GetStart(Name) == On; }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            if (!Svc.Exists(Name)) { why = "service " + Name + " is not on this PC"; return OpState.Absent; }
+            return Svc.GetStart(Name) == On ? OpState.On : OpState.Off;
+        }
         public override void Apply() { Svc.SetStart(Name, On, false); }
         public override void Revert() { Svc.SetStart(Name, Off, OffDelayed); }
         public override string Source { get { return "service"; } }
@@ -146,6 +185,9 @@ namespace ArchTweaker
         public string EditionCode, EditionNote;                             // 3.7: "pro" / "ent" / "note" and what the edition changes
         public bool Undocumented;                                           // 3.7: no Microsoft or vendor documentation
         public string[] CoveredBy = new string[0];                          // 3.7: tweaks that make this one add nothing while they are on
+        // 3.54: set by every state read. AbsentWhy: this PC does not have what the tweak changes, so it is unavailable.
+        // UnknownWhy: the last read could not tell, so the tweak shows "Unknown" and never counts as applied.
+        public volatile string AbsentWhy, UnknownWhy;
         public bool BuildOk { get { int b = OSInfo.Build; return b <= 0 || ((MinBuild == 0 || b >= MinBuild) && (MaxBuild == 0 || b <= MaxBuild)); } }
         public bool EditionOk { get { int e = OSInfo.EditionTier; return EditionCode == "pro" ? e >= 1 : EditionCode == "ent" ? e >= 2 : true; } }
         public string UnavailableReason
@@ -156,6 +198,7 @@ namespace ArchTweaker
                 if (Win11Only && !OSInfo.IsWin11) return "Windows 11 only";
                 if (Win10Only && OSInfo.IsWin11) return "Windows 10 only";
                 if (!RequirementMet) return "needs " + RequirementText;
+                if (AbsentWhy != null) return "not on this PC: " + AbsentWhy;
                 return null;
             }
         }
@@ -176,6 +219,7 @@ namespace ArchTweaker
             foreach (var c in RevertCmds) sb.Append("• Undo runs: " + (c[0] == "ps" ? "powershell  " : c[0] + " ") + c[1] + "\r\n\r\n");
             foreach (var e in Explain) sb.Append("• " + e + "\r\n\r\n");
             if (KnownIssue != null) sb.Append("• " + KnownIssue + "\r\n\r\n");   // 3.47
+            string unk = UnknownWhy; if (unk != null) sb.Append("• State unknown: " + unk + "\r\n\r\n");   // 3.54
             if (sb.Length == 0 && (ApplyExtra != null)) sb.Append("• Built-in action — see description above.\r\n");
             return sb.ToString();
         }
@@ -184,22 +228,48 @@ namespace ArchTweaker
 
         public bool Applicable
         {
+            get { return FitsThisWindows && AbsentWhy == null; }
+        }
+        // 3.54: Applicable without the result of the last state read (the state reader uses it, so a device added later is found)
+        public bool FitsThisWindows
+        {
             get { return BuildOk && !(Win11Only && !OSInfo.IsWin11) && !(Win10Only && OSInfo.IsWin11) && RequirementMet; }
         }
 
-        public bool IsApplied()
+        public bool IsApplied() { string why; return ReadState(out why) == TweakState.Applied; }
+
+        // 3.54: one Off op = not applied. Else one Unknown op = Unknown. Else no On op = not on this PC. Else applied.
+        // An op that this PC does not have (a missing task, service or setting) neither passes nor fails the tweak.
+        public TweakState ReadState(out string why)
         {
-            try
+            var s = Combine(out why);
+            AbsentWhy = s == TweakState.NotOnThisPc ? why : null;
+            UnknownWhy = s == TweakState.Unknown ? why : null;
+            return s;
+        }
+        TweakState Combine(out string why)
+        {
+            why = null;
+            if (Detect != null)
             {
-                if (Detect != null) return Detect();
-                if (Ops.Count == 0) return State.Get(Id);
-                var devs = Ops.OfType<DeviceRegOp>().ToList();
-                if (devs.Count > 0 && devs.Count == Ops.Count && devs.All(d => d.Count == 0)) return false;   // no matching hardware at all
-                var pows = Ops.OfType<PowerOp>().ToList();
-                if (pows.Count > 0 && pows.Count == Ops.Count && pows.All(p => !p.Exists)) return false;
-                return Ops.All(o => o.IsOn());
+                try { return Detect() ? TweakState.Applied : TweakState.NotApplied; }
+                catch (Exception ex) { why = "the check failed: " + ex.Message; return TweakState.Unknown; }
             }
-            catch { return false; }
+            if (Ops.Count == 0) return State.Get(Id) ? TweakState.Applied : TweakState.NotApplied;
+            bool anyOn = false; string unknown = null, absent = null;
+            foreach (var o in Ops)
+            {
+                string w; OpState st;
+                try { st = o.Read(out w); }
+                catch (Exception ex) { st = OpState.Unknown; w = o.Source + ": " + ex.Message; }
+                if (st == OpState.Off) return TweakState.NotApplied;
+                if (st == OpState.On) anyOn = true;
+                else if (st == OpState.Unknown) { if (unknown == null) unknown = w ?? o.Source + ": the read failed"; }
+                else if (absent == null) absent = w ?? o.Source + " is not on this PC";
+            }
+            if (unknown != null) { why = unknown; return TweakState.Unknown; }
+            if (!anyOn) { why = absent; return TweakState.NotOnThisPc; }
+            return TweakState.Applied;
         }
 
         public void Apply()

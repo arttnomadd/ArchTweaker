@@ -23,7 +23,7 @@ namespace ArchTweaker
     {
         public string Label;
         public string[][] Rules;   // { keyword, "=value" | "min" | "cap:n" }
-        List<string[]> plan; DateTime planAt;
+        List<string[]> plan; DateTime planAt; string planErr;
         readonly object gate = new object();
 
         static string Param(string key, string kw) { return key + @"\Ndi\Params\" + kw; }
@@ -71,8 +71,8 @@ namespace ArchTweaker
             lock (gate)
             {
                 if (plan != null && (DateTime.UtcNow - planAt).TotalSeconds < 20) return plan;
-                try { plan = PlanFor(Devices.PhysicalNicKeys().ToList(), Rules); }
-                catch (Exception ex) { Log.W("  {0}: {1}", Label, ex.Message); plan = new List<string[]>(); }
+                try { plan = PlanFor(Devices.PhysicalNicKeys().ToList(), Rules); planErr = null; }
+                catch (Exception ex) { Log.W("  {0}: {1}", Label, ex.Message); plan = new List<string[]>(); planErr = ex.Message; }
                 planAt = DateTime.UtcNow; return plan;
             }
         }
@@ -82,6 +82,14 @@ namespace ArchTweaker
         {
             var p = Plan();
             return p.Count > 0 && p.All(x => (Reg.Get(Hive.HKLM, x[0], x[1]) ?? "").ToString() == x[2]);
+        }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            var p = Plan(); string err; lock (gate) err = planErr;
+            if (err != null) { why = "network adapters (" + Label + "): " + err; return OpState.Unknown; }
+            if (p.Count == 0) { why = "no network adapter on this PC has the setting " + Label + " to change"; return OpState.Absent; }
+            return p.All(x => (Reg.Get(Hive.HKLM, x[0], x[1]) ?? "").ToString() == x[2]) ? OpState.On : OpState.Off;
         }
         public override void Apply()
         {
@@ -138,6 +146,16 @@ namespace ArchTweaker
         {
             try { var refused = List("Refused"); var l = All(); return l.Count > 0 && l.All(o => !Enabled(o) || refused.Contains(Name(o))); }
             catch { return false; }
+        }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            List<ManagementObject> l;
+            try { l = All(); }
+            catch (Exception ex) { why = "WMI device power list: " + ex.Message; return OpState.Unknown; }
+            if (l.Count == 0) { why = "no device on this PC has a power saving setting"; return OpState.Absent; }
+            var refused = List("Refused");
+            return l.All(o => !Enabled(o) || refused.Contains(Name(o))) ? OpState.On : OpState.Off;
         }
         // Runs from the boot task (/devicepower): turns power saving off again on the devices this tweak turned off.
         public static void BootReapply()
@@ -206,6 +224,12 @@ namespace ArchTweaker
         public string Name;
         const string P = @"SOFTWARE\ArchTweaker\SvcPrev";
         public override bool IsOn() { return !Svc.Exists(Name) || Svc.GetStart(Name) == 4; }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            if (!Svc.Exists(Name)) { why = "service " + Name + " is not on this PC"; return OpState.Absent; }
+            return Svc.GetStart(Name) == 4 ? OpState.On : OpState.Off;
+        }
         public override void Apply()
         {
             if (!Svc.Exists(Name)) return;
@@ -248,12 +272,20 @@ namespace ArchTweaker
     {
         public string Label; public string[] Ids, Names;
         const string P = @"SOFTWARE\ArchTweaker\DevDisabled";
-        List<DevInfo> cache; DateTime at;
+        List<DevInfo> cache; DateTime at; string err;
         List<DevInfo> Now(bool fresh = false)
         {
             if (!fresh && cache != null && (DateTime.UtcNow - at).TotalSeconds < 20) return cache;
-            try { cache = DevCtl.Find(Ids, Names); at = DateTime.UtcNow; return cache; }
-            catch (Exception ex) { Log.W("{0}: could not read the device list: {1}", Label, ex.Message); cache = null; return new List<DevInfo>(); }
+            try { cache = DevCtl.Find(Ids, Names); at = DateTime.UtcNow; err = null; return cache; }
+            catch (Exception ex) { Log.W("{0}: could not read the device list: {1}", Label, ex.Message); cache = null; err = ex.Message; return new List<DevInfo>(); }
+        }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            var l = Now();
+            if (l.Count == 0 && err != null) { why = "device list (" + Label + "): " + err; return OpState.Unknown; }
+            if (l.Count == 0) { why = "no " + Label + " device on this PC"; return OpState.Absent; }
+            return l.All(d => d.Disabled) ? OpState.On : OpState.Off;
         }
         public bool Present() { return Now().Count > 0; }
         HashSet<string> Saved() { return new HashSet<string>((Reg.Get(Hive.HKLM, P, Label) as string[]) ?? new string[0], StringComparer.OrdinalIgnoreCase); }
@@ -298,6 +330,11 @@ namespace ArchTweaker
         public static string Name { get { if (!looked) { name = Catalog.PlmService(); looked = true; } return name; } }
         SvcOp Inner { get { return new SvcOp { Name = Name ?? "IntelPlatformLicenseManager", On = 3, Off = 2 }; } }
         public override bool IsOn() { return Inner.IsOn(); }
+        public override OpState Read(out string why)
+        {
+            if (Name == null) { why = "the Intel Platform License Manager service is not on this PC"; return OpState.Absent; }
+            return Inner.Read(out why);
+        }
         public override void Apply() { if (Name != null) Inner.Apply(); }
         public override void Revert() { if (Name != null) Inner.Revert(); }
         public override string Source { get { return "service"; } }

@@ -4225,3 +4225,5 @@ of {0} tuned	из {0} настроено
 not optimal	не оптимально
 How tuning works. 1. Click Find tweaks to test. ArchTweaker lists tweaks that are off, take effect at once and can matter for games.\n2. Tick the tweaks to test, then click Start tuning.\n3. ArchTweaker switches each tweak off and on while it measures, and keeps it only when it helped.	Как работает настройка. 1. Нажмите «Найти твики для проверки». ArchTweaker покажет твики, которые выключены, действуют сразу и могут влиять на игры.\n2. Отметьте твики для проверки и нажмите «Начать настройку».\n3. ArchTweaker выключает и включает каждый твик во время замеров и оставляет его, только если он помог.
 good	хорошо
+ArchTweaker cannot read the state:	ArchTweaker не может прочитать состояние:
+State unknown.	Состояние неизвестно.

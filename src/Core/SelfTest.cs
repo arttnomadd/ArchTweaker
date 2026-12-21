@@ -73,6 +73,7 @@ namespace ArchTweaker
         public static string Run(IEnumerable<Tweak> tweaks, Kind kind, out int pass, out int fail, out int read)
         {
             pass = fail = read = 0;
+            int unknown = 0, absent = 0;
             var sb = new StringBuilder();
             sb.AppendLine("ArchTweaker " + Program.Version + " self-test (" + (kind == Kind.Full ? "full" : "read-only") + ") · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " · " + OSInfo.Name + " · " + OSInfo.Edition);
             sb.AppendLine("PASS = applied, detected, undone, original values back.  READ = only the current state was read (with how it is read).  SKIP = not run.");
@@ -84,9 +85,12 @@ namespace ArchTweaker
                 {
                     string why = WhyNot(t);
                     if (t.Dangerous || !t.Applicable) { sb.AppendLine("SKIP  " + t.Id + "  (" + why + (t.Applicable ? "" : ": " + t.UnavailableReason) + ")"); continue; }
-                    bool wasOn; string rerr = null;
-                    try { wasOn = t.IsApplied(); } catch (Exception ex) { wasOn = false; rerr = ex.Message; }
+                    bool wasOn; string rerr = null, sw = null; TweakState st = TweakState.NotApplied;
+                    try { st = t.ReadState(out sw); wasOn = st == TweakState.Applied; } catch (Exception ex) { wasOn = false; rerr = ex.Message; }
                     if (rerr != null) { fail++; sb.AppendLine("FAIL  " + t.Id + "  state check threw: " + rerr); continue; }
+                    // 3.54: a state that can't be read is a failure, never "already applied"; a tweak this PC can't take is skipped with the reason
+                    if (st == TweakState.Unknown) { fail++; unknown++; sb.AppendLine("FAIL  " + t.Id + "  state unknown: " + sw); continue; }
+                    if (st == TweakState.NotOnThisPc) { absent++; sb.AppendLine("SKIP  " + t.Id + "  (not on this PC: " + sw + ")"); continue; }
                     if (kind == Kind.ReadOnly || why != null)
                     {
                         read++;
@@ -123,6 +127,7 @@ namespace ArchTweaker
                 sb.AppendLine();
             }
             sb.AppendLine(pass + " passed, " + fail + " failed, " + read + " read only");
+            sb.AppendLine("State truth: " + unknown + " unknown, " + absent + " not on this PC");   // 3.54
             return sb.ToString();
         }
 

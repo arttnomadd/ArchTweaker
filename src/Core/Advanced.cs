@@ -162,6 +162,24 @@ namespace ArchTweaker
             return !Known.ContainsKey(setting) || Installed(s, t);
         }
 
+        // 3.54: why Get gave null. null = Windows does not have this setting (truly not on this PC).
+        // Any text = ArchTweaker could not read it (a name it does not know, no active plan, a failed read).
+        public static string WhyMissing(string sub, string setting)
+        {
+            lock (sync)
+            {
+                try
+                {
+                    string a = Resolve(sub), b = Resolve(setting);
+                    if (a == null) return "Windows has no power setting with the name " + sub;
+                    if (b == null) return "Windows has no power setting with the name " + setting;
+                    if (!Installed(new Guid(a), new Guid(b))) return null;
+                    return "the active power plan did not give a value";
+                }
+                catch (Exception ex) { return ex.Message; }
+            }
+        }
+
         public static uint[] Get(string sub, string setting)
         {
             lock (sync)
@@ -263,6 +281,15 @@ namespace ArchTweaker
             var v = PowerCache.Get(Sub, Setting);
             return v == null || (v[0] == Value && v[1] == Value);
         }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            var v = PowerCache.Get(Sub, Setting);
+            if (v != null) return v[0] == Value && v[1] == Value ? OpState.On : OpState.Off;
+            string w = PowerCache.WhyMissing(Sub, Setting);
+            if (w == null) { why = "the power setting " + Label + " is not on this PC"; return OpState.Absent; }
+            why = "power setting " + Label + ": " + w; return OpState.Unknown;
+        }
         public override void Apply()
         {
             var cur = PowerCache.Get(Sub, Setting);
@@ -350,7 +377,7 @@ namespace ArchTweaker
         // Walking the device class keys is the slow part of a state check, and Count, IsOn and Describe all need it:
         // the list is kept for 30 s, or until Flush() (called before every apply/undo and on a state refresh).
         static int gen;
-        int liveGen = -1; DateTime liveAt; List<string> live;
+        int liveGen = -1; DateTime liveAt; List<string> live; string liveErr;
         readonly object liveLock = new object();
         public static void Flush() { System.Threading.Interlocked.Increment(ref gen); }
         List<string> Live()
@@ -365,8 +392,8 @@ namespace ArchTweaker
                     foreach (var t in Targets())
                         if (!OnlyIfExists || Reg.Get(Hive.HKLM, t, Name) != null) l.Add(t);
                 }
-                catch (Exception ex) { Log.W("  device list {0}: {1}", Label, ex.Message); return l; }   // not cached
-                live = l; liveGen = g; liveAt = DateTime.UtcNow;
+                catch (Exception ex) { Log.W("  device list {0}: {1}", Label, ex.Message); liveErr = ex.Message; return l; }   // not cached
+                live = l; liveGen = g; liveAt = DateTime.UtcNow; liveErr = null;
                 return new List<string>(l);
             }
         }
@@ -375,6 +402,14 @@ namespace ArchTweaker
         {
             var l = Live();
             return l.All(t => Reg.Norm(Reg.Get(Hive.HKLM, t, Name)) == Reg.Norm(Value));   // no matching device = not applicable
+        }
+        public override OpState Read(out string why)
+        {
+            why = null;
+            var l = Live(); string err; lock (liveLock) err = liveErr;
+            if (l.Count == 0 && err != null) { why = "device list (" + Label + "): " + err; return OpState.Unknown; }
+            if (l.Count == 0) { why = "no device for " + Label + " on this PC"; return OpState.Absent; }
+            return l.All(t => Reg.Norm(Reg.Get(Hive.HKLM, t, Name)) == Reg.Norm(Value)) ? OpState.On : OpState.Off;
         }
         public override void Apply()
         {

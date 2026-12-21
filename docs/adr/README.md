@@ -14,3 +14,4 @@ the history of the project. Each record gives the date of the original decision.
 | [0007](0007-registry-snapshot-values-only.md) | Registry snapshots hold only the values an apply touches | accepted | 2026-11-16 |
 | [0008](0008-signed-update-manifest.md) | Signed update manifest: RSA-3072 key in the exe, strict parser, replay serial | accepted | 2026-11-16 |
 | [0009](0009-owner-drawn-depth.md) | Depth from derived tokens and one surface painter; buttons drawn by the app | accepted | 2026-11-16 |
+| [0010](0010-truthful-tweak-state.md) | Four tweak states; a failed read is never "applied" | accepted | 2026-12-21 |

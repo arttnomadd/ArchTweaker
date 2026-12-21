@@ -206,6 +206,23 @@ namespace ArchTweaker
             Layout2(); Invalidate();
         }
         public bool Known { get { return state.HasValue; } }
+        // 3.54: after a state read. A tweak that this PC does not have becomes unavailable, with the reason.
+        // A state that ArchTweaker could not read shows an "Unknown" chip and the reason, never a green switch.
+        string unknownWhy;
+        public void SetTruth()
+        {
+            if (IsDisposed) return;
+            if (available && T.AbsentWhy != null) { MarkUnavailable(T.UnavailableReason); return; }
+            string u = available ? T.UnknownWhy : null;
+            if (u == unknownWhy) return;
+            string label = L.T("Unknown");
+            chips.RemoveAll(c => c.Key == label);
+            unknownWhy = u;
+            if (u != null) chips.Insert(0, new KeyValuePair<string, Color>(label, Theme.Warn));
+            noteText = u == null ? null : L.T("ArchTweaker cannot read the state:") + " " + u;
+            AccessibleDescription = (u != null ? L.T("State unknown.") + " " : "") + A11yDesc(T);
+            Layout2(); Invalidate();
+        }
         // 3.11: the amber rail and tint are colour only, so a "Pending" chip says it in words too
         bool pendChip;
         void SetPendingChip(bool on)
@@ -517,6 +534,7 @@ namespace ArchTweaker
                 bool p;
                 bool? pend = AppShell.Current.Pending.TryGetValue(r.T, out p) ? (bool?)p : null;
                 r.Load(r.T.Applicable ? StateCache.Get(r.T) : (bool?)false, pend);
+                if (StateCache.Get(r.T).HasValue) r.SetTruth();
                 r.SetRecommended(r.T.Applicable && Recommend.Has(r.T) && StateCache.Get(r.T) == false);
             }
         }
