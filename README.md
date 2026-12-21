@@ -1,4 +1,4 @@
-# ArchTweaker 3.52.0
+# ArchTweaker 3.53.0
 
 ArchTweaker is a Windows 10/11 tweaker for maximum performance and the lowest latency. It measures what each change does on your PC. It can undo each change exactly.
 
@@ -6,7 +6,7 @@ ArchTweaker is a Windows 10/11 tweaker for maximum performance and the lowest la
 - It measures, it does not promise. Do an A/B test of a tweak on your PC. Keep the tweak only if the PC is faster.
 - It can undo each change exactly.
 - It works offline. You need no account.
-- It is one small program (about 6 MB) in five languages.
+- It is one small program (about 3 MB) in five languages.
 - It shows the risk and the evidence for each tweak.
 
 ArchTweaker has eight theme presets, dark and light (Teal is the default). It is in English, Russian, German, Spanish and Italian.
@@ -122,7 +122,7 @@ ArchTweaker.exe /preset Gaming | /preset Auto | /hostsupdate | /apply profile.at
 
 **On Linux (Mono):**
 ```sh
-bash tools/build-win.sh 3.52.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
+bash tools/build-win.sh 3.53.0.0 out/ArchTweaker.exe   # compiles against the .NET 4.5 reference assemblies, then audits the IL
 sh tools/run-tests.sh                                   # unit tests, must end "N passed, 0 failed"
 ```
 The code is C# 5, so the compiler that comes with Windows can build it ([ADR-0001](docs/adr/0001-mono-build-against-dotnet45-refs.md)). CI builds and tests on Windows Server 2022 and 2025 ([.github/workflows/windows.yml](.github/workflows/windows.yml)).

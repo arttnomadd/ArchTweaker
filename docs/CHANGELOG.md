@@ -6,7 +6,7 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
-## Unreleased (3.53.0): A faster start, and Tools & backup no longer freezes
+## 3.53.0: A faster start, and Tools & backup no longer freezes
 
 ### Fixes
 - **Tools & backup opens ten times faster.** The page calculated its full layout again after each control. Now it does this once. The controls have the same positions and sizes as before.
