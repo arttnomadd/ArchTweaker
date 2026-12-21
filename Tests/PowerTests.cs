@@ -101,4 +101,31 @@ static class PowerTests
         T.False(PowerTuner.KnownAlias("PERFCHECK 5 /setactive x"), "extra arguments refused");
         T.False(PowerTuner.KnownAlias("SUB_SLEEP"), "other settings refused");
     }
+
+    // 3.53: the built-in alias table against powercfg on this PC
+    [Test] public static void KnownAliases_MatchPowercfg()
+    {
+        var learned = PowerCache.ParseAliases(Shell.Run("powercfg.exe", "/qh SCHEME_CURRENT", true) ?? "");
+        if (learned.Count < 20) return;   // no powercfg (Mono)
+        int same = 0;
+        foreach (var kv in PowerCache.Known)
+        {
+            string g; if (!learned.TryGetValue(kv.Key, out g)) continue;   // this Windows does not have the setting
+            T.Eq(kv.Value.ToUpperInvariant(), g.ToUpperInvariant(), "alias " + kv.Key); same++;
+        }
+        T.True(same >= 30, "aliases compared: " + same);
+        // a setting that powercfg does not list must read as "not present", as before
+        foreach (var t in Catalog.All) foreach (var op in t.Ops.OfType<PowerOp>())
+            if (PowerCache.Known.ContainsKey(op.Setting) && !learned.ContainsKey(op.Setting)) T.False(op.Exists, op.Setting + " is not on this Windows");
+        T.False(learned.ContainsKey("DUTYCYCLING"), "powercfg has no alias DUTYCYCLING");
+    }
+
+    // 3.53: the plans from the power API against "powercfg /list"
+    [Test] public static void PlanList_MatchesPowercfg()
+    {
+        Func<IEnumerable<PowerPlans.Plan>, string> text = l => string.Join("; ", l.Select(p => p.Guid.ToLowerInvariant() + " " + p.Name + (p.Active ? " *" : "")).OrderBy(x => x, StringComparer.Ordinal));
+        var tool = PowerPlans.ParseList(Shell.Run("powercfg.exe", "/list", true));
+        if (tool.Count == 0) return;
+        T.Eq(text(PowerPlans.List()), text(tool), "power plans");
+    }
 }

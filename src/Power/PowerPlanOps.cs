@@ -50,7 +50,7 @@ namespace ArchTweaker
         public static List<KeyValuePair<string, string>> Duplicates()
         {
             if (dupCache != null && (DateTime.Now - dupAt).TotalSeconds < 15) return dupCache;
-            dupCache = Duplicates(Shell.Run("powercfg.exe", "/list", true), PowerCache.ActiveScheme());
+            dupCache = Duplicates(string.Join("\n", List().Select(p => p.Guid + " (" + p.Name + ")")), PowerCache.ActiveScheme());
             dupAt = DateTime.Now;
             return dupCache;
         }

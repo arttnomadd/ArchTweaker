@@ -29,7 +29,7 @@ namespace ArchTweaker
         static void SetCue(TextBox tb, string cue)
         {
             cue = L.T(cue);   // 3.36.1: the hint went to Windows untranslated
-            try { SendMessage(tb.Handle, 0x1501, (IntPtr)1, cue); } catch { }
+            if (tb.IsHandleCreated) try { SendMessage(tb.Handle, 0x1501, (IntPtr)1, cue); } catch { }   // 3.53: no window handle before the window needs one
             tb.HandleCreated += delegate { try { SendMessage(tb.Handle, 0x1501, (IntPtr)1, cue); } catch { } };
         }
 
@@ -113,7 +113,7 @@ namespace ArchTweaker
             factories[name] = factory;
             var b = new NavItem(name);
             b.Click += delegate { ShowPage(name); };
-            if (PinnedPages.CanPin(name)) b.ContextMenuStrip = PinMenu(name);   // 3.42: right-click or the Menu key
+            if (PinnedPages.CanPin(name)) b.ContextMenuStrip = PinMenu();   // 3.42: right-click or the Menu key
             navItems.Add(b); nav.Controls.Add(b);
             if (section != null) { sections[section].Add(b); itemSection[b] = section; }
         }
@@ -140,14 +140,25 @@ namespace ArchTweaker
         FlowLayoutPanel navPanel;
         readonly List<NavItem> pinItems = new List<NavItem>();
 
-        ContextMenuStrip PinMenu(string page)
+        // 3.53: one menu for every sidebar item (it was one each, about 45 menus built at every start)
+        ContextMenuStrip pinMenu;
+        ContextMenuStrip PinMenu()
         {
+            if (pinMenu != null) return pinMenu;
+            string page = null;
             var m = new ContextMenuStrip { Renderer = new CarbonMenuRenderer(), Font = Theme.F, BackColor = Theme.Panel, ForeColor = Theme.Text };
             var item = new ToolStripMenuItem();
-            item.Click += delegate { TogglePin(page); };
+            item.Click += delegate { if (page != null) TogglePin(page); };
             m.Items.Add(item);
-            m.Opening += delegate { item.Text = L.T(PinnedPages.Load().Contains(page) ? "Unpin from the top" : "Pin to the top"); };
-            return m;
+            m.Opening += (s, e) =>
+            {
+                var nav = m.SourceControl as NavItem;
+                if (nav == null) { e.Cancel = true; return; }
+                page = nav.Page;
+                item.Text = L.T(PinnedPages.Load().Contains(page) ? "Unpin from the top" : "Pin to the top");
+            };
+            FormClosed += delegate { m.Dispose(); };
+            return pinMenu = m;
         }
 
         public void TogglePin(string page)
@@ -175,7 +186,7 @@ namespace ArchTweaker
                 string page = p;
                 var b = new NavItem(page) { Name = "pin:" + page, AccessibleName = L.F("{0} (pinned)", L.T(page)) };
                 b.Click += delegate { ShowPage(page); };
-                b.ContextMenuStrip = PinMenu(page);
+                b.ContextMenuStrip = PinMenu();
                 b.Active = page == current;
                 navPanel.Controls.Add(b); navPanel.Controls.SetChildIndex(b, at++);
                 pinItems.Add(b); navItems.Add(b); sections["Pinned"].Add(b); itemSection[b] = "Pinned";
@@ -219,6 +230,7 @@ namespace ArchTweaker
 
 
         public void ShowPage(string name) { ShowPage(name, false); }
+        public List<string> PageNames { get { return factories.Keys.Where(k => k != SEARCH).ToList(); } }   // /trace pages
 
         // 3.42: opens every page once and writes the text that doesn't fit (see LayoutAudit)
         public void RunLayoutAudit(string file)
@@ -260,6 +272,11 @@ namespace ArchTweaker
         public void ShowPage(string name, bool keepSearch)
         {
             if (!factories.ContainsKey(name ?? "") && name != SEARCH) name = "Home";   // 3.22: a Pro page asked for in Lite
+            // 3.53: opening a page shows, names, translates and scales each of its controls, and each step laid out the whole
+            // page again (Tools & backup: 4.5 s). Now the layout waits and runs once, from the inner controls outwards.
+            var pause = new LayoutPause();
+            Control old; if (current != null && current != name && pages.TryGetValue(current, out old)) pause.Add(old);
+            if (pages.TryGetValue(name, out old)) pause.Add(old);
             if (!pages.ContainsKey(name))
             {
                 Control page;
@@ -269,6 +286,7 @@ namespace ArchTweaker
                     Log.W("Page '{0}' failed to load: {1}", name, ex);
                     page = new Label { Text = "This page couldn't load.\r\n\r\n" + ex.Message + "\r\n\r\nOther pages still work. Restart ArchTweaker to try again. The log has the details: " + Paths.LogFile, ForeColor = Theme.Bad, Font = Theme.F, UseMnemonic = false };
                 }
+                pause.Add(page);
                 page.Dock = DockStyle.Fill; page.Visible = false;
                 content.Controls.Add(page);
                 filterChips.SendToBack();   // docked before the Fill pages
@@ -283,7 +301,8 @@ namespace ArchTweaker
             try { ShowPageCore(name, keepSearch); }
             finally
             {
-                content.ResumeLayout(true);
+                content.ResumeLayout(true);   // first: it gives the page its size
+                pause.Dispose();
                 Control pg;
                 if (pages.TryGetValue(name, out pg))
                 {

@@ -205,4 +205,18 @@ static class L10nTests
             }
         T.Eq(missing.Count, 0, "texts without a Russian line (add them to lang/ru.tsv, then run tools/gen_l10n.py): " + string.Join(" | ", missing.Distinct().Take(10).ToArray()));
     }
+
+    // 3.53: the packed tables and changelog unpack to the files they come from
+    [Test] public static void PackedTexts_MatchTheirSources()
+    {
+        string root = TestHelp.RepoRoot();
+        if (TestHelp.SkipWithoutSources(root)) return;
+        foreach (var code in new[] { "ru", "de", "es", "it" })
+        {
+            string src = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "lang", code + ".tsv")).Replace("\r", "").TrimEnd(new[] { '\n' });
+            T.True(L.TableFor(code).TrimEnd(new[] { '\n' }) == src, "lang/" + code + ".tsv changed: run python3 tools/gen_l10n.py");
+        }
+        string log = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "docs", "CHANGELOG.md")).Replace("\r", "").TrimEnd(new[] { '\n' });
+        T.True(Changelog.All.TrimEnd(new[] { '\n' }).EndsWith(log.Substring(log.Length - 400), StringComparison.Ordinal), "docs/CHANGELOG.md changed: run python3 tools/gen_changelog.py");
+    }
 }

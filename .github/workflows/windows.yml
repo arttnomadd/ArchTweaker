@@ -168,3 +168,50 @@ jobs:
             out/e2e*.xml
             e2e/artifacts/
           if-no-files-found: ignore
+
+  # 3.53: the speed of this commit against the commit before it (a branch: against main), on the same machine.
+  # Fails when the start, the state reads, a page switch, memory or the exe size gets more than 20 % worse.
+  speed:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Build this commit and the one to compare with
+        shell: pwsh
+        run: |
+          git fetch -q origin main
+          $base = git merge-base HEAD origin/main
+          if ($base -eq (git rev-parse HEAD)) { $base = git rev-parse HEAD~1 }
+          git worktree add -q "$env:RUNNER_TEMP\base" $base
+          New-Item -ItemType Directory -Force out | Out-Null
+          $out = "$PWD\out"
+          foreach ($b in @(@("$env:RUNNER_TEMP\base", "old"), @("$PWD", "new"))) {
+            Push-Location $b[0]
+            & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ "/out:$out\$($b[1]).exe" /win32manifest:app.manifest /win32icon:app.ico `
+              /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll /r:System.ServiceProcess.dll /r:System.Core.dll /r:System.Xml.dll /r:Accessibility.dll /r:System.IO.Compression.dll "/recurse:src\*.cs"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Pop-Location
+          }
+          # a build from before 3.53 does not know "/trace pages"
+          if (Select-String -Quiet -Path "$env:RUNNER_TEMP\base\src\App\Startup.cs" -Pattern "withPages") { "PAGES=--pages" | Out-File -Append $env:GITHUB_ENV }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Speed check
+        shell: pwsh
+        run: |
+          $more = @(); if ($env:PAGES) { $more += $env:PAGES }
+          python tools/perf_check.py out/old.exe out/new.exe --runs 7 --out out/perf @more
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: speed-${{ github.sha }}
+          path: out/perf/
+          if-no-files-found: ignore

@@ -96,19 +96,57 @@ namespace ArchTweaker
             return m;
         }
 
+        // 3.53: the aliases the catalog uses. Their GUIDs are the same on every Windows version, so learning them from
+        // "powercfg /qh" (0.4 s) is needed only for an alias that is not here. A unit test compares this table with powercfg.
+        internal static readonly Dictionary<string, string> Known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "ASPM", "ee12f906-d277-404b-b6da-e5fa1a576df5" }, { "CPMAXCORES", "ea062031-0e34-4ff1-9b6d-eb1059334028" },
+            { "CPMAXCORES1", "ea062031-0e34-4ff1-9b6d-eb1059334029" }, { "CPMINCORES", "0cc5b647-c1df-4637-891a-dec35c318583" },
+            { "CPMINCORES1", "0cc5b647-c1df-4637-891a-dec35c318584" }, { "DISKIDLE", "6738e2c4-e8a5-4a42-b16a-e040e769756e" },
+            { "HIBERNATEIDLE", "9d7815a6-7ee4-497e-8888-515a05f02364" }, { "HYBRIDSLEEP", "94ac6d29-73ce-41a6-809f-6363ba21b47e" },
+            { "IDLEDISABLE", "5d76a2ca-e8c0-402f-a133-2158492d58ad" }, { "LATENCYHINTPERF", "619b7505-003b-4e82-b7a6-4dd29c300971" },
+            { "LATENCYHINTPERF1", "619b7505-003b-4e82-b7a6-4dd29c300972" }, { "LATENCYHINTUNPARK", "616cdaa5-695e-4545-97ad-97dc2d1bdd88" },
+            { "LATENCYHINTUNPARK1", "616cdaa5-695e-4545-97ad-97dc2d1bdd89" }, { "PERFBOOSTMODE", "be337238-0d82-4146-a960-4f3749d470c7" },
+            { "PERFBOOSTPOL", "45bcc044-d885-43e2-8605-ee0ec6e96b59" }, { "PERFCHECK", "4d2b0152-7d5c-498b-88e2-34345392a2c5" },
+            { "PERFDECPOL", "40fbefc7-2e9d-4d25-a185-0cfd8574bac6" }, { "PERFDECPOL1", "40fbefc7-2e9d-4d25-a185-0cfd8574bac7" },
+            { "PERFDECTHRESHOLD", "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6" }, { "PERFEPP", "36687f9e-e3a5-4dbf-b1dc-15eb381c6863" },
+            { "PERFEPP1", "36687f9e-e3a5-4dbf-b1dc-15eb381c6864" }, { "PERFINCPOL", "465e1f50-b610-473a-ab58-00d1077dc418" },
+            { "PERFINCPOL1", "465e1f50-b610-473a-ab58-00d1077dc419" }, { "PERFINCTHRESHOLD", "06cadf0e-64ed-448a-8927-ce7bf90eb35d" },
+            { "PROCTHROTTLEMAX", "bc5038f7-23e0-4960-96da-33abaf5935ec" }, { "PROCTHROTTLEMIN", "893dee8e-2bef-41e0-89c6-b55d0929964c" },
+            { "RTCWAKE", "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d" }, { "SCHEDPOLICY", "93b8b6dc-0698-4d1c-9ee4-0644e900c85d" },
+            { "SHORTSCHEDPOLICY", "bae08b81-2d5e-4688-ad6a-13243356654b" }, { "STANDBYIDLE", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da" },
+            { "SUB_DISK", "0012ee47-9041-4b5d-9b77-535fba8b1442" }, { "SUB_PCIEXPRESS", "501a4d13-42af-4429-9fd1-a8218c268e20" },
+            { "SUB_PROCESSOR", "54533251-82be-4824-96c1-47b60b740d00" }, { "SUB_SLEEP", "238c9fa8-0aad-41ed-83f4-97be242c8f20" },
+            { "SUB_VIDEO", "7516b95f-f776-4464-8c53-06167f40cc99" }, { "SYSCOOLPOL", "94d3a615-a899-4ac5-ae2b-e4d8f634367f" },
+            { "THROTTLING", "3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb" }
+        };
+        // powercfg lists a setting only when Windows has it installed; the table needs the same test
+        static bool Installed(Guid sub, Guid set)
+        {
+            using (var b = Reg.Base(Hive.HKLM))
+            using (var k = b.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power\PowerSettings\" + sub + "\\" + set)) return k != null;
+        }
+
         static string Resolve(string id)
         {
             if (G.IsMatch(id) && id.Length == 36) return id;
+            // not an alias on any Windows version (powercfg calls the setting PERFDUTYCYCLING), so there is nothing to learn
+            if (id == "DUTYCYCLING") return null;
+            string known; if (Known.TryGetValue(id, out known)) return known;
+            return Learned() && alias.TryGetValue(id, out known) ? known : null;
+        }
+        static bool Learned()
+        {
             if (alias == null)
             {
-                if ((DateTime.Now - aliasFailedAt).TotalSeconds < 30) return null;   // 3.6.4: a failed read is retried every 30 s, not once per power setting
+                if ((DateTime.Now - aliasFailedAt).TotalSeconds < 30) return false;   // 3.6.4: a failed read is retried every 30 s, not once per power setting
                 string outp = Shell.Run("powercfg.exe", "/qh SCHEME_CURRENT", true) ?? "";
                 var m = ParseAliases(outp);
-                if (m.Count == 0) { aliasFailedAt = DateTime.Now; Log.W("Power aliases: powercfg /qh returned nothing usable — will retry in 30 s"); return null; }   // don't cache a failure
+                if (m.Count == 0) { aliasFailedAt = DateTime.Now; Log.W("Power aliases: powercfg /qh returned nothing usable — will retry in 30 s"); return false; }   // don't cache a failure
                 alias = m; qh = ParseValues(outp);
                 Log.W("Power aliases learned: {0}", alias.Count);
             }
-            string g; return alias.TryGetValue(id, out g) ? g : null;
+            return true;
         }
 
         static bool Ids(string sub, string setting, out Guid s, out Guid t, out Guid sc)
@@ -122,7 +160,8 @@ namespace ArchTweaker
                 if (PowerGetActiveScheme(IntPtr.Zero, out p) != 0) return false;
                 try { scheme = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); } finally { LocalFree(p); }
             }
-            s = new Guid(a); t = new Guid(b); sc = scheme.Value; return true;
+            s = new Guid(a); t = new Guid(b); sc = scheme.Value;
+            return !Known.ContainsKey(setting) || Installed(s, t);
         }
 
         public static uint[] Get(string sub, string setting)
@@ -139,7 +178,8 @@ namespace ArchTweaker
                     else
                     {
                         // no explicit value in this plan: use what powercfg reported (it includes inherited defaults)
-                        uint[] q; v = qh != null && qh.TryGetValue(s.ToString().ToUpperInvariant() + "|" + t.ToString().ToUpperInvariant(), out q) ? q : null;
+                        // 3.53: powercfg runs only for a setting that Windows has and the API can't read
+                        uint[] q; v = Installed(s, t) && Learned() && qh != null && qh.TryGetValue(s.ToString().ToUpperInvariant() + "|" + t.ToString().ToUpperInvariant(), out q) ? q : null;
                     }
                 }
                 catch (Exception ex) { Log.W("  power read {0}: {1}", setting, ex.Message); return null; }

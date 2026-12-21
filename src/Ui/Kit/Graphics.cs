@@ -274,6 +274,23 @@ namespace ArchTweaker
         }
     }
 
+    // 3.53: stops the layout of whole control trees; Dispose lays each container out once, children before parents
+    public sealed class LayoutPause : IDisposable
+    {
+        readonly List<Control> held = new List<Control>();
+        public void Add(Control root)
+        {
+            if (root.Controls.Count == 0) return;
+            held.Add(root); root.SuspendLayout();
+            foreach (Control c in root.Controls) Add(c);
+        }
+        public void Dispose()
+        {
+            for (int i = held.Count - 1; i >= 0; i--) if (!held[i].IsDisposed) held[i].ResumeLayout(true);
+            held.Clear();
+        }
+    }
+
     // Screen-reader names for controls that pages create without one (WCAG 4.1.2 / 3.3.2):
     // inputs take the label just before them, lists and grids take the page name.
     public static class A11y

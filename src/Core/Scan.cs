@@ -1,4 +1,4 @@
-// Live system probes (bcdedit, WMI network/memory state, PowerShell reserved storage) and the whole-PC scan.
+// Live system probes (boot store, WMI network/memory state, DISM reserved storage) and the whole-PC scan.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,18 +23,23 @@ namespace ArchTweaker
             lock (syncBcd)
             {
                 if (bcd != null) return bcd;
-                var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var raw in Shell.Run("bcdedit.exe", "/enum {current}", true).Replace("\r", "").Split('\n'))
-                {
-                    var line = raw.Trim();
-                    int i = line.IndexOf(' ');
-                    if (i <= 0) continue;
-                    string k = line.Substring(0, i), v = line.Substring(i).Trim();
-                    if (k.All(c => char.IsLetterOrDigit(c)) && !d.ContainsKey(k)) d[k] = v;
-                }
-                bcd = d;
-                return d;
+                // 3.53: the boot store is a registry hive; reading it takes about 5 ms, bcdedit about 40 ms
+                bcd = BcdStore.Read() ?? BcdEdit();
+                return bcd;
             }
+        }
+        internal static Dictionary<string, string> BcdEdit()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in Shell.Run("bcdedit.exe", "/enum {current}", true).Replace("\r", "").Split('\n'))
+            {
+                var line = raw.Trim();
+                int i = line.IndexOf(' ');
+                if (i <= 0) continue;
+                string k = line.Substring(0, i), v = line.Substring(i).Trim();
+                if (k.All(c => char.IsLetterOrDigit(c)) && !d.ContainsKey(k)) d[k] = v;
+            }
+            return d;
         }
         public static bool BcdHas(string element) { return Bcd().ContainsKey(element); }
         public static string BcdValue(string element) { string v; return Bcd().TryGetValue(element, out v) ? v : null; }
@@ -107,11 +112,17 @@ namespace ArchTweaker
             lock (syncReserved)
             {
                 if (reservedRead) return reserved;
-                string v = Shell.PS("try{(Get-WindowsReservedStorageState -EA Stop).ReservedStorageState}catch{}").Trim();
-                reserved = v.Length == 0 ? null : v;
+                // 3.53: the DISM call that the cmdlet makes (about 0.1 s). PowerShell (1 to 2 s) runs only when this Windows
+                // has no such call. "Access denied" is an answer: the cmdlet gets the same error and prints nothing.
+                if (!DismReserved.TryRead(out reserved)) reserved = ReservedPs();
                 reservedRead = true;
                 return reserved;
             }
+        }
+        internal static string ReservedPs()
+        {
+            string v = Shell.PS("try{(Get-WindowsReservedStorageState -EA Stop).ReservedStorageState}catch{}").Trim();
+            return v.Length == 0 ? null : v;
         }
         public static bool Is(string key, string value) { string v = Get(key); return v != null && v.Equals(value, StringComparison.OrdinalIgnoreCase); }
         public static bool AllAre(string key, string value)
@@ -136,10 +147,103 @@ namespace ArchTweaker
         }
     }
 
+    // 3.53: the boot entry of the running Windows, read from the boot store's registry hive (HKLM\BCD00000000).
+    // Only the elements that the tweak checks use, with the names and values that bcdedit prints. null = not readable
+    // (another layout, no access): Probe then asks bcdedit.
+    static class BcdStore
+    {
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")] static extern int NtQuerySystemInformation(int cls, byte[] buf, int size, out int len);
+        const int SystemBootEnvironmentInformation = 90;
+
+        static readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "25000020", "nx" }, { "250000c2", "bootmenupolicy" }, { "250000f0", "hypervisorlaunchtype" },
+            { "260000a2", "useplatformclock" }, { "260000a4", "useplatformtick" }, { "260000a5", "disabledynamictick" }, { "250000a6", "tscsyncpolicy" },
+        };
+        static readonly Dictionary<string, string[]> Values = new Dictionary<string, string[]>
+        {
+            { "nx", new[] { "OptIn", "OptOut", "AlwaysOff", "AlwaysOn" } },
+            { "bootmenupolicy", new[] { "Legacy", "Standard" } },
+            { "hypervisorlaunchtype", new[] { "Off", "Auto" } },
+            { "tscsyncpolicy", new[] { "Default", "Legacy", "Enhanced" } },
+        };
+        internal static IEnumerable<string> Elements { get { return Names.Values; } }
+
+        public static Dictionary<string, string> Read()
+        {
+            try
+            {
+                var id = new byte[64]; int len;
+                if (NtQuerySystemInformation(SystemBootEnvironmentInformation, id, id.Length, out len) != 0 || len < 16) return null;
+                var entry = new Guid(id.Take(16).ToArray());
+                if (entry == Guid.Empty) return null;
+                using (var b = Reg.Base(Hive.HKLM))
+                using (var k = b.OpenSubKey(@"BCD00000000\Objects\" + entry.ToString("B") + @"\Elements"))
+                    return k == null ? null : Read(k);
+            }
+            catch (Exception ex) { Log.W("Boot store: {0} (using bcdedit)", ex.Message); return null; }
+        }
+        internal static Dictionary<string, string> Read(Microsoft.Win32.RegistryKey elements)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var sub in elements.GetSubKeyNames())
+            {
+                string name; if (!Names.TryGetValue(sub, out name)) continue;
+                using (var e = elements.OpenSubKey(sub))
+                {
+                    var v = e == null ? null : e.GetValue("Element") as byte[];
+                    if (v == null || v.Length == 0) return null;   // unknown layout: let bcdedit answer
+                    d[name] = Text(name, v);
+                }
+            }
+            return d;
+        }
+        internal static string Text(string name, byte[] v)
+        {
+            string[] map;
+            if (!Values.TryGetValue(name, out map)) return v[0] != 0 ? "Yes" : "No";
+            ulong n = v.Length >= 8 ? BitConverter.ToUInt64(v, 0) : v[0];
+            return n < (ulong)map.Length ? map[n] : n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    // 3.53: DismGetReservedStorageState, the call behind Get-WindowsReservedStorageState
+    static class DismReserved
+    {
+        [System.Runtime.InteropServices.DllImport("dismapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int DismInitialize(int logLevel, string logFile, string scratch);
+        [System.Runtime.InteropServices.DllImport("dismapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int DismOpenSession(string image, string windowsDir, string drive, out uint session);
+        [System.Runtime.InteropServices.DllImport("dismapi.dll")] static extern int DismGetReservedStorageState(uint session, out uint state);
+        [System.Runtime.InteropServices.DllImport("dismapi.dll")] static extern int DismCloseSession(uint session);
+        [System.Runtime.InteropServices.DllImport("dismapi.dll")] static extern int DismShutdown();
+        const int AccessDenied = unchecked((int)0x80070005);
+
+        // false = no answer from the API: ask PowerShell. state null = the API answered that it can't tell.
+        public static bool TryRead(out string state)
+        {
+            state = null;
+            try
+            {
+                if (DismInitialize(2, null, null) != 0) return false;   // 2 = errors only
+                try
+                {
+                    uint s; if (DismOpenSession("DISM_{53BFAE52-B167-4E2F-A258-0A37B57FF845}", null, null, out s) != 0) return false;
+                    uint v; int hr = DismGetReservedStorageState(s, out v);
+                    DismCloseSession(s);
+                    if (hr == AccessDenied) return true;
+                    if (hr != 0 || v > 1) return false;
+                    state = v == 1 ? "Enabled" : "Disabled";
+                    return true;
+                }
+                finally { DismShutdown(); }
+            }
+            catch (Exception ex) { Log.W("Reserved storage: {0} (using PowerShell)", ex.Message); return false; }
+        }
+    }
+
     // 3.51: the PowerShell probe's values, read in this process. The network cmdlets wrap these WMI classes
     // (root\StandardCimv2) and Get-MMAgent wraps PS_MMAgent.Get. Each part that fails leaves its keys out, and Probe
-    // asks PowerShell for those. Reserved storage is not here: the DISM API refused it with "access denied" even
-    // in the elevated app, so Probe reads it through PowerShell, only when its row asks.
+    // asks PowerShell for those.
+    // Reserved storage has its own read (DismReserved), only when its row asks.
     static class NativeProbe
     {
         const string Std = @"root\StandardCimv2";
@@ -307,7 +411,7 @@ namespace ArchTweaker
             Probe_("cmd_fastopen", () => NetshGlobal.FastOpen() ?? State.Get("cmd_fastopen"), "netsh int tcp show global → Fast Open (remembered state if the output isn't English)");   // 3.6.2
             Probe_("cmd_dupplans", () => PowerPlans.Duplicates().Count == 0, "powercfg /list → no two plans with the same name (built-in and active plans excepted)");
             Probe_("memcompress", () => Probe.Is("MemCompression", "False"), "WMI: PS_MMAgent → MemoryCompression (same as Get-MMAgent)");
-            Probe_("reservedstorage", () => Probe.Is("ReservedStorage", "Disabled"), "PowerShell: Get-WindowsReservedStorageState");
+            Probe_("reservedstorage", () => Probe.Is("ReservedStorage", "Disabled"), "DISM: DismGetReservedStorageState (same as Get-WindowsReservedStorageState)");
             Probe_("dnscloudflare", () => (Probe.Get("DNS") ?? "").Split(',').Contains("1.1.1.1"), "WMI: MSFT_DNSClientServerAddress → DNS servers (same as Get-DnsClientServerAddress)");
             Probe_("dnsadguard", () => (Probe.Get("DNS") ?? "").Split(',').Contains("94.140.14.14"), "WMI: MSFT_DNSClientServerAddress → DNS servers (same as Get-DnsClientServerAddress)");   // 3.39
             Probe_("nicpower", () => Probe.AllAre("NicPower", "Disabled"), "WMI: MSFT_NetAdapterPowerManagementSettingData of the physical adapters → AllowComputerToTurnOffDevice (same as Get-NetAdapterPowerManagement)");

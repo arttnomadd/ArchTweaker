@@ -242,4 +242,34 @@ static class CoreTests
         }
         T.True(compared >= 10 || ps.Count == 0, "compared " + compared + " values");
     }
+
+    // 3.53: the boot store's registry hive gives what bcdedit prints, for every element the checks use
+    [Test] public static void BcdStore_ReadsWhatBcdeditReads()
+    {
+        var native = BcdStore.Read();
+        var tool = Probe.BcdEdit();
+        if (native == null || tool.Count == 0) return;   // not elevated, or no boot store: the app asks bcdedit
+        foreach (var e in BcdStore.Elements)
+        {
+            string a, b; native.TryGetValue(e, out a); tool.TryGetValue(e, out b);
+            T.Eq(a ?? "(absent)", b ?? "(absent)", "boot element " + e);
+        }
+    }
+
+    [Test] public static void BcdStore_ValuesAsBcdeditPrintsThem()
+    {
+        T.Eq(BcdStore.Text("disabledynamictick", new byte[] { 1 }), "Yes", "boolean on");
+        T.Eq(BcdStore.Text("useplatformtick", new byte[] { 0 }), "No", "boolean off");
+        T.Eq(BcdStore.Text("hypervisorlaunchtype", new byte[8]), "Off", "hypervisor off");
+        T.Eq(BcdStore.Text("bootmenupolicy", new byte[8]), "Legacy", "legacy boot menu");
+        T.Eq(BcdStore.Text("nx", new byte[] { 2, 0, 0, 0, 0, 0, 0, 0 }), "AlwaysOff", "DEP off");
+        T.Eq(BcdStore.Text("nx", new byte[] { 9, 0, 0, 0, 0, 0, 0, 0 }), "9", "an unknown value stays a number");
+    }
+
+    // 3.53: the DISM call gives what the PowerShell cmdlet prints (also when Windows refuses both)
+    [Test] public static void DismReserved_ReadsWhatPowerShellReads()
+    {
+        string native; if (!DismReserved.TryRead(out native)) return;   // no such call here: the app asks PowerShell
+        T.Eq(native ?? "(none)", Probe.ReservedPs() ?? "(none)", "reserved storage state");
+    }
 }

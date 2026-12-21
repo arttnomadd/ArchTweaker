@@ -6,6 +6,20 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
+## Unreleased (3.53.0): A faster start, and Tools & backup no longer freezes
+
+### Fixes
+- **Tools & backup opens ten times faster.** The page calculated its full layout again after each control. Now it does this once. The controls have the same positions and sizes as before.
+- **The window shows sooner.** ArchTweaker loads the fonts, the theme and the code of the first window on other threads. This helps most on a PC where Windows has no precompiled .NET files.
+- **The state check starts one Windows tool instead of five.** ArchTweaker reads the boot settings, the power settings, the power plans and reserved storage directly from Windows. When a direct read fails, it uses the Windows tool as before.
+- **Translated pages open faster.** ArchTweaker now tries only the sentence patterns that can match a text. The translations are the same.
+
+### Under the hood
+- **The exe is 59 % smaller.** It is 2.8 MB instead of 6.8 MB, because the language tables and the changelog are compressed.
+- **A speed check runs for each commit.** `tools/perf_check.py` compares the new build with the build before it. It fails when a result is more than 20 % worse.
+- **/trace shows more.** It also records the longest wait of the window, the idle CPU time and the memory. `/trace pages` records the time of each page switch.
+- **New tests compare each direct read with the Windows tool.** They cover the boot settings, the power settings, the power plans and reserved storage.
+
 ## 3.52.0: The system check no longer starts PowerShell
 
 ### Fixes

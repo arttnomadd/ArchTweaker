@@ -111,7 +111,7 @@ namespace ArchTweaker
             var wa = Screen.PrimaryScreen.WorkingArea;
             MinimumSize = new Size(Math.Min(Theme.S(1100), wa.Width), Math.Min(Theme.S(640), wa.Height));
             Size = new Size(Math.Min(Theme.S(1380), wa.Width), Math.Min(Theme.S(840), wa.Height)); StartPosition = FormStartPosition.CenterScreen;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            try { Icon = Warm.AppIcon(); } catch { }
 
             content = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Padding = new Padding(20, 4, 20, 8) };
 
@@ -467,7 +467,7 @@ namespace ArchTweaker
             Microsoft.Win32.PowerModeChangedEventHandler wake = (s2, e2) => { if (e2.Mode == Microsoft.Win32.PowerModes.Resume) Morning(); };
             Microsoft.Win32.SystemEvents.SessionSwitch += unlock; Microsoft.Win32.SystemEvents.PowerModeChanged += wake;   // static events: removed on close
             FormClosed += delegate { Microsoft.Win32.SystemEvents.SessionSwitch -= unlock; Microsoft.Win32.SystemEvents.PowerModeChanged -= wake; };
-            Shown += delegate { StartupTrace.Mark("window shown"); BeginInvoke((Action)(() => StartupTrace.FinishLater())); };   // 3.8: /trace
+            Shown += delegate { StartupTrace.Mark("window shown"); BeginInvoke((Action)(() => StartupTrace.FinishLater(this))); };   // 3.8: /trace
             Shown += delegate { if (AppearanceFlyout.Reopen) { AppearanceFlyout.Reopen = false; BeginInvoke((Action)OpenAppearance); } };   // 3.10.4: back to the flyout after a change rebuilt the window
             Shown += delegate
             {

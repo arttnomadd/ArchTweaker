@@ -21,6 +21,7 @@ namespace ArchTweaker
                 {
                     foreach (var g in Catalog.All.Where(t => t.Applicable && Mode.Allows(t)).GroupBy(t => t.Category))
                         counts[g.Key] = g.Count(t => StateCache.Applied(t)) + "/" + g.Count();
+                    StartupTrace.Mark("all tweak states read");
                 }
                 catch { return; }
                 try

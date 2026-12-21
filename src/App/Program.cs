@@ -39,6 +39,8 @@ namespace ArchTweaker
             Application.ThreadException += (s, e) => { Log.W("UI error: {0}", e.Exception); Dlg.Error("Something went wrong", "ArchTweaker is still running. If this keeps happening, send the log: " + Paths.LogFile, e.Exception.Message); };
 
             try { System.Runtime.ProfileOptimization.SetProfileRoot(Paths.Root); System.Runtime.ProfileOptimization.StartProfile("startup.jitprofile"); } catch { }   // 3.6.4: faster starts after the first
+            // 3.53: the window's fonts, theme and code load on other threads meanwhile (not for command-line runs)
+            if (args.All(x => new[] { "trace", "exit", "pages", "resume" }.Contains(x.TrimStart(new[] { '/' }).ToLowerInvariant()))) Warm.Begin();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Motion.Watch();   // 3.45: keyboard-triggered changes snap instead of animating
@@ -49,11 +51,12 @@ namespace ArchTweaker
                 return 1;
             }
 
-            // 3.8: "/trace [exit]" writes a startup timeline; "/resume" is the logon task that continues a restart A/B test
+            // 3.8: "/trace [exit] [pages]" writes a startup timeline; "/resume" is the logon task that continues a restart A/B test
             if (args.Any(x => x.Equals("/trace", StringComparison.OrdinalIgnoreCase)))
             {
-                StartupTrace.Begin(args.Any(x => x.TrimStart('/').Equals("exit", StringComparison.OrdinalIgnoreCase)));
-                args = args.Where(x => !x.Equals("/trace", StringComparison.OrdinalIgnoreCase) && !x.TrimStart('/').Equals("exit", StringComparison.OrdinalIgnoreCase)).ToArray();
+                Func<string, bool> has = w => args.Any(x => x.TrimStart(new[] { '/' }).Equals(w, StringComparison.OrdinalIgnoreCase));
+                StartupTrace.Begin(has("exit"), has("pages"));   // "pages" also times every page switch
+                args = args.Where(x => !new[] { "trace", "exit", "pages" }.Contains(x.TrimStart(new[] { '/' }).ToLowerInvariant())).ToArray();
             }
             if (args.Length > 0 && args[0].Equals("/resume", StringComparison.OrdinalIgnoreCase)) { AutoResume.Disarm(); args = new string[0]; }
             if (args.Length > 0) return Cli(args);
@@ -69,7 +72,7 @@ namespace ArchTweaker
             // 3.50: the system probes (PowerShell ~2.5 s, bcdedit) start now, while the window is built, instead of after the
             // start-up backup; the network, command and system pages then have their states about a second sooner
             new System.Threading.Thread(() => Probe.Warm()) { IsBackground = true, Name = "ArchTweaker probes" }.Start();
-            try { form = new MainForm(); StartupTrace.Mark("main window built"); }
+            try { Warm.BeforeWindow(); form = new MainForm(); StartupTrace.Mark("main window built"); }
             catch (Exception ex)
             {
                 Log.W("Startup failed: {0}", ex);

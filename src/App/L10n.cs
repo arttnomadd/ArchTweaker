@@ -38,7 +38,21 @@ namespace ArchTweaker
         static readonly HashSet<string> missing = new HashSet<string>(StringComparer.Ordinal);
         static readonly object gate = new object();
 
-        class Pattern { public Regex Rx; public string To; public int Literal; }
+        // 3.53: the regex is built the first time a text can match: it starts with the pattern's first piece and ends with
+        // its last one. Before, every new text ran through all patterns, and all of them were compiled at each start.
+        class Pattern
+        {
+            public string Source, Head, Tail, To; public int Literal; Regex rx;
+            public Match Match(string s)
+            {
+                if (s.Length <= Literal || !s.StartsWith(Head, StringComparison.Ordinal)) return null;
+                // "$" also matches before a line feed at the end
+                if (!s.EndsWith(Tail, StringComparison.Ordinal) && !s.EndsWith(Tail + "\n", StringComparison.Ordinal)) return null;
+                if (rx == null) rx = new Regex(Source, RegexOptions.Singleline | RegexOptions.CultureInvariant);
+                var m = rx.Match(s);
+                return m.Success ? m : null;
+            }
+        }
 
         static L()
         {
@@ -74,7 +88,7 @@ namespace ArchTweaker
             {
                 return typeof(L).Assembly.GetTypes()
                     .Where(t => t.Namespace == "ArchTweaker" && t.Name.Length == 6 && t.Name.StartsWith("L10n", StringComparison.Ordinal)
-                        && t.GetField("Table", BindingFlags.Public | BindingFlags.Static) != null)
+                        && t.GetProperty("Table", BindingFlags.Public | BindingFlags.Static) != null)
                     .Select(t => new KeyValuePair<string, Type>(t.Name.Substring(4).ToLowerInvariant(), t))
                     .OrderBy(p => p.Key, StringComparer.Ordinal).ToArray();
             }
@@ -87,7 +101,7 @@ namespace ArchTweaker
         }
         public static string TableFor(string code)
         {
-            foreach (var p in Tables) if (p.Key == code) return (string)p.Value.GetField("Table", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            foreach (var p in Tables) if (p.Key == code) return (string)p.Value.GetProperty("Table", BindingFlags.Public | BindingFlags.Static).GetValue(null, null);
             return null;
         }
 
@@ -101,10 +115,11 @@ namespace ArchTweaker
                 int tab = line.IndexOf('\t'); if (tab <= 0) continue;
                 string en = Unescape(line.Substring(0, tab)), to = Unescape(line.Substring(tab + 1));
                 if (to.Length == 0) continue;
-                if (Slot.IsMatch(en)) AddPattern(en, to);
+                bool slots = en.IndexOf('{') >= 0 && Slot.IsMatch(en);
+                if (slots) AddPattern(en, to);
                 else exact[en] = to;
                 bool piece = en.Length >= 3 && (char.IsWhiteSpace(en[0]) || char.IsWhiteSpace(en[en.Length - 1]) || en.EndsWith(":", StringComparison.Ordinal) || en.StartsWith("(", StringComparison.Ordinal));
-                if (piece && en.Trim().Length >= 2 && !Slot.IsMatch(en)) fragments.Add(new KeyValuePair<string, string>(en, to));
+                if (piece && en.Trim().Length >= 2 && !slots) fragments.Add(new KeyValuePair<string, string>(en, to));
             }
             patterns = patterns.OrderByDescending(p => p.Literal).ToList();   // most specific pattern first
             fragments = fragments.OrderByDescending(f => f.Key.Length).ToList();
@@ -133,16 +148,16 @@ namespace ArchTweaker
 
         static void AddPattern(string en, string to)
         {
-            var sb = new StringBuilder("^"); int lit = 0, i = 0;
+            var sb = new StringBuilder("^"); int lit = 0, i = 0; string head = null;
             foreach (Match m in Slot.Matches(en))
             {
-                string part = en.Substring(i, m.Index - i); lit += part.Length;
+                string part = en.Substring(i, m.Index - i); lit += part.Length; if (head == null) head = part;
                 sb.Append(Regex.Escape(part)).Append("(?<g").Append(m.Groups[1].Value).Append(">.+?)");
                 i = m.Index + m.Length;
             }
             string tail = en.Substring(i); lit += tail.Length;
             sb.Append(Regex.Escape(tail)).Append("$");
-            patterns.Add(new Pattern { Rx = new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), To = to, Literal = lit });
+            patterns.Add(new Pattern { Source = sb.ToString(), Head = head ?? "", Tail = tail, To = to, Literal = lit });
         }
 
         // Translate one piece of interface text. Unknown text comes back unchanged.
@@ -214,9 +229,9 @@ namespace ArchTweaker
             foreach (var p in patterns)
             {
                 if ((p.Literal > 4) != specific) continue;
-                var m = p.Rx.Match(s);
-                if (!m.Success) continue;
-                if (specific && !p.Rx.ToString().Contains("·") && Glued(m)) continue;   // let the " · " splitter handle joined messages
+                var m = p.Match(s);
+                if (m == null) continue;
+                if (specific && !p.Source.Contains("·") && Glued(m)) continue;   // let the " · " splitter handle joined messages
                 return Regex.Replace(p.To, @"\{(\d)(?:[,:][^}|]*)?(\|[^}]*)?\}", delegate (Match x)
                 {
                     var g = m.Groups["g" + x.Groups[1].Value];

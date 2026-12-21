@@ -294,7 +294,7 @@ namespace ArchTweaker
         public static NotifyIcon Create(MainForm f)
         {
             var ni = new NotifyIcon { Text = "ArchTweaker " + Program.Version };
-            try { ni.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { ni.Icon = SystemIcons.Application; }
+            try { ni.Icon = Warm.AppIcon(); } catch { ni.Icon = SystemIcons.Application; }
             var menu = new ContextMenuStrip { Renderer = new CarbonMenuRenderer(), Font = Theme.F, BackColor = Theme.Panel, ForeColor = Theme.Text };
             var open = new ToolStripMenuItem("Open ArchTweaker") { Font = Theme.FB };
             open.Click += delegate { f.ShowFromTray(); };

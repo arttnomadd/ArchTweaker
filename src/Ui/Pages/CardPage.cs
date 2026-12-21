@@ -41,7 +41,7 @@ namespace ArchTweaker
         protected override void OnLayout(LayoutEventArgs e)
         {
             int w = Math.Max(Theme.S(360), Math.Min(Theme.S(Theme.MaxContent), ClientSize.Width - Padding.Horizontal - Theme.S(8)));
-            foreach (var c in Controls.OfType<SettingsCard>()) if (c.MinimumSize.Width != w) c.SetWidth(w);
+            foreach (var c in Controls.OfType<SettingsCard>()) if (c.MinimumSize.Width != w) using (var pause = new LayoutPause()) { pause.Add(c); c.SetWidth(w); }
             if (jump != null) jump.MaximumSize = new Size(w, 0);
             base.OnLayout(e);
         }

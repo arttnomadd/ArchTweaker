@@ -20,8 +20,46 @@ namespace ArchTweaker
         static Stopwatch sw; static List<string> lines; static bool exitAfter; static int ui;
         public static bool On { get { return sw != null; } }
 
-        public static void Begin(bool exit)
+        // 3.53: what a slow PC feels after the window is there: waits of the UI thread, page switches, idle CPU, memory
+        static bool pages; static long worstWait;
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr region, uint flags);
+
+        // every 10 ms a message to the UI thread; the longest time until it runs is the longest freeze
+        static void WatchUi(Control ui)
         {
+            new Thread(delegate()
+            {
+                var ran = new AutoResetEvent(false);
+                try
+                {
+                    while (sw != null && !ui.IsDisposed)
+                    {
+                        long t = Stopwatch.GetTimestamp();
+                        ui.BeginInvoke((Action)(() => ran.Set()));
+                        ran.WaitOne(5000);
+                        worstWait = Math.Max(worstWait, (Stopwatch.GetTimestamp() - t) * 1000 / Stopwatch.Frequency);
+                        Thread.Sleep(10);
+                    }
+                }
+                catch (InvalidOperationException) { }   // the window closed
+            }) { IsBackground = true, Name = "ArchTweaker trace" }.Start();
+        }
+        static void Pages(MainForm f)
+        {
+            foreach (int visit in new[] { 1, 2 })
+                foreach (var name in f.PageNames)
+                {
+                    var t = Stopwatch.StartNew();
+                    f.ShowPage(name);
+                    RedrawWindow(f.Handle, IntPtr.Zero, IntPtr.Zero, 0x100 | 0x80);   // RDW_UPDATENOW | RDW_ALLCHILDREN: the page is on the screen
+                    Add(string.Format(CultureInfo.InvariantCulture, "{0,7:0.0} ms  page {1}, visit {2}", t.Elapsed.TotalMilliseconds, name, visit));
+                    Application.DoEvents(); Thread.Sleep(30); Application.DoEvents();
+                }
+        }
+
+        public static void Begin(bool exit, bool withPages)
+        {
+            pages = withPages;
             sw = Stopwatch.StartNew(); lines = new List<string>(); exitAfter = exit; ui = Thread.CurrentThread.ManagedThreadId;
             double before = -1;
             try { before = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; } catch { }
@@ -36,15 +74,25 @@ namespace ArchTweaker
         static string Cut(string s, int n) { s = s ?? ""; return s.Length > n ? s.Substring(0, n) + "…" : s; }
 
         // called once the window has painted: writes the file 15 s later (background state reads included)
-        public static void FinishLater()
+        public static void FinishLater(MainForm form)
         {
             if (sw == null) return;
             Mark("first paint");
+            WatchUi(form);
+            var me = Process.GetCurrentProcess(); TimeSpan cpu = TimeSpan.Zero;
+            var idle = new System.Windows.Forms.Timer { Interval = 10000 };
+            idle.Tick += delegate { idle.Dispose(); me.Refresh(); cpu = me.TotalProcessorTime; };
+            idle.Start();
             var t = new System.Windows.Forms.Timer { Interval = 15000 };
             t.Tick += delegate
             {
                 t.Stop(); t.Dispose();
                 Mark("+15 s");
+                me.Refresh();
+                Add(string.Format(CultureInfo.InvariantCulture, "{0,7} ms  longest wait of the UI thread after first paint", worstWait));
+                Add(string.Format(CultureInfo.InvariantCulture, "{0,7:0.0} ms  CPU time used from +10 s to +15 s", (me.TotalProcessorTime - cpu).TotalMilliseconds));
+                Add(string.Format(CultureInfo.InvariantCulture, "{0,7:0.0} MB  private memory", me.PrivateMemorySize64 / 1048576.0));
+                if (pages) Pages(form);
                 string file = Path.Combine(Paths.Root, "trace-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt");
                 try { lock (lines) File.WriteAllLines(file, lines.ToArray()); Log.W("Startup trace: {0}", file); } catch (Exception ex) { Log.W("Startup trace: {0}", ex.Message); }
                 Shell.TraceDone = null; sw = null;
