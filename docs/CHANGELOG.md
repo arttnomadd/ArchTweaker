@@ -6,7 +6,7 @@ Each version groups its changes under these headings, in this order (leave out t
 `### New features` · `### Tweaks` · `### Design` · `### Fixes` · `### Security` · `### Under the hood`.
 A short intro under the version title is fine. The What's new dialog filters by these headings.
 
-## Unreleased (3.54.0): The switch shows only what ArchTweaker can read
+## 3.54.0: The switch shows only what ArchTweaker can read
 
 ### Fixes
 - **A tweak shows as applied only when ArchTweaker reads the change.** Before, some checks counted a missing target as applied. For example: a power setting that ArchTweaker could not read, a task or service that is not on the PC, or an empty device list. Now a tweak has one of four states: applied, not applied, not on this PC, or unknown.
