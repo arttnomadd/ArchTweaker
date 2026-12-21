@@ -102,6 +102,14 @@ static class PowerTests
         T.False(PowerTuner.KnownAlias("SUB_SLEEP"), "other settings refused");
     }
 
+    // 3.53.1: a wrong alias reads as "not on this PC": the tweak skips the setting and still shows as applied. So every
+    // alias in the catalog (a GUID needs none) must be in the table, and KnownAliases_MatchPowercfg compares the table with Windows.
+    [Test] public static void CatalogPowerAliases_AreAllKnown()
+    {
+        var unknown = Catalog.All.SelectMany(t => t.Ops.OfType<PowerOp>().SelectMany(o => new[] { o.Sub, o.Setting }).Where(x => { Guid g; return !Guid.TryParse(x, out g) && !PowerCache.Known.ContainsKey(x); }).Select(x => t.Id + " " + x)).Distinct();
+        T.Eq(string.Join(", ", unknown), "", "power aliases that Windows does not have");
+    }
+
     // 3.53: the built-in alias table against powercfg on this PC
     [Test] public static void KnownAliases_MatchPowercfg()
     {
@@ -117,7 +125,6 @@ static class PowerTests
         // a setting that powercfg does not list must read as "not present", as before
         foreach (var t in Catalog.All) foreach (var op in t.Ops.OfType<PowerOp>())
             if (PowerCache.Known.ContainsKey(op.Setting) && !learned.ContainsKey(op.Setting)) T.False(op.Exists, op.Setting + " is not on this Windows");
-        T.False(learned.ContainsKey("DUTYCYCLING"), "powercfg has no alias DUTYCYCLING");
     }
 
     // 3.53: the plans from the power API against "powercfg /list"

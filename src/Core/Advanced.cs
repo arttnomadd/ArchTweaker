@@ -109,7 +109,7 @@ namespace ArchTweaker
             { "LATENCYHINTUNPARK1", "616cdaa5-695e-4545-97ad-97dc2d1bdd89" }, { "PERFBOOSTMODE", "be337238-0d82-4146-a960-4f3749d470c7" },
             { "PERFBOOSTPOL", "45bcc044-d885-43e2-8605-ee0ec6e96b59" }, { "PERFCHECK", "4d2b0152-7d5c-498b-88e2-34345392a2c5" },
             { "PERFDECPOL", "40fbefc7-2e9d-4d25-a185-0cfd8574bac6" }, { "PERFDECPOL1", "40fbefc7-2e9d-4d25-a185-0cfd8574bac7" },
-            { "PERFDECTHRESHOLD", "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6" }, { "PERFEPP", "36687f9e-e3a5-4dbf-b1dc-15eb381c6863" },
+            { "PERFDECTHRESHOLD", "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6" }, { "PERFDUTYCYCLING", "4e4450b3-6179-4e91-b8f1-5bb9938f81a1" }, { "PERFEPP", "36687f9e-e3a5-4dbf-b1dc-15eb381c6863" },
             { "PERFEPP1", "36687f9e-e3a5-4dbf-b1dc-15eb381c6864" }, { "PERFINCPOL", "465e1f50-b610-473a-ab58-00d1077dc418" },
             { "PERFINCPOL1", "465e1f50-b610-473a-ab58-00d1077dc419" }, { "PERFINCTHRESHOLD", "06cadf0e-64ed-448a-8927-ce7bf90eb35d" },
             { "PROCTHROTTLEMAX", "bc5038f7-23e0-4960-96da-33abaf5935ec" }, { "PROCTHROTTLEMIN", "893dee8e-2bef-41e0-89c6-b55d0929964c" },
@@ -130,8 +130,6 @@ namespace ArchTweaker
         static string Resolve(string id)
         {
             if (G.IsMatch(id) && id.Length == 36) return id;
-            // not an alias on any Windows version (powercfg calls the setting PERFDUTYCYCLING), so there is nothing to learn
-            if (id == "DUTYCYCLING") return null;
             string known; if (Known.TryGetValue(id, out known)) return known;
             return Learned() && alias.TryGetValue(id, out known) ? known : null;
         }

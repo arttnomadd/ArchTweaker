@@ -65,7 +65,7 @@ namespace ArchTweaker
                 .In(game);
             T("pp_nothrottle", PP, "No throttle states, no duty cycling, active cooling", "Disables the legacy T-state clock throttling and duty-cycling. Cooling policy is set to Active, so fans speed up before clocks drop.")
                 .Pow(PROC, "THROTTLING", 0, "Allow throttle states", "Off")
-                .Pow(PROC, "DUTYCYCLING", 0, "Processor duty cycling", "Disabled")
+                .Pow(PROC, "PERFDUTYCYCLING", 0, "Processor duty cycling", "Disabled")
                 .Pow(PROC, "SYSCOOLPOL", 1, "System cooling policy", "Active")
                 .In(game);
             T("pp_hybrid", PP, "Hybrid CPUs: prefer P-cores for all threads", "Intel 12th gen and newer, and other hybrid CPUs: the scheduler puts long-running and short-running threads on the fast P-cores first. Has no effect on CPUs with only one core type.")
